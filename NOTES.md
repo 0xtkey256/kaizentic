@@ -153,6 +153,14 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **More models on the coding-agent menu** (founder: "add other AI models on the drop down"): only the Claude CLI
+  is reachable on this machine (no Ollama, Gemini, OpenAI or other keys), so the one model added for real is
+  **Claude Fable 5.2**: 4 runs with the study's exact prompt and no clarification
+  (`green_but_wrong.py --models claude-fable-5-2 --name green-but-unasked-fable`). Result: 4 of 4 green on their
+  own tests (70–79 tests each) and 0 of 4 wrong; no repair needed. They are kept apart from the study (separate
+  finding, README and video still say 7 / 12 → 12 / 12) and appear on the board as "Claude Fable 5.2 (recorded)";
+  answering the question leaves them Passing with "Agent fixes" skipped. GPT, Gemini or local models need a key
+  or Johnny's machine; not invented.
 - **We record the one-story version** (founder's choice): PITCH.md now starts with that script and a click-by-click
   recording checklist on the website (landing page → board → Choose 1 → Replay the agent's fix → numbers → factory
   page → GitHub). The two-part version stays at the end, marked not used. The video uses the website board because

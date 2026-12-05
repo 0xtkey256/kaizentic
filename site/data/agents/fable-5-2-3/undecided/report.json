@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-12-05T09:11:34+00:00",
+  "spec": "ordinance.md",
+  "targets": [
+    "checker"
+  ],
+  "clauses_total": 9,
+  "clauses_testable": 8,
+  "summary": {
+    "holds": 7,
+    "violated": 0,
+    "disputed": 1,
+    "broken": 0,
+    "untested": 0
+  },
+  "verdicts": [
+    {
+      "clause_id": "A-2.1",
+      "text": "The building coverage MUST NOT exceed 50% in R1, 60% in R2 and 80% in C.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-3.1",
+      "text": "On a corner lot, the coverage limit of Article 2 MUST be increased by 10%.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "failed",
+          "3": "failed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {
+        "2": "test_A_3_1__v2__corner_above_increased_limit_is_a2_violation(app=_safe('R1', 100, 'house', 0), zone='R1', lot=1000, extra=1) — A-3.1: corner lot in R1 with coverage above the limit increased by 10% must still violate A-2 (lot=1000, footprint=551)",
+        "3": "test_A_3_1__v3__corner_limit_is_not_more_than_ten_percent(app=_safe('R1', 100, 'house', 0), zone='R1', lot=100) — A-3.1: corner lot above limit*1.1 must still violate the coverage limit"
+      },
+      "decided": false,
+      "overall": "disputed"
+    },
+    {
+      "clause_id": "A-4.1",
+      "text": "The floor area ratio MUST NOT exceed 100% in R1, 200% in R2 and 400% in C.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-5.1",
+      "text": "Where the front road is narrower than 12 m, the floor area ratio MUST NOT exceed the road width in metres multiplied by 40% in R1 and R2, and by 60% in C.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-6.1",
+      "text": "The building height MUST NOT exceed 10 m in R1 and 20 m in R2.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-7.1",
+      "text": "In R1, the front setback and the side setback MUST each be at least 1.0 m.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-8.1",
+      "text": "An apartment building with more than 10 dwelling units MUST provide at least one parking space for every 3 dwelling units, rounded up.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-9.1",
+      "text": "An application MUST be approved if and only if it violates none of Articles 2 to 8.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    }
+  ],
+  "inbox": [
+    {
+      "clause_id": "A-3.1",
+      "clause": "On a corner lot, the coverage limit of Article 2 MUST be increased by 10%.",
+      "kind": "disputed",
+      "question": "A-3.1 can be read more than one way: reading 1 agrees with the reference, readings 2, 3 do not. Which one is meant?",
+      "reference_contradicts": {
+        "2": "test_A_3_1__v2__corner_above_increased_limit_is_a2_violation(app=_safe('R1', 100, 'house', 0), zone='R1', lot=1000, extra=1) — A-3.1: corner lot in R1 with coverage above the limit increased by 10% must still violate A-2 (lot=1000, footprint=551)",
+        "3": "test_A_3_1__v3__corner_limit_is_not_more_than_ten_percent(app=_safe('R1', 100, 'house', 0), zone='R1', lot=100) — A-3.1: corner lot above limit*1.1 must still violate the coverage limit"
+      },
+      "variants_by_target": {
+        "checker": {
+          "1": "passed",
+          "2": "failed",
+          "3": "failed"
+        }
+      },
+      "counterexamples": {},
+      "readings": {
+        "1": {
+          "file": "properties_llm/test_A_3_1__v1.py",
+          "note": "\"increased by 10%\" is read as +10 percentage points of coverage (R1 50%->60%, R2 60%->70%, C 80%->90%) on a corner lot, so a footprint exactly at the raised limit has no A-2 violation and one m2 above it does."
+        },
+        "2": {
+          "file": "properties_llm/test_A_3_1__v2.py",
+          "note": "\"increased by 10%\" is read as a relative increase of the Article 2 limit (limit x 1.1: R1 55%, R2 66%, C 88%, not +10 percentage points), and on a corner lot a footprint at or below the increased limit must not trigger A-2, while one above it must."
+        },
+        "3": {
+          "file": "properties_llm/test_A_3_1__v3.py",
+          "note": "\"increased by 10%\" means the Article 2 limit is multiplied by 1.1 on a corner lot (R1 50%->55%, R2 60%->66%, C 80%->88%), not raised by 10 percentage points."
+        }
+      }
+    }
+  ],
+  "coverage": {
+    "mutants_total": 16,
+    "mutants_equivalent": 2,
+    "mutants_live": 14,
+    "suites": {
+      "intent": {
+        "killed": 13,
+        "coverage_pct": 92.9,
+        "per_clause": {
+          "A-2.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-3.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-4.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-5.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-6.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-7.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-8.1": {
+            "killed": 1,
+            "live": 2
+          },
+          "A-9.1": {
+            "killed": 2,
+            "live": 2
+          }
+        },
+        "survivors": [
+          "A-8.1/m2@reference"
+        ]
+      },
+      "agent_tests": {
+        "killed": 14,
+        "coverage_pct": 100.0,
+        "per_clause": {
+          "A-2.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-3.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-4.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-5.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-6.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-7.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-8.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-9.1": {
+            "killed": 2,
+            "live": 2
+          }
+        },
+        "survivors": []
+      }
+    }
+  },
+  "differential": [],
+  "reference": "kaizentic/examples/cityhall/reference_checker.py",
+  "properties_dir": "properties_llm"
+}

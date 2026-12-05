@@ -29,7 +29,10 @@ FIND = REPO / "findings" / "green-but-unasked"
 SITE = REPO / "site"
 OUT = SITE / "data" / "agents"
 FILES = ["report.json", "coverage.json", "decisions.json", "repairs.json", "kaizen.jsonl"]
-MODEL = {"haiku-5-5": "Claude Haiku 5.5", "sonnet-5-5": "Claude Sonnet 5.5", "opus-5-5": "Claude Opus 5.5"}
+MODEL = {"haiku-5-5": "Claude Haiku 5.5", "sonnet-5-5": "Claude Sonnet 5.5", "opus-5-5": "Claude Opus 5.5",
+         "fable-5-2": "Claude Fable 5.2"}
+# the study (12 runs, the README numbers) first, then runs added later with the same prompt and no clarification
+FINDINGS = ["green-but-unasked", "green-but-unasked-fable"]
 ENV = {**os.environ, "KAIZENTIC_PROVIDER": "replay", "KAIZENTIC_NO_RUNS": "1"}
 
 
@@ -54,9 +57,9 @@ def snap(proj: Path, run: str, stage: str, scrub: list[tuple[str, str]]) -> None
             (dst / f).write_text({"decisions.json": "{}\n", "repairs.json": "[]\n"}.get(f, ""))
 
 
-def one(run: str, work: Path) -> dict:
+def one(run: str, work: Path, find: Path = FIND) -> dict:
     base = work / run / "base"
-    sh(["bash", str(REPO / "scripts" / "agent_demo.sh"), str(base), str(FIND / "runs" / run / "checker.py")], REPO, ok=(0,))
+    sh(["bash", str(REPO / "scripts" / "agent_demo.sh"), str(base), str(find / "runs" / run / "checker.py")], REPO, ok=(0,))
     scrub_base = []
     for p in {base, base.resolve()}:
         scrub_base.append((str(p), "."))
@@ -76,7 +79,7 @@ def one(run: str, work: Path) -> dict:
         sh(["kaizentic", "check"], proj)
         snap(proj, run, f"decided-{k}", scrub)
         stages[f"decided-{k}"] = f"reading {k} chosen"
-        after = FIND / "after" / run / "checker.py"
+        after = find / "after" / run / "checker.py"
         if k == "1" and after.exists():
             shutil.copy(after, proj / "checker.py")
             sh(["kaizentic", "check"], proj)
@@ -96,7 +99,7 @@ def write_pages() -> None:
     head = '<meta charset="utf-8">'
     assert html.count(head) == 1
     html = html.replace(head, head + '\n<meta name="kaizentic-static" content="../data/">\n<meta name="kaizentic-home" content="../">', 1)
-    html = html.replace("<title>Kaizentic</title>", "<title>Kaizentic · live demo: 12 recorded coding agents</title>", 1)
+    html = html.replace("<title>Kaizentic</title>", "<title>Kaizentic · live demo: recorded coding agents</title>", 1)
     (SITE / "board").mkdir(parents=True, exist_ok=True)
     (SITE / "board" / "index.html").write_text(html)
     (SITE / "assets").mkdir(parents=True, exist_ok=True)
@@ -105,33 +108,44 @@ def write_pages() -> None:
 
 
 def main() -> None:
+    """--pages-only: copy the board and the GIF. --only NAME: rebuild just that finding's runs. Default: everything."""
     write_pages()
     if "--pages-only" in sys.argv:
         return print("site/board, site/assets written")
-    factory = json.loads((FIND / "factory.json").read_text())
-    runs = [r["run"] for r in factory["runs"]]
-    if OUT.exists():
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+    finds = [f for f in FINDINGS if (REPO / "findings" / f / "factory.json").exists()]
+    todo = [(f, r["run"]) for f in finds if only in (None, f)
+            for r in json.loads((REPO / "findings" / f / "factory.json").read_text())["runs"]]
+    if only is None and OUT.exists():
         shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for _, run in todo:
+        shutil.rmtree(OUT / run, ignore_errors=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         with ThreadPoolExecutor(max_workers=6) as ex:
-            built = dict(zip(runs, ex.map(lambda r: one(r, work), runs)))
-    index = []
-    for r in factory["runs"]:
-        m = re.match(r"^(.*)-(\d+)$", r["run"])
-        model, n = m.group(1), int(m.group(2))
-        index.append({
-            "id": r["run"], "model": MODEL.get(model, model), "n": n,
-            "own_tests": r["before_own"], "own_green": r["before_green"],
-            "bare_violated": r["before_violated"], "repaired": bool(r.get("repairs")),
-            "after_violated": r["after_violated"], **built[r["run"]],
-        })
+            list(ex.map(lambda fr: one(fr[1], work, REPO / "findings" / fr[0]), todo))
+    index, summary = [], None
+    for f in finds:
+        factory = json.loads((REPO / "findings" / f / "factory.json").read_text())
+        summary = summary or factory["summary"]       # the study's numbers
+        for r in factory["runs"]:
+            m = re.match(r"^(.*)-(\d+)$", r["run"])
+            model, n = m.group(1), int(m.group(2))
+            stage_dirs = sorted(d.name for d in (OUT / r["run"]).iterdir() if d.is_dir())
+            index.append({
+                "id": r["run"], "model": MODEL.get(model, model), "n": n, "finding": f,
+                "own_tests": r["before_own"], "own_green": r["before_green"],
+                "bare_violated": r["before_violated"], "repaired": bool(r.get("repairs")),
+                "after_violated": r["after_violated"],
+                "stages": {d: d for d in stage_dirs}, "fix": {"1": "fixed-1"} if "fixed-1" in stage_dirs else {},
+            })
     (OUT / "index.json").write_text(json.dumps({
-        "source": "findings/green-but-unasked",
-        "about": "12 real coding-agent runs (Claude Haiku / Sonnet / Opus 5.5, 4 each) on the City Hall ordinance, "
-                 "no clarification given. Checked locally by Kaizentic; recorded, replayed here.",
-        "summary": factory["summary"],
+        "source": ", ".join(f"findings/{f}" for f in finds),
+        "about": "Real coding-agent runs on the City Hall ordinance, no clarification given: the study's 12 (Claude "
+                 "Haiku / Sonnet / Opus 5.5, 4 each) and runs added later with the same prompt. Checked locally by "
+                 "Kaizentic; recorded, replayed here.",
+        "summary": summary,
         "runs": index,
     }, indent=1) + "\n")
     # nothing private leaves the machine: no home path, no temp path, no user name

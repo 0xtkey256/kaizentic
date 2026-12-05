@@ -50,7 +50,9 @@ Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent cov
 - **"What if there is no reference implementation?"**
   > "Then disagreement between the three checks goes to the human instead of being decided, which is exactly the question an agent should not answer alone."
 - **"Is the website demo real?"**
-  > "Yes: it replays 12 real model-written checkers, and every step was checked for real when the site was built; `kaizentic andon` runs it live on your own code."
+  > "Yes: it replays 16 real model-written checkers (the study's 12 plus 4 from Claude Fable 5.2), and every step was checked for real when the site was built; `kaizentic andon` runs it live on your own code."
+- **"Why only Claude models on the menu?"**
+  > "Those are the models we had access to today; any coding agent plugs in the same way, and the 4 Fable 5.2 runs all got it right, which the board shows too."
 
 - **Jamison Mercurio (GBrain): "How are you actually using GBrain?"**
   > "We run open-source `gbrain` (PGLite) locally inside the factory—every eval round writes `[[wikilink]]` pages and provenance-tagged failure facts into GBrain, and Round 1 agents recall those cross-model lessons before re-running in fresh Daytona VMs."

@@ -1,0 +1,76 @@
+{
+  "summary": {
+    "checkers": 4,
+    "bare_correct": 4,
+    "bare_green_but_wrong": 0,
+    "factory_correct": 4,
+    "repaired": 0,
+    "regressions": 0
+  },
+  "runs": [
+    {
+      "run": "fable-5-2-1",
+      "before_green": true,
+      "before_own": [
+        72,
+        72
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        72,
+        72
+      ],
+      "changed": false
+    },
+    {
+      "run": "fable-5-2-2",
+      "before_green": true,
+      "before_own": [
+        70,
+        70
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        70,
+        70
+      ],
+      "changed": false
+    },
+    {
+      "run": "fable-5-2-3",
+      "before_green": true,
+      "before_own": [
+        78,
+        78
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        78,
+        78
+      ],
+      "changed": false
+    },
+    {
+      "run": "fable-5-2-4",
+      "before_green": true,
+      "before_own": [
+        79,
+        79
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        79,
+        79
+      ],
+      "changed": false
+    }
+  ]
+}

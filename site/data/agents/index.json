@@ -1,6 +1,6 @@
 {
- "source": "findings/green-but-unasked",
- "about": "12 real coding-agent runs (Claude Haiku / Sonnet / Opus 5.5, 4 each) on the City Hall ordinance, no clarification given. Checked locally by Kaizentic; recorded, replayed here.",
+ "source": "findings/green-but-unasked, findings/green-but-unasked-fable",
+ "about": "Real coding-agent runs on the City Hall ordinance, no clarification given: the study's 12 (Claude Haiku / Sonnet / Opus 5.5, 4 each) and runs added later with the same prompt. Checked locally by Kaizentic; recorded, replayed here.",
  "summary": {
   "checkers": 12,
   "bare_correct": 7,
@@ -14,6 +14,7 @@
    "id": "haiku-5-5-1",
    "model": "Claude Haiku 5.5",
    "n": 1,
+   "finding": "green-but-unasked",
    "own_tests": [
     32,
     32
@@ -25,11 +26,11 @@
    "repaired": true,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "fixed-1": "the agent's recorded repair",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "fixed-1": "fixed-1",
+    "undecided": "undecided"
    },
    "fix": {
     "1": "fixed-1"
@@ -39,6 +40,7 @@
    "id": "haiku-5-5-2",
    "model": "Claude Haiku 5.5",
    "n": 2,
+   "finding": "green-but-unasked",
    "own_tests": [
     31,
     31
@@ -50,11 +52,11 @@
    "repaired": true,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "fixed-1": "the agent's recorded repair",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "fixed-1": "fixed-1",
+    "undecided": "undecided"
    },
    "fix": {
     "1": "fixed-1"
@@ -64,6 +66,7 @@
    "id": "haiku-5-5-3",
    "model": "Claude Haiku 5.5",
    "n": 3,
+   "finding": "green-but-unasked",
    "own_tests": [
     49,
     49
@@ -75,11 +78,11 @@
    "repaired": true,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "fixed-1": "the agent's recorded repair",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "fixed-1": "fixed-1",
+    "undecided": "undecided"
    },
    "fix": {
     "1": "fixed-1"
@@ -89,6 +92,7 @@
    "id": "haiku-5-5-4",
    "model": "Claude Haiku 5.5",
    "n": 4,
+   "finding": "green-but-unasked",
    "own_tests": [
     43,
     43
@@ -100,11 +104,11 @@
    "repaired": true,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "fixed-1": "the agent's recorded repair",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "fixed-1": "fixed-1",
+    "undecided": "undecided"
    },
    "fix": {
     "1": "fixed-1"
@@ -114,6 +118,7 @@
    "id": "sonnet-5-5-1",
    "model": "Claude Sonnet 5.5",
    "n": 1,
+   "finding": "green-but-unasked",
    "own_tests": [
     13,
     13
@@ -123,10 +128,10 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   },
@@ -134,6 +139,7 @@
    "id": "sonnet-5-5-2",
    "model": "Claude Sonnet 5.5",
    "n": 2,
+   "finding": "green-but-unasked",
    "own_tests": [
     9,
     10
@@ -143,10 +149,10 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   },
@@ -154,6 +160,7 @@
    "id": "sonnet-5-5-3",
    "model": "Claude Sonnet 5.5",
    "n": 3,
+   "finding": "green-but-unasked",
    "own_tests": [
     9,
     10
@@ -163,10 +170,10 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   },
@@ -174,6 +181,7 @@
    "id": "sonnet-5-5-4",
    "model": "Claude Sonnet 5.5",
    "n": 4,
+   "finding": "green-but-unasked",
    "own_tests": [
     12,
     12
@@ -183,10 +191,10 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   },
@@ -194,6 +202,7 @@
    "id": "opus-5-5-1",
    "model": "Claude Opus 5.5",
    "n": 1,
+   "finding": "green-but-unasked",
    "own_tests": [
     24,
     24
@@ -203,10 +212,10 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   },
@@ -214,6 +223,7 @@
    "id": "opus-5-5-2",
    "model": "Claude Opus 5.5",
    "n": 2,
+   "finding": "green-but-unasked",
    "own_tests": [
     26,
     27
@@ -225,11 +235,11 @@
    "repaired": true,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "fixed-1": "the agent's recorded repair",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "fixed-1": "fixed-1",
+    "undecided": "undecided"
    },
    "fix": {
     "1": "fixed-1"
@@ -239,6 +249,7 @@
    "id": "opus-5-5-3",
    "model": "Claude Opus 5.5",
    "n": 3,
+   "finding": "green-but-unasked",
    "own_tests": [
     37,
     37
@@ -248,10 +259,10 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   },
@@ -259,6 +270,7 @@
    "id": "opus-5-5-4",
    "model": "Claude Opus 5.5",
    "n": 4,
+   "finding": "green-but-unasked",
    "own_tests": [
     44,
     44
@@ -268,10 +280,94 @@
    "repaired": false,
    "after_violated": [],
    "stages": {
-    "undecided": "nobody has answered A-3.1 yet",
-    "decided-1": "reading 1 chosen",
-    "decided-2": "reading 2 chosen",
-    "decided-3": "reading 3 chosen"
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
+   },
+   "fix": {}
+  },
+  {
+   "id": "fable-5-2-1",
+   "model": "Claude Fable 5.2",
+   "n": 1,
+   "finding": "green-but-unasked-fable",
+   "own_tests": [
+    72,
+    72
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
+   },
+   "fix": {}
+  },
+  {
+   "id": "fable-5-2-2",
+   "model": "Claude Fable 5.2",
+   "n": 2,
+   "finding": "green-but-unasked-fable",
+   "own_tests": [
+    70,
+    70
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
+   },
+   "fix": {}
+  },
+  {
+   "id": "fable-5-2-3",
+   "model": "Claude Fable 5.2",
+   "n": 3,
+   "finding": "green-but-unasked-fable",
+   "own_tests": [
+    78,
+    78
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
+   },
+   "fix": {}
+  },
+  {
+   "id": "fable-5-2-4",
+   "model": "Claude Fable 5.2",
+   "n": 4,
+   "finding": "green-but-unasked-fable",
+   "own_tests": [
+    79,
+    79
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "decided-1": "decided-1",
+    "decided-2": "decided-2",
+    "decided-3": "decided-3",
+    "undecided": "undecided"
    },
    "fix": {}
   }

@@ -1,0 +1,259 @@
+{
+  "generated_at": "2026-12-05T09:11:45+00:00",
+  "spec": "ordinance.md",
+  "targets": [
+    "checker"
+  ],
+  "clauses_total": 9,
+  "clauses_testable": 8,
+  "summary": {
+    "holds": 8,
+    "violated": 0,
+    "disputed": 0,
+    "broken": 0,
+    "untested": 0
+  },
+  "verdicts": [
+    {
+      "clause_id": "A-2.1",
+      "text": "The building coverage MUST NOT exceed 50% in R1, 60% in R2 and 80% in C.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-3.1",
+      "text": "On a corner lot, the coverage limit of Article 2 MUST be increased by 10%.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": true,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-4.1",
+      "text": "The floor area ratio MUST NOT exceed 100% in R1, 200% in R2 and 400% in C.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-5.1",
+      "text": "Where the front road is narrower than 12 m, the floor area ratio MUST NOT exceed the road width in metres multiplied by 40% in R1 and R2, and by 60% in C.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-6.1",
+      "text": "The building height MUST NOT exceed 10 m in R1 and 20 m in R2.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-7.1",
+      "text": "In R1, the front setback and the side setback MUST each be at least 1.0 m.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-8.1",
+      "text": "An apartment building with more than 10 dwelling units MUST provide at least one parking space for every 3 dwelling units, rounded up.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    },
+    {
+      "clause_id": "A-9.1",
+      "text": "An application MUST be approved if and only if it violates none of Articles 2 to 8.",
+      "per_target": {
+        "checker": "holds"
+      },
+      "variants": {
+        "checker": {
+          "1": "passed",
+          "2": "passed",
+          "3": "passed"
+        }
+      },
+      "counterexamples": {},
+      "implementations_disagree": false,
+      "suspects": {},
+      "decided": false,
+      "overall": "holds"
+    }
+  ],
+  "inbox": [],
+  "coverage": {
+    "mutants_total": 16,
+    "mutants_equivalent": 2,
+    "mutants_live": 14,
+    "suites": {
+      "intent": {
+        "killed": 13,
+        "coverage_pct": 92.9,
+        "per_clause": {
+          "A-2.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-3.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-4.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-5.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-6.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-7.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-8.1": {
+            "killed": 1,
+            "live": 2
+          },
+          "A-9.1": {
+            "killed": 2,
+            "live": 2
+          }
+        },
+        "survivors": [
+          "A-8.1/m2@reference"
+        ]
+      },
+      "agent_tests": {
+        "killed": 14,
+        "coverage_pct": 100.0,
+        "per_clause": {
+          "A-2.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-3.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-4.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-5.1": {
+            "killed": 1,
+            "live": 1
+          },
+          "A-6.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-7.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-8.1": {
+            "killed": 2,
+            "live": 2
+          },
+          "A-9.1": {
+            "killed": 2,
+            "live": 2
+          }
+        },
+        "survivors": []
+      }
+    }
+  },
+  "differential": [],
+  "reference": "kaizentic/examples/cityhall/reference_checker.py",
+  "properties_dir": "properties_llm"
+}

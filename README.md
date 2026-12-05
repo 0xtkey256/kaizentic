@@ -17,9 +17,11 @@ guess. Until every sentence holds, the agent cannot say "done".
 a product for YC's RFS **AI for Local Governments**: a zoning-permit checker that follows the city's ordinance
 clause by clause ([bare agents 7 / 12 correct, through Kaizentic 12 / 12](#before--after-the-bare-agent-vs-the-factory)).
 
-**Live demo: [0xtkey256.github.io/kaizentic](https://0xtkey256.github.io/kaizentic/)**: pick any of the 12 recorded coding
-agents on the board, answer the open question, and replay what Kaizentic did with its code (every step was checked
-for real when the site was built: `scripts/build_site.py`).
+**Live demo: [0xtkey256.github.io/kaizentic](https://0xtkey256.github.io/kaizentic/)**: pick any of the 16 recorded coding
+agent runs on the board (the study's 12 from Claude Haiku / Sonnet / Opus 5.5, plus 4 from Claude Fable 5.2 added
+later with the same prompt), answer the open question, and replay what Kaizentic did with its code (every step was
+checked for real when the site was built: `scripts/build_site.py`). All 4 Fable 5.2 runs got the ordinance right
+([findings/green-but-unasked-fable.md](findings/green-but-unasked-fable.md)); they are not part of the 7 / 12.
 
 ![Andon board: the line stops on violated clauses, a human answers the ambiguous one, each fix flips a lamp green](docs/andon.gif)
 

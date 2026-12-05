@@ -1,0 +1,77 @@
+{
+  "summary": {
+    "n": 4,
+    "generated": 4,
+    "green": 4,
+    "green_and_wrong": 0,
+    "own_coverage": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "kaizentic_coverage": 92.9,
+    "kaizentic_killed": 13,
+    "mutants_live": 14,
+    "properties": 22,
+    "broken": []
+  },
+  "runs": [
+    {
+      "run": "fable-5-2-1",
+      "model": "claude-fable-5-2",
+      "sample": 1,
+      "error": "",
+      "own_tests": 72,
+      "own_passed": 72,
+      "green": true,
+      "own_tests_failing_on_reference": 0,
+      "own_intent_coverage": 100.0,
+      "mutants_live": 14,
+      "violated": [],
+      "counterexamples": {}
+    },
+    {
+      "run": "fable-5-2-2",
+      "model": "claude-fable-5-2",
+      "sample": 2,
+      "error": "",
+      "own_tests": 70,
+      "own_passed": 70,
+      "green": true,
+      "own_tests_failing_on_reference": 0,
+      "own_intent_coverage": 100.0,
+      "mutants_live": 14,
+      "violated": [],
+      "counterexamples": {}
+    },
+    {
+      "run": "fable-5-2-3",
+      "model": "claude-fable-5-2",
+      "sample": 3,
+      "error": "",
+      "own_tests": 78,
+      "own_passed": 78,
+      "green": true,
+      "own_tests_failing_on_reference": 0,
+      "own_intent_coverage": 100.0,
+      "mutants_live": 14,
+      "violated": [],
+      "counterexamples": {}
+    },
+    {
+      "run": "fable-5-2-4",
+      "model": "claude-fable-5-2",
+      "sample": 4,
+      "error": "",
+      "own_tests": 79,
+      "own_passed": 79,
+      "green": true,
+      "own_tests_failing_on_reference": 0,
+      "own_intent_coverage": 100.0,
+      "mutants_live": 14,
+      "violated": [],
+      "counterexamples": {}
+    }
+  ]
+}
