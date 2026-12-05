@@ -60,14 +60,15 @@ cat <<EOF
 
 Freeze check passed in $DEST.
 
-Shot list (under 90 s): Johnny 0:00-0:25, Taiki 0:25-1:10 (PITCH.md has the words and the checklist).
+Shot list (under 90 s): Johnny 0:00-0:25, Taiki 0:25-1:12 (PITCH.md has the words and the checklist).
 No terminal, no model calls on camera.
   0:00   Johnny on https://kaizentic.vercel.app/ : his own words (PITCH.md), ending "That's how we built Kaizentic."
   0:25   Taiki on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1 : "Our product, Kaizentic, checks that
-         code written by AI agents does what your spec says." Haiku's own tests 32/32 green
-  0:37   the open sentence ("MUST be increased by 10%"): three independent tests disagree, so Kaizentic asks
-  0:50   click "Choose 1" (+10 points): Failing; the agent can't say done
-  0:57   click "Replay the agent's fix": Passing
-  1:02   "Of 12 agents, 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12."
+         code written by AI agents does what your spec says. For YC's RFS, AI for Local Governments, ..."
+         Haiku's own tests 32/32 green
+  0:40   the open sentence ("MUST be increased by 10%"): three independent tests disagree, so Kaizentic asks
+  0:53   click "Choose 1" (+10 points): Failing; the agent can't say done
+  1:00   click "Replay the agent's fix": Passing
+  1:05   "Of 12 agents, 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12."
 Between takes: "Start over" on the board. Live on your own code: kaizentic andon (scripts/agent_demo.sh sets up a project).
 EOF

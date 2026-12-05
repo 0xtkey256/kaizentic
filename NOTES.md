@@ -162,10 +162,11 @@ and are unchanged.
 - **Next feature, from Sean** (factory side): a CEO view of cost and time per task across model generations, to see
   whether things get better or worse, the trade-offs, and the bottleneck to buy for. We record time per task today
   (`avg_latency_s` in `.intent-ci/factory_eval.json`); cost per task is not recorded yet. Not built today.
-- **Final video: Johnny 0:00–0:25 + Taiki 0:25–1:10** (team's split): Johnny opens on his page
+- **Final video: Johnny 0:00–0:25 + Taiki 0:25–1:12** (team's split): Johnny opens on his page
   (kaizentic.vercel.app) with how we built it, in his own words, which we do not edit; Taiki shows Kaizentic on the
-  board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes, 12 / 12). Taiki's part is 95 words, 41–47 s
-  with the clicks (cut so the video stays under 90 s). The one-story version moved to "not used".
+  board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes, 12 / 12). Taiki's part is 103 words, 44–50 s
+  with the clicks (cut so the video stays under 90 s); its first line names the RFS, AI for Local Governments
+  (founder: "you need to say in the pitch"). The one-story version moved to "not used".
 - **Other companies' models: prepared, skipped for the video** (founder: "add more AI models not only by
   Anthropic"; then "Skip for the video"). No non-Anthropic access on this machine. `scripts/add_models.sh` runs 4
   recorded runs each (default: OpenAI GPT-5.5, Google Gemini 4 Neon, DeepSeek V4 Pro, Meta Llama 4 Maverick, IDs
