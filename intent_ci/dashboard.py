@@ -27,6 +27,8 @@ import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from .cases import build_cases
 from typing import Any
 
 from .scanner import scan_repo
@@ -120,7 +122,10 @@ class DashboardServer(ThreadingHTTPServer):
     def read_trace(self, limit: int = TRACE_TAIL) -> list[dict[str, Any]]:
         path = self.state_dir / "trace.jsonl"
         if not path.is_file():
-            return []
+            # Fresh clone: fall back to the committed trace of the recorded probe run.
+            path = self.state_dir / "probe_trace.jsonl"
+            if not path.is_file():
+                return []
         try:
             with path.open("rb") as f:
                 f.seek(0, 2)
@@ -542,6 +547,7 @@ class DashboardServer(ThreadingHTTPServer):
             "profiles": self.read_profiles(),
             "trace": self.read_trace(),
             "mcp_lock": self.read_mcp_lock(),
+            "story": build_cases(self.repo_path, d),
             "files": {k: {"mtime_ns": v[0], "size": v[1]} for k, v in self.signature().items()},
         }
 
