@@ -19,7 +19,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from . import ambiguity, formalize, mutate, repair, report, split
+from . import ambiguity, formalize, jidoka, mutate, repair, report, split
 from .llm import LLM
 from .runner import LocalRunner, run_many
 from .schema import load_clauses, save_clauses, save_json
@@ -38,6 +38,7 @@ def load_config(path: str = "kaizentic.toml") -> dict:
     cfg.setdefault("adapters", {})
     cfg.setdefault("suites", {})
     cfg.setdefault("max_examples", 200)
+    cfg["_config_path"] = path
     return cfg
 
 
@@ -87,6 +88,8 @@ def cmd_formalize(a, cfg):
     files = formalize.formalize_all(clauses, llm, cfg["harness"], out_dir, a.variants,
                                     spec=Path(cfg["spec"]).read_text(), clarifications=_clarifications(cfg))
     save_json(OUT / "properties.json", files)
+    if (OUT / jidoka.LOCK).exists():
+        jidoka.write_lock(cfg, OUT)
     print(f"{len(files)} property files -> {out_dir}")
 
 
@@ -112,6 +115,13 @@ def _votes(v, target: str) -> str:
 
 
 def cmd_check(a, cfg, quiet: bool = False):
+    if getattr(a, "watch", False):
+        return _watch(a, cfg)
+    if getattr(a, "hook", False):
+        clauses, vj, box = cmd_check(None, cfg, quiet=True)
+        stop, msg = jidoka.hook_report(cfg, vj, box, jidoka.lock_violations(cfg, OUT), [])
+        print(msg)
+        return clauses, vj, box, stop
     clauses = _clauses(cfg)
     props = _props(cfg)
     runner = _runner(cfg)
@@ -161,6 +171,69 @@ def cmd_check(a, cfg, quiet: bool = False):
     return clauses, vj, box
 
 
+def _watch(a, cfg):
+    """Re-check whenever an implementation, property or spec file changes (lamps flip live on the board)."""
+    import time
+    def stamp():
+        files = list(cfg["adapters"].values()) + jidoka.protected_files(cfg, OUT)
+        return {f: (Path(f).stat().st_mtime_ns if Path(f).exists() else 0) for f in map(str, files)}
+    last = None
+    print("Kaizentic watching for changes (Ctrl-C to stop) ...")
+    try:
+        while True:
+            now = stamp()
+            if now != last:
+                last = now
+                _, vj, box = cmd_check(None, cfg, quiet=True)
+                bad = [v["clause_id"] for v in vj if v["overall"] == "violated"]
+                print(time.strftime("%H:%M:%S"), ("LINE STOPPED: " + ", ".join(bad)) if bad else "line running",
+                      f"· Andon {len(box)}" if box else "", flush=True)
+            time.sleep(1)
+    except KeyboardInterrupt:
+        pass
+    return [], [], []
+
+
+def cmd_hook(a, cfg):
+    """Claude Code hook entry point: reads the hook payload on stdin, prints the hook's JSON answer."""
+    try:
+        payload = json.loads(sys.stdin.read() or "{}")
+    except json.JSONDecodeError:
+        payload = {}
+
+    def run_check():
+        _, vj, box = cmd_check(None, cfg, quiet=True)
+        return vj, box
+
+    out = jidoka.stop_hook(payload, run_check, cfg, OUT, kaizen_log)
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def cmd_install_hook(a, cfg):
+    project = Path(a.project).resolve()
+    settings = jidoka.install_hook(project, Path.cwd())
+    jidoka.write_lock(cfg, OUT)
+    print(f"Jidoka  Stop hook installed in {settings}: the agent cannot finish while a clause is violated")
+    print(f"        intent files pinned in {OUT / jidoka.LOCK} (re-pin after a human edit: kaizentic lock)")
+
+
+def cmd_agents_md(a, cfg):
+    text = jidoka.agents_md(a.dir)
+    if a.write:
+        p = Path(a.write)
+        prev = p.read_text() if p.exists() else ""
+        if "Kaizentic: the spec is the judge" not in prev:
+            p.write_text(prev + ("\n" if prev and not prev.endswith("\n") else "") + text)
+        print(f"wrote the Kaizentic rule to {p}")
+    else:
+        print(text)
+
+
+def cmd_lock(a, cfg):
+    fp = jidoka.write_lock(cfg, OUT)
+    print(f"Kaizen  pinned {len(fp)} intent files in {OUT / jidoka.LOCK}")
+
+
 def cmd_mutate(a, cfg):
     if getattr(a, "generate", False):
         clauses = [c for c in load_clauses(cfg["clauses"]) if c.testable]
@@ -190,6 +263,8 @@ def cmd_decide(a, cfg):
                                   Path(cfg["harness"]) / "spec.clarifications.md")
     slug = a.clause.replace("-", "_").replace(".", "_")
     kaizen_log("decision", a.clause, None, f"Human decided: {a.note} (variant {a.keep} kept as regression property)")
+    if (OUT / jidoka.LOCK).exists():
+        jidoka.write_lock(cfg, OUT)
     print(f"Kaizen  {a.clause}: variant {d['keep_variant']} is now the permanent regression property "
           f"({cfg['properties']}/test_{slug}__v{d['keep_variant']}.py); the answer is written into "
           f"spec.clarifications.md, so every future run starts from it")
@@ -264,7 +339,16 @@ def main(argv=None):
     s.add_argument("-o", "--output")
     f = sub.add_parser("formalize"); f.add_argument("--variants", type=int, default=3); f.add_argument("--only")
     f.add_argument("--out", help="write property files here instead of the configured folder")
-    sub.add_parser("check")
+    ck = sub.add_parser("check")
+    ck.add_argument("--hook", action="store_true", help="agent-readable output: clause, counterexample, property path")
+    ck.add_argument("--watch", action="store_true", help="re-check on every file change")
+    sub.add_parser("hook", help="Claude Code hook entry point (reads the payload on stdin)").add_argument(
+        "event", choices=["stop"])
+    ih = sub.add_parser("install-hook", help="add the Jidoka Stop hook to <project>/.claude/settings.json")
+    ih.add_argument("--project", default=".", help="the folder the coding agent runs in (default: here)")
+    am = sub.add_parser("agents-md", help="print (or --write) the Kaizentic rule for AGENTS.md")
+    am.add_argument("--dir", default="."); am.add_argument("--write", metavar="AGENTS.md")
+    sub.add_parser("lock", help="re-pin the intent files after a deliberate human edit")
     m = sub.add_parser("mutate"); m.add_argument("--generate", action="store_true")
     d = sub.add_parser("decide"); d.add_argument("clause"); d.add_argument("--keep", type=int, required=True)
     d.add_argument("--note", required=True)
@@ -277,10 +361,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     out = {"split": cmd_split, "formalize": cmd_formalize, "check": cmd_check, "mutate": cmd_mutate,
-           "decide": cmd_decide, "repair": cmd_repair, "all": cmd_all, "andon": cmd_andon}[a.cmd](a, cfg)
-    if a.cmd in ("check", "all"):  # Jidoka: a violated clause stops the line (non-zero exit)
-        _, vj, _ = out
-        return 1 if any(v["overall"] == "violated" for v in vj) else 0
+           "decide": cmd_decide, "repair": cmd_repair, "all": cmd_all, "andon": cmd_andon, "hook": cmd_hook,
+           "install-hook": cmd_install_hook, "agents-md": cmd_agents_md, "lock": cmd_lock}[a.cmd](a, cfg)
+    if a.cmd == "check" and getattr(a, "hook", False):
+        return 1 if out[3] else 0
+    if a.cmd in ("check", "all") and out and out[1]:  # Jidoka: a violated clause stops the line
+        return 1 if any(v["overall"] == "violated" for v in out[1]) else 0
     return 0
 
 
