@@ -235,6 +235,27 @@ def cmd_agents_md(a, cfg):
         print(text)
 
 
+def cmd_init(a, cfg):
+    from . import onboard
+    repo = Path(a.repo).resolve()
+    brief = onboard.init_brief(repo, Path.cwd().resolve())
+    print(brief)
+    if a.write:
+        Path(a.write).write_text(brief)
+        print(f"(brief written to {a.write})")
+
+
+def cmd_doctor(a, cfg):
+    from . import onboard
+    checks = onboard.doctor(cfg, split.split_rules)
+    for good, msg in checks:
+        print(f"  {'✅' if good else '❌'} {msg}")
+    bad = [m for g, m in checks if not g and "optional" not in m]
+    print("Doctor  ready: run `kaizentic formalize`, then `kaizentic check`" if not bad
+          else f"Doctor  {len(bad)} problem(s) to fix first")
+    return bad
+
+
 def cmd_lock(a, cfg):
     fp = jidoka.write_lock(cfg, OUT)
     print(f"Kaizen  pinned {len(fp)} intent files in {OUT / jidoka.LOCK}")
@@ -355,6 +376,10 @@ def main(argv=None):
     am = sub.add_parser("agents-md", help="print (or --write) the Kaizentic rule for AGENTS.md")
     am.add_argument("--dir", default="."); am.add_argument("--write", metavar="AGENTS.md")
     sub.add_parser("lock", help="re-pin the intent files after a deliberate human edit")
+    it = sub.add_parser("init", help="inspect a repo and print a setup brief for your coding agent")
+    it.add_argument("--repo", default=".", help="repo root to inspect (default: here)")
+    it.add_argument("--write", metavar="FILE", help="also write the brief to FILE")
+    sub.add_parser("doctor", help="validate api.md, harness.py, adapters and config with a smoke property")
     m = sub.add_parser("mutate"); m.add_argument("--generate", action="store_true")
     d = sub.add_parser("decide"); d.add_argument("clause"); d.add_argument("--keep", type=int, required=True)
     d.add_argument("--note", required=True)
@@ -368,7 +393,10 @@ def main(argv=None):
     cfg = load_config(a.config)
     out = {"split": cmd_split, "formalize": cmd_formalize, "check": cmd_check, "mutate": cmd_mutate,
            "decide": cmd_decide, "repair": cmd_repair, "all": cmd_all, "andon": cmd_andon, "hook": cmd_hook,
-           "install-hook": cmd_install_hook, "agents-md": cmd_agents_md, "lock": cmd_lock}[a.cmd](a, cfg)
+           "install-hook": cmd_install_hook, "agents-md": cmd_agents_md, "lock": cmd_lock,
+           "init": cmd_init, "doctor": cmd_doctor}[a.cmd](a, cfg)
+    if a.cmd == "doctor":
+        return 1 if out else 0
     if a.cmd == "check" and getattr(a, "hook", False):
         return 1 if out[3] else 0
     if a.cmd in ("check", "all") and out and out[1]:  # Jidoka: a violated clause stops the line
