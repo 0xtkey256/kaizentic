@@ -23,14 +23,22 @@ cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh    # offline: replay
 
 We asked Claude Haiku, Sonnet and Opus 5.5 to write a zoning-permit checker **and its own unit tests**, 4 times
 each, then checked every checker with Kaizentic. Every run, prompt and generated file is in
-[`findings/`](findings); each row re-scores offline from the recorded model output.
+[`findings/`](findings).
 
-| Experiment | Green on their own tests | Green **and** violating the spec | Intent coverage: their tests · Kaizentic | Reproduce |
-| --- | --- | --- | --- | --- |
-| [City Hall, **no clarification**](findings/green-but-unasked.md): is "increased by 10%" +10 points or ×1.1? | 9 / 12 | **4**: they read A-3.1 as ×1.1, the city's answer was +10 points, and their own tests encode the same reading | 91.7% · 92.9% | `KAIZENTIC_PROVIDER=replay python scripts/green_but_wrong.py --name green-but-unasked --clarification "None needed; follow the ordinance exactly." --note @findings/green-but-unasked/note.md` |
-| [City Hall, with the city's clarification](findings/green-but-wrong.md) | 11 / 12 | 1 (A-6.1: a 10.000000000000002 m building passes the 10 m limit) | 93.5% · 92.9% | `KAIZENTIC_PROVIDER=replay python scripts/green_but_wrong.py` |
-| [Ordinance II: exceptions, precedence, rounding](findings/green-but-wrong-ii.md) | 9 / 12 | 0 | 93.2% · 100% | `KAIZENTIC_PROVIDER=replay python scripts/green_but_wrong.py --example examples/cityhall2 --name green-but-wrong-ii --clarification "None needed; follow the ordinance exactly." --keep ""` |
-| City Hall demo checker (**fixture**: bugs planted by hand) | 8 / 8 | 3 clauses (A-5, A-6, A-8) | 14.3% · 92.9% | `cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh` |
+| Experiment | Green on their own tests | Green **and** violating the spec | Intent coverage: their tests · Kaizentic |
+| --- | --- | --- | --- |
+| [City Hall, **no clarification**](findings/green-but-unasked.md) | 9 / 12 | **4**: read "increased by 10%" (A-3.1) as ×1.1; the city's answer was +10 points | 91.7% · 92.9% |
+| [City Hall, with the city's clarification](findings/green-but-wrong.md) | 11 / 12 | 1: a 10.000000000000002 m building passes the 10 m limit (A-6.1) | 93.5% · 92.9% |
+| [Ordinance II: exceptions, precedence, rounding](findings/green-but-wrong-ii.md) | 9 / 12 | 0 | 93.2% · 100% |
+| City Hall demo checker (**fixture**: bugs planted by hand) | 1 / 1 | 3 clauses (A-5, A-6, A-8) | 14.3% · 92.9% |
+
+```bash
+export KAIZENTIC_PROVIDER=replay    # every row, re-scored offline from the recorded model output
+python scripts/green_but_wrong.py --name green-but-unasked --clarification "None needed; follow the ordinance exactly." --note @findings/green-but-unasked/note.md
+python scripts/green_but_wrong.py
+python scripts/green_but_wrong.py --example examples/cityhall2 --name green-but-wrong-ii --clarification "None needed; follow the ordinance exactly." --keep ""
+(cd examples/cityhall && ./demo.sh)
+```
 
 **What this says.** Frontier models implement the unambiguous clauses almost always correctly, and the tests they write for
 themselves are good: 91–94% intent coverage, about what Kaizentic's generated properties reach. Where they go
@@ -158,7 +166,7 @@ kaizentic serve . --port 8787                          # the factory control roo
 | `NOTES.md` | Build log: every number above, the command that produced it, and the decisions |
 
 ```bash
-python -m pytest -q tests     # offline, no model calls
+pip install -e ".[semver-example]" && python -m pytest -q tests     # offline, no model calls
 ```
 
 MIT License.

@@ -18,13 +18,13 @@ step "fresh clone -> $DEST"
 git clone -q --depth 1 "$REPO" "$DEST"
 cd "$DEST"
 if command -v uv >/dev/null; then
-  uv venv -q -p "${PYTHON:-3.12}" .venv && uv pip install -q -p .venv/bin/python -e .
+  uv venv -q -p "${PYTHON:-3.12}" .venv && uv pip install -q -p .venv/bin/python -e ".[semver-example]"
 else
   PY="${PYTHON:-$(command -v python3.13 || command -v python3.12 || command -v python3.11 || echo python3)}"
   "$PY" -c 'import sys; assert sys.version_info >= (3, 11), sys.version' || fail "needs Python 3.11+ (set PYTHON=...)"
   "$PY" -m venv .venv
   .venv/bin/pip install -q -U pip >/dev/null
-  .venv/bin/pip install -q -e . >/dev/null
+  .venv/bin/pip install -q -e ".[semver-example]" >/dev/null
 fi
 # shellcheck disable=SC1091
 . .venv/bin/activate
