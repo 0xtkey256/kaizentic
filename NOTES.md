@@ -166,6 +166,11 @@ and are unchanged.
   (kaizentic.vercel.app) with how we built it, in his own words, which we do not edit; Taiki shows Kaizentic on the
   board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes, 12 / 12). Taiki's part is 95 words, 41–47 s
   with the clicks (cut so the video stays under 90 s). The one-story version moved to "not used".
+- **Other companies' models: prepared, skipped for the video** (founder: "add more AI models not only by
+  Anthropic"; then "Skip for the video"). No non-Anthropic access on this machine. `scripts/add_models.sh` runs 4
+  recorded runs each (default: OpenAI GPT-5.5, Google Gemini 4 Neon, DeepSeek V4 Pro, Meta Llama 4 Maverick, IDs
+  from OpenRouter's public list) once an OpenRouter key is in `.env`, or on Johnny's machine through Ollama's
+  OpenAI-compatible endpoint. Not run: the board still lists only Claude models.
 - **More models on the coding-agent menu** (founder: "add other AI models on the drop down"): only the Claude CLI
   is reachable on this machine (no Ollama, Gemini, OpenAI or other keys), so the one model added for real is
   **Claude Fable 5.2**: 4 runs with the study's exact prompt and no clarification
