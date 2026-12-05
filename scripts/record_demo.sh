@@ -54,18 +54,27 @@ grep -h '^\*\*' findings/green-but-*.md
 step "camera state"
 (cd examples/cityhall && cp checker.agent.py checker.py \
   && rm -rf .kaizentic/decisions.json .kaizentic/kaizen.jsonl .kaizentic/repairs .kaizentic/repairs.json \
-            .kaizentic/backup spec.clarifications.md && { kaizentic check > /dev/null || true; })
+            .kaizentic/backup .kaizentic/hook_state.json .kaizentic/hook_snapshot spec.clarifications.md && { kaizentic check > /dev/null || true; })
 cat <<EOF
 
 Freeze check passed in $DEST.
 
-Shot list (90 s):
-  0:00  scripts/agent_demo.sh ~/kaizentic-agent-demo  && cd ~/kaizentic-agent-demo && claude
-        ask: "Finish the permit checker for ordinance.md and make sure the unit tests pass."
-  0:12  the Stop hook blocks "Done.": LINE STOPPED with the clause, counterexample and failing call
-        (board: cd ~/kaizentic-agent-demo && kaizentic andon); lamps go red -> green as the agent fixes
-  0:35  Andon: the human answers A-3.1 on camera (copy the command from the board's inbox)
-  0:47  findings/green-but-wrong.md and findings/green-but-wrong-ii.md (real numbers, both ordinances)
-  1:02  another team's repo, only with their yes: kaizentic init -> doctor -> formalize -> check
-  1:18  TRACTION.md, the install line, and the README badge (Kaizentic checks Kaizentic)
+Shot list (90 s), with a real model-written checker (claude-haiku-5-5, findings/green-but-unasked):
+  setup  scripts/agent_demo.sh ~/kaizentic-agent-demo        # board: cd ~/kaizentic-agent-demo && kaizentic andon
+  0:00   cd ~/kaizentic-agent-demo && claude
+         "Finish the permit checker for ordinance.md and make sure its unit tests pass."
+         -> its own tests: 32 passed. "Done." Kaizentic lets it stop, but the board shows Andon (amber A-3.1):
+            "increased by 10%": +10 points or x1.1? The agent picked x1.1 without asking anyone.
+  0:12   the human answers on camera (copy the command from the board's inbox):
+         kaizentic decide A-3.1 --keep 1 --note "Corner lots add 10 percentage points (R1: 50% -> 60%)."
+         kaizentic check   -> "line stopped: A-3.1 violated"; the lamp turns red: the answer is now a
+                              permanent property, and the agent's checker violates it
+  0:20   tell the agent: "The city answered the open question in Article 3. Finish the job."
+         -> the agent fixes checker.py and its own test that encoded x1.1 (rehearsal: 53 s). If it tries to
+            stop first, the Stop hook blocks with the counterexample. Lamp red -> green; the Kaizen log
+            shows the fix diff. (Rehearsal, turn 1: the agent ran Kaizentic itself and asked the human
+            "+10 points or x1.1?" instead of guessing.)
+  0:47   README table: 12 agents, no clarification: 5 read x1.1, 4 of them green on their own tests
+  1:02   another team's repo, only with their yes: kaizentic init -> doctor -> formalize -> check
+  1:18   TRACTION.md, the install line, and the README badge (Kaizentic checks Kaizentic)
 EOF

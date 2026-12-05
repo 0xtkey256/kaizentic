@@ -161,29 +161,60 @@ def _state(out: Path) -> dict:
         return {}
 
 
-def stop_hook(payload: dict, run_check, cfg: dict, out: Path, log) -> dict:
-    """Decide whether the agent may stop. `run_check()` -> (verdicts, inbox). Returns the hook's JSON output."""
-    session = str(payload.get("session_id", "default"))
+def track_line(cfg: dict, out: Path, verdicts: list[dict], log) -> None:
+    """Keep the Kaizen log in step with the line, whoever runs the check (the hook, a human, CI, --watch).
+
+    The first check that finds a violated clause snapshots the implementation and logs `line_stopped`; the
+    next check on which every clause holds logs the `fix` (diff against that snapshot) and `line_running`."""
     state = _state(out)
+    rec = state.get("line")
+    bad = [v["clause_id"] for v in verdicts if v["overall"] == "violated"]
+    snap = out / "hook_snapshot"
+    if bad and not rec:
+        snap.mkdir(parents=True, exist_ok=True)
+        for impl in cfg["adapters"].values():
+            if Path(impl).exists():
+                shutil.copy(impl, snap / Path(impl).name)
+        state["line"] = {"clauses": bad}
+        log("line_stopped", summary="Line stopped: " + ", ".join(bad) + " violated")
+    elif bad:
+        rec["clauses"] = rec["clauses"] + [c for c in bad if c not in rec["clauses"]]
+    elif rec:
+        stopped = rec.get("clauses", [])
+        for impl in cfg["adapters"].values():
+            before = snap / Path(impl).name
+            if before.exists() and Path(impl).exists() and before.read_text() != Path(impl).read_text():
+                diff = "".join(difflib.unified_diff(before.read_text().splitlines(True),
+                                                    Path(impl).read_text().splitlines(True),
+                                                    f"a/{Path(impl).name}", f"b/{Path(impl).name}"))
+                log("fix", ", ".join(stopped) or None, Path(impl).stem,
+                    f"Fixed in {Path(impl).name}: {', '.join(stopped)} now hold{'s' if len(stopped) == 1 else ''}", diff)
+        log("line_running", summary="Every clause holds; the line runs again.")
+        state.pop("line")
+    else:
+        return
+    (out / STATE).write_text(json.dumps(state))
+
+
+def resnapshot(cfg: dict, out: Path) -> None:
+    """After `kaizentic repair` (which logs its own fixes), move the snapshot forward so they are not logged twice."""
+    if _state(out).get("line"):
+        for impl in cfg["adapters"].values():
+            if Path(impl).exists():
+                shutil.copy(impl, out / "hook_snapshot" / Path(impl).name)
+
+
+def stop_hook(payload: dict, run_check, cfg: dict, out: Path, log) -> dict:
+    """Decide whether the agent may stop. `run_check()` -> (verdicts, inbox); it also keeps the Kaizen log
+    (track_line). Returns the hook's JSON output."""
+    session = str(payload.get("session_id", "default"))
     verdicts, inbox = run_check()
+    state = _state(out)
     changed = lock_violations(cfg, out)
     cheats = agent_ran_human_command(payload.get("transcript_path"))
     stop, msg = hook_report(cfg, verdicts, inbox, changed, cheats)
-    snap = out / "hook_snapshot"
     if not stop:
-        if state.get(session):
-            stopped = state.get(f"{session}:clauses", [])
-            for impl in cfg["adapters"].values():
-                before = snap / Path(impl).name
-                if before.exists() and Path(impl).exists() and before.read_text() != Path(impl).read_text():
-                    diff = "".join(difflib.unified_diff(before.read_text().splitlines(True),
-                                                        Path(impl).read_text().splitlines(True),
-                                                        f"a/{Path(impl).name}", f"b/{Path(impl).name}"))
-                    log("fix", ", ".join(stopped) or None, Path(impl).stem,
-                        f"The agent fixed {Path(impl).name}: {', '.join(stopped) or 'intent files'} now hold", diff)
-            log("line_running", summary="Every clause holds; the agent may finish.")
         state.pop(session, None)
-        state.pop(f"{session}:clauses", None)
         (out / STATE).write_text(json.dumps(state))
         return {"systemMessage": msg} if inbox else {}
     blocks = int(state.get(session, 0)) + 1
@@ -194,17 +225,10 @@ def stop_hook(payload: dict, run_check, cfg: dict, out: Path, log) -> dict:
         log("line_stopped", summary=f"Agent gave up after {MAX_BLOCKS} attempts; line still stopped.")
         return {"systemMessage": f"Kaizentic: the agent could not make every clause hold after {MAX_BLOCKS} "
                                  f"attempts. The line is still stopped.\n{msg}"}
-    bad = [v["clause_id"] for v in verdicts if v["overall"] == "violated"]
-    if blocks == 1:  # remember the code as it was when the line stopped, to log the agent's fix later
-        snap.mkdir(parents=True, exist_ok=True)
-        for impl in cfg["adapters"].values():
-            if Path(impl).exists():
-                shutil.copy(impl, snap / Path(impl).name)
-        state[f"{session}:clauses"] = bad
     state[session] = blocks
     (out / STATE).write_text(json.dumps(state))
-    log("line_stopped", summary=("Line stopped: " + ", ".join(bad) + " violated") if bad
-        else "Line stopped: protected intent files changed")
+    if not any(v["overall"] == "violated" for v in verdicts):
+        log("line_stopped", summary="Line stopped: protected intent files changed")
     return {"decision": "block", "reason": msg}
 
 

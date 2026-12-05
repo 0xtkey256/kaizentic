@@ -142,6 +142,7 @@ def cmd_check(a, cfg, quiet: bool = False):
     save_json(OUT / "verdicts.json", vj)
     save_json(OUT / "inbox.json", box)
     write_report(cfg, clauses, vj, box)
+    jidoka.track_line(cfg, OUT, vj, kaizen_log)
     if quiet:
         return clauses, vj, box
     n_testable = sum(c.testable for c in clauses)
@@ -320,6 +321,7 @@ def cmd_repair(a, cfg):
             print(f"  {'fixed' if r.fixed else 'NOT fixed'} after {len(r.attempts)} round(s)"
                   + (f"; regressions: {last.regressions}" if last and last.regressions else ""))
     save_json(OUT / "repairs.json", repair.results_json(results))
+    jidoka.resnapshot(cfg, OUT)
     print(f"{sum(r.fixed for r in results)}/{len(results)} fixed; diffs in {OUT / 'repairs'}")
 
 

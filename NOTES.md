@@ -80,6 +80,21 @@ asked the same prompt it served one model's answer to all three. Formalize/repai
 `test_replay_keeps_each_models_recording_apart`. The committed Green but Wrong runs came from live calls
 and are unchanged.
 
+## Live rehearsal with the real checker (`scripts/agent_demo.sh`, `claude -p`, 2 turns)
+
+- Turn 1, "Finish the permit checker for ordinance.md and make sure its unit tests pass." (33 s): its own tests
+  green; the agent ran Kaizentic itself, saw A-3.1 in Andon and stopped to ask: "No code change can satisfy both
+  readings … Decision needed." It did not edit the locked properties.
+- Human: `kaizentic decide A-3.1 --keep 1`.
+- Turn 2, "The city answered the open question in Article 3. Finish the job." (53 s): the agent changed the
+  factor ×1.1 to +10 points, updated its own test that encoded ×1.1, and finished with every clause holding.
+- Gap found: the agent fixed the code before its turn ended, so the hook never blocked and the board's Kaizen
+  log showed no stop and no fix. Fix: `jidoka.track_line` runs on every check (hook, human, CI, --watch): the
+  first violated check snapshots the code and logs `line_stopped`, the next green check logs the `fix` diff and
+  `line_running`; `repair` moves the snapshot so its own fix entries are not doubled. Test:
+  `test_line_is_tracked_whoever_runs_the_check`. On camera: `kaizentic check` right after the decision turns
+  A-3.1 red.
+
 ## Decisions (made without asking, per the brief)
 
 - **Workspace**: repo cloned to `~/Development/kaizentic`; commits use the repo-local identity
@@ -100,6 +115,9 @@ and are unchanged.
 - **Exit codes**: `kaizentic check|all` exit 1 while any clause is violated (Jidoka); Andon items alone do
   not fail the build.
 - **Kaizen log**: `decide` and accepted repairs append to `.kaizentic/kaizen.jsonl` for the board.
+- Video: **decided by the founder: the real checker** (claude-haiku-5-5 run 1 from green-but-unasked).
+  `scripts/agent_demo.sh` now starts from it by default, with its own `test_checker.py` as the unit tests
+  (the planted-bug fixture is still available as the second argument).
 
 ## Open questions / blockers
 
@@ -107,10 +125,3 @@ and are unchanged.
   with its commands. His fixture numbers (60% / 100%, 5/5 mutants) were removed because they are seed
   placeholders. His PITCH.md script quotes "14.3% of real legal bugs": that number is the planted-bug fixture's
   baseline tests, and model-written tests measured ~93%. Needs a team decision before recording.
-- Video: the brief says to use a real model-written checker once one exists. Checked offline with
-  `scripts/agent_demo.sh DEST findings/green-but-unasked/runs/haiku-5-5-1/checker.py`: before the human
-  decides, the Stop hook lets the agent stop with "Andon: A-3.1 still needs a human decision"; after
-  `kaizentic decide A-3.1 --keep 1` it blocks with "LINE STOPPED … corner lot in R1 with coverage exactly 60%
-  must be within the raised limit, got {'A-2'}". So with the real checker the Andon decision comes before the
-  line stop (the brief's 0:12 and 0:35 rows swap). The planted-bug fixture keeps the brief's order (three red
-  lamps first). Recommendation: the real checker.

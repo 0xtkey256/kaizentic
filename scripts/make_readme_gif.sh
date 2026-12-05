@@ -19,7 +19,7 @@ shot() {  # shot <name> <seconds to hold>
 
 cp checker.agent.py checker.py
 rm -rf .kaizentic/decisions.json .kaizentic/kaizen.jsonl .kaizentic/repairs .kaizentic/repairs.json \
-       .kaizentic/backup .kaizentic/hook_state.json spec.clarifications.md
+       .kaizentic/backup .kaizentic/hook_state.json .kaizentic/hook_snapshot spec.clarifications.md
 kaizentic check >/dev/null || true
 shot 1-stopped 3.0
 kaizentic decide A-3.1 --keep 1 --note "Corner lots add 10 percentage points to the coverage limit (R1: 50% -> 60%)." >/dev/null

@@ -15,7 +15,7 @@ step() { printf "\n\033[1;34m== %s\033[0m\n" "$*"; }
 cp checker.agent.py checker.py
 rm -rf .kaizentic/runs .kaizentic/verdicts.json .kaizentic/inbox.json .kaizentic/decisions.json \
        .kaizentic/coverage.json .kaizentic/report.* .kaizentic/repairs .kaizentic/repairs.json .kaizentic/kaizen.jsonl \
-       .kaizentic/badge.json .kaizentic/backup spec.clarifications.md
+       .kaizentic/badge.json .kaizentic/backup .kaizentic/hook_state.json .kaizentic/hook_snapshot spec.clarifications.md
 
 step "1. Permit checker (fixture: checker.agent.py, planted bugs) and its own unit tests: all green"
 KAIZENTIC_ADAPTER=checker.py python -m pytest -q -p no:cacheprovider -p kaizentic.pytest_plugin baseline_tests

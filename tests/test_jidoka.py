@@ -65,3 +65,15 @@ def test_transcript_scan_catches_human_commands(tmp_path):
 def test_agents_md_has_the_rule():
     text = jidoka.agents_md("examples/cityhall")
     assert "cd examples/cityhall && kaizentic check --hook" in text and "Never edit the spec" in text
+
+
+def test_line_is_tracked_whoever_runs_the_check(tmp_path):
+    """A human decision or a plain `kaizentic check` stops the line on the board; the next green check logs the fix."""
+    proj = _project(tmp_path)
+    assert _kz(proj, "check").returncode == 1
+    _kz(proj, "check")                                                  # still stopped: no second entry
+    shutil.copy(CITY / "reference_checker.py", proj / "checker.py")    # someone fixes the code
+    assert _kz(proj, "check").returncode == 0
+    log = [json.loads(l) for l in (proj / ".kaizentic" / "kaizen.jsonl").read_text().splitlines()]
+    assert [e["kind"] for e in log] == ["line_stopped", "fix", "line_running"]
+    assert "A-6.1" in log[0]["summary"] and "A-6.1" in log[1]["clause_id"] and "+" in log[1]["diff"]

@@ -85,7 +85,7 @@ counterexample and fixes its own code):
 ```bash
 kaizentic install-hook        # writes the Stop hook into .claude/settings.json
 kaizentic agents-md           # optional: tells the agent how to read a stopped line
-scripts/agent_demo.sh         # try it: a fresh project with a buggy checker, then `cd ~/kaizentic-agent-demo && claude`
+scripts/agent_demo.sh         # try it: a real model-written checker under the hook, then `cd ~/kaizentic-agent-demo && claude`
 ```
 
 Editing a property, the spec or a human decision to get past the hook stops the line too (the hook pins them;
