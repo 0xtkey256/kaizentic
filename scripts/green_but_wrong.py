@@ -60,6 +60,12 @@ def generate(llm: LLM, prompt: str, tag: str) -> dict[str, str]:
     return {name: code for name, code in FILE_BLOCK.findall(text)}
 
 
+def run_slug(model: str) -> str:
+    """claude-haiku-5-5 -> haiku-5-5; openai/gpt-5 (OpenRouter style) -> gpt-5: a safe folder and board name."""
+    m = model.lower().split("/")[-1].split(":")[0].replace("claude-", "")
+    return re.sub(r"[^a-z0-9.\-]+", "-", m).strip("-")[:30]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--example", default="examples/cityhall")
@@ -106,7 +112,7 @@ def main() -> int:
 
     rows, adapters = [], {}
     for (model, k), files, err in generated:
-        rid = f"{model.replace('claude-', '')}-{k}"
+        rid = f"{run_slug(model)}-{k}"
         d = runs_dir / rid
         d.mkdir(exist_ok=True)
         row = {"run": rid, "model": model, "sample": k, "error": err}

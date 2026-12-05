@@ -32,7 +32,28 @@ FILES = ["report.json", "coverage.json", "decisions.json", "repairs.json", "kaiz
 MODEL = {"haiku-5-5": "Claude Haiku 5.5", "sonnet-5-5": "Claude Sonnet 5.5", "opus-5-5": "Claude Opus 5.5",
          "fable-5-2": "Claude Fable 5.2"}
 # the study (12 runs, the README numbers) first, then runs added later with the same prompt and no clarification
-FINDINGS = ["green-but-unasked", "green-but-unasked-fable"]
+# (Claude Fable 5.2, then other companies' models from scripts/add_models.sh)
+FINDINGS = ["green-but-unasked", "green-but-unasked-fable"] + sorted(
+    d.name for d in (REPO / "findings").glob("green-but-unasked-*")
+    if d.is_dir() and d.name != "green-but-unasked-fable")
+VENDOR = {"gpt": "OpenAI", "o3": "OpenAI", "o4": "OpenAI", "gemini": "Google", "gemma": "Google", "llama": "Meta",
+          "deepseek": "DeepSeek", "qwen3": "Qwen", "qwen": "Qwen", "mistral": "Mistral", "devstral": "Mistral",
+          "codestral": "Mistral", "grok": "xAI", "kimi": "Moonshot", "glm": "Z.ai"}
+
+
+def label(model: str) -> str:
+    """haiku-5-5 -> Claude Haiku 5.5 (MODEL); gpt-5.5 -> OpenAI GPT-5.5; gemini-4-neon -> Google Gemini 4 Neon."""
+    if model in MODEL:
+        return MODEL[model]
+    parts = model.split("-")
+    words = [p.upper() if p in ("gpt", "glm") or re.fullmatch(r"v\d+(\.\d+)?", p) else p if p[:1].isdigit()
+             else p.capitalize() for p in parts]
+    name = (words[0] + "-" + " ".join(words[1:])) if parts[0] in ("gpt", "glm") and len(words) > 1 else " ".join(words)
+    vendor = VENDOR.get(parts[0], "")
+    if vendor and words[0].lower() == vendor.lower():
+        words[0] = vendor                       # deepseek -> DeepSeek
+        name = " ".join(words)
+    return f"{vendor} {name}".strip() if vendor and not name.lower().startswith(vendor.lower()) else name
 ENV = {**os.environ, "KAIZENTIC_PROVIDER": "replay", "KAIZENTIC_NO_RUNS": "1"}
 
 
@@ -134,7 +155,7 @@ def main() -> None:
             model, n = m.group(1), int(m.group(2))
             stage_dirs = sorted(d.name for d in (OUT / r["run"]).iterdir() if d.is_dir())
             index.append({
-                "id": r["run"], "model": MODEL.get(model, model), "n": n, "finding": f,
+                "id": r["run"], "model": label(model), "n": n, "finding": f,
                 "own_tests": r["before_own"], "own_green": r["before_green"],
                 "bare_violated": r["before_violated"], "repaired": bool(r.get("repairs")),
                 "after_violated": r["after_violated"],
