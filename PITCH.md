@@ -29,11 +29,11 @@ Johnny's own words, as he wrote them:
 ### Taiki, 0:25–1:12, on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1
 
 103 words, 41–47 s of speech plus about 3 s waiting for the board, so 44–50 s. With Johnny's part the video runs
-about 77–87 s. The RFS is said in the first line: **AI for Local Governments**.
+about 77–87 s. The RFS is said in the first line: **AI for City Hall**.
 
 | Time | On screen / click | Say |
 | --- | --- | --- |
-| 0:25 | The board on *Haiku 5.5 · run 1 · own tests 32/32*. Point at the menu, then the green **Passing**. | "Our product, Kaizentic, checks that code written by AI agents does what your spec says. For YC's RFS, AI for Local Governments, Claude Haiku built a city's permit checker. Its own tests: 32 of 32 green." |
+| 0:25 | The board on *Haiku 5.5 · run 1 · own tests 32/32*. Point at the menu, then the green **Passing**. | "Our product, Kaizentic, checks that code written by AI agents does what your spec says. For YC's RFS, AI for City Hall, Claude Haiku built a city's permit checker. Its own tests: 32 of 32 green." |
 | 0:40 | Point at the open sentence card (A-3.1, "MUST be increased by 10%") and its three checks. | "But the city's rule says the corner-lot limit MUST be increased by 10 percent. Plus ten points, or times one point one? Kaizentic's three independent tests disagree, so it asks me." |
 | 0:53 | Click **Choose 1** (+10 points). About 1 s later the banner turns red: **Failing**, with the failing example. | "Plus ten points. Now the code fails, and the agent can't say done." |
 | 1:00 | Click **Replay the agent's fix →**. About 1.5 s later: **Passing**, all 4 steps done, the code change shown. | "The agent fixes it. Every sentence holds." |

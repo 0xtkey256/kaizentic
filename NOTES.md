@@ -165,7 +165,7 @@ and are unchanged.
 - **Final video: Johnny 0:00–0:25 + Taiki 0:25–1:12** (team's split): Johnny opens on his page
   (kaizentic.vercel.app) with how we built it, in his own words, which we do not edit; Taiki shows Kaizentic on the
   board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes, 12 / 12). Taiki's part is 103 words, 44–50 s
-  with the clicks (cut so the video stays under 90 s); its first line names the RFS, AI for Local Governments
+  with the clicks (cut so the video stays under 90 s); its first line names the RFS, AI for City Hall
   (founder: "you need to say in the pitch"). The one-story version moved to "not used".
 - **Other companies' models: prepared, skipped for the video** (founder: "add more AI models not only by
   Anthropic"; then "Skip for the video"). No non-Anthropic access on this machine. `scripts/add_models.sh` runs 4
@@ -218,7 +218,7 @@ and are unchanged.
   README and on the landing page, compared by category (own tests, AI review, spec-to-code, coverage / mutation),
   not by naming other companies' products, so every claim stays checkable.
 - **README names the hackathon frame** (checked against the c0mpiled-15 rules): the Software Factory theme, the RFS
-  (AI for Local Governments; AI for Air-Gapped Environments as supported, not measured) and the 6 of 8 lifecycle
+  (AI for City Hall; AI for the Air-Gapped Economy as supported, not measured) and the 6 of 8 lifecycle
   stages Kaizentic covers, with the 2 it does not.
 - **Video gauges use real numbers**: `agent_demo.sh` measures intent coverage of the agent's own tests with the
   recorded spec mutants (92.9% vs 92.9% for the haiku checker), instead of leaving the gauges empty.

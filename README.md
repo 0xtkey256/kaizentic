@@ -20,7 +20,7 @@ mean two things, and stops the agent from saying "done" until every sentence hol
 > Kaizentic, 0 regressions.
 
 **c0mpiled-15 · Software Factory.** The product is **Kaizentic**. The zoning-permit checker is the demo spec we tested
-it on, a city ordinance for YC's RFS **AI for Local Governments**
+it on, a city ordinance for YC's RFS **AI for City Hall**
 ([bare agents 7 / 12 correct, through Kaizentic 12 / 12](#before--after-the-bare-agent-vs-the-factory)). The agent
 software factory (Layer 2 below, [its page](https://0xtkey256.github.io/kaizentic/factory/)) is how we built
 Kaizentic.
@@ -72,7 +72,7 @@ model; a local model is supported), so it fits sites that cannot send code out.
 
 Not covered: 02 architecture & design, 06 deployment.
 
-**Air-gapped sites** (RFS: AI for Air-Gapped Environments): Kaizentic can use a local model
+**Air-gapped sites** (RFS: AI for the Air-Gapped Economy): Kaizentic can use a local model
 (`KAIZENTIC_PROVIDER=ollama`), CI never calls a model, and the board needs no network. Supported, not yet
 measured: every number in this README comes from Claude models.
 
