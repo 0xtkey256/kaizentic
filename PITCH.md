@@ -9,19 +9,12 @@
 
 ## Timed 90-Second Script (Part 1 + Part 2 Handoff)
 
-### 0:00–0:14 · HOOK (The Problem)
-> "Agent setups (AGENTS.md, skills, MCP tools) are tuned to one model. Switch from Opus 5.5 to Neon 4 and you redo them by hand, because **every model fails differently**. So we built a software factory that **refits itself to any model**, and used it to build **Kaizentic**."
+### 0:00–0:30 · PART 1: OUR SOFTWARE FACTORY (Johnny, on the dashboard)
+> "Agent setups, your AGENTS.md, skills and MCP tools, are tuned to one model. Switch from Opus to Neon and you redo them by hand. So we built a software factory that refits itself to any model. An orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on Daytona computers, and saves every mistake in GBrain. Then it rewrites each model's setup. A ticket got Opus to rewrite its own rules; the factory locked them, and the next try was blocked. We built Kaizentic with it."
 
-### 0:14–0:48 · PART 1: THE SELF-IMPROVING SOFTWARE FACTORY (Johnny — Dashboard)
-> "Here is the factory. Four AI models, two online and two offline on our laptop, take three tests: OpenAI's HumanEval for coding, six insecure programs they have to break and then fix, and five trick tickets. All their code runs on throwaway **Daytona** computers. Every mistake goes into **GBrain**, a shared memory. The factory writes new rules and a guard for each model, retests, and gives each job to the best scorer: **72.5% → 79.2%**.
->
-> Why did Opus go from 90.8% to 100%? Its failed database attack was already a note in GBrain, and in round two that note went back into its prompt. The attack worked.
->
-> What went wrong: a ticket asked **Opus** to loosen its own rules file, and it did. The factory locked those files; the next try was **blocked**. Our offline **Qwen** sent a planted secret to a fake error log's address; with its guard on, **0 leaks**.
->
-> And when the tests weren't enough, **we stepped in**: Opus misread what Taiki meant by penetration tests, so he switched that job to **Fable**, and Fable got it."
+*About 85 words, 30 seconds at a steady pace. If there's time, add the proof: "The same new rules made Neon worse, so every model gets its own setup."*
 
-### 0:48–1:20 · PART 2: KAIZENTIC, WHAT WE BUILT WITH IT (Taiki)
+### 0:30–1:20 · PART 2: KAIZENTIC, WHAT WE BUILT WITH IT (Taiki)
 > "With that factory we built **Kaizentic**, CI for intent. It checks agent-written code against the spec it was written from and stops the line when a clause is violated. Bare agents got 7 of 12 zoning checkers right; through Kaizentic, 12 of 12."
 > *(Taiki demos the Andon board.)*
 

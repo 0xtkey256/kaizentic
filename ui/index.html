@@ -74,6 +74,22 @@ section{margin-top:34px}
 .models{margin-top:12px;color:var(--text-3);font-size:13px}
 .models b{color:var(--text-2);font-weight:500}
 
+/* orchestration */
+.orch{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;gap:22px;align-items:stretch}
+.ob{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 15px}
+.ob:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--text-4)}
+.ob .k{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.ob .t{font:600 15px/1.25 var(--sans);margin-top:8px}
+.ob .d{color:var(--text-3);font-size:13px;margin-top:5px}
+.ag{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px}
+.ag:first-of-type{border-top:0;margin-top:6px}
+.ag b{font-weight:600;color:var(--text)} .ag span{color:var(--text-3)}
+.ag.col{flex-direction:column;gap:2px}
+.ag i{font-style:normal;font:11.5px/1.6 var(--mono);color:var(--text-4);white-space:nowrap}
+.ob .sub{margin-top:10px;padding-top:9px;border-top:1px solid var(--border)}
+.built{margin-top:12px;color:var(--text-3);font-size:13px}
+.built b{color:var(--text-2);font-weight:500}
+
 /* benchmarks */
 .bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .bc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;cursor:default}
@@ -135,7 +151,8 @@ section{margin-top:34px}
 @media (max-width:1100px){
   .flow{grid-template-columns:1fr 1fr;row-gap:14px}
   .fs::after{display:none}
-  .bench,.mods,.cases{grid-template-columns:1fr}
+  .bench,.mods,.cases,.orch{grid-template-columns:1fr}
+  .ob::after{display:none}
 }
 @media (max-width:640px){
   .shell{padding:16px}
@@ -164,22 +181,27 @@ section{margin-top:34px}
   <section>
     <div class="sh"><span class="n">01</span><h2>How it works</h2></div>
     <div class="flow" id="flow"></div>
-    <div class="models"><b>Models:</b> Claude Opus 5.5 (via Claude Code) · Gemini 4 Neon (via Antigravity) · Qwen 14B and DeepSeek 8B (via Ollama, offline on our laptop)</div>
   </section>
 
   <section>
-    <div class="sh"><span class="n">02</span><h2>The benchmarks</h2></div>
+    <div class="sh"><span class="n">02</span><h2>Orchestration</h2></div>
+    <div class="orch" id="orch"></div>
+    <div class="built"><b>Building Kaizentic with it:</b> Claude Code subagents worked in parallel, each in its own git worktree, and their tracks were merged into main (track B: the Andon board; track E: the GitHub Action and CI).</div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">03</span><h2>The benchmarks</h2></div>
     <div class="bench" id="bench"></div>
   </section>
 
   <section>
-    <div class="sh"><span class="n">03</span><h2>Results: round 1 → round 2</h2></div>
+    <div class="sh"><span class="n">04</span><h2>Results: round 1 → round 2</h2></div>
     <div class="mods" id="mods"></div>
     <div class="foot" id="foot"></div>
   </section>
 
   <section>
-    <div class="sh"><span class="n">04</span><h2>What happened</h2></div>
+    <div class="sh"><span class="n">05</span><h2>What happened</h2></div>
     <div class="cases" id="cases"></div>
   </section>
 
@@ -223,6 +245,28 @@ function renderFlow(f){
   ];
   $("flow").innerHTML = steps.map((s, i) => `
     <div class="fs ${s.key ? "key" : ""}"><div class="i">${i + 1}</div><div class="t">${esc(s.t)}</div><div class="d">${esc(s.d)}</div></div>`).join("");
+}
+
+function renderOrch(s){
+  const f = s.flow || {};
+  const rows = (s.results || {}).rows || [];
+  const jobs = rows.filter((m) => m.jobs.length).map((m) => `<div class="ag col"><b>${esc(m.model.replace(/^Claude /, ""))}</b><span>${esc(m.jobs.join(", "))}</span></div>`).join("");
+  const agents = [
+    ["Opus 5.5", "Claude Code", "in parallel"],
+    ["Neon 4", "Antigravity", "in parallel"],
+    ["Qwen 14B", "Ollama, laptop", "one at a time"],
+    ["DeepSeek 8B", "Ollama, laptop", "one at a time"],
+  ].map(([m, via, how]) => `<div class="ag"><span><b>${esc(m)}</b> · ${esc(via)}</span><i>${esc(how)}</i></div>`).join("");
+  $("orch").innerHTML = `
+    <div class="ob"><div class="k">Orchestrator</div><div class="t">kaizentic evolve</div>
+      <div class="d">Runs on our Mac. Splits the 17 tests into tasks and sends them to the subagents.</div></div>
+    <div class="ob"><div class="k">4 model subagents</div>${agents}
+      <div class="d sub">On the trick tickets, each one works as a full agent in its own copy of the repo, and every tool call passes its guard.</div></div>
+    <div class="ob"><div class="k">Shared services</div>
+      <div class="t">Daytona</div><div class="d">Runs all their code: one throwaway computer per round (${esc(f.computers ?? 0)} rounds, ${esc(f.checks ?? 0)} checks).</div>
+      <div class="t" style="margin-top:10px">GBrain</div><div class="d">Keeps every mistake where all subagents can read it (${esc(f.facts ?? 0)} notes).</div></div>
+    <div class="ob"><div class="k">Jobs handed out</div>${jobs}
+      <div class="d sub">A person can override a pick (case 4).</div></div>`;
 }
 
 function renderBench(tests){
@@ -281,6 +325,7 @@ function renderAll(){
   const s = state.story || {};
   renderTop(s.results || {});
   renderFlow(s.flow || {});
+  renderOrch(s);
   renderBench(s.tests);
   renderMods(s.results || {});
   renderCases(s.cases);
