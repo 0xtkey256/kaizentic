@@ -273,3 +273,42 @@ def test_intentci_cityhall_report_bridge_and_decide(server) -> None:
     dec = json.loads((ic / "decisions.json").read_text(encoding="utf-8"))
     assert dec["A-3.1"]["keep_variant"] == 1
     assert "- **A-3.1**: +10 percentage points" in (ic.parent / "spec.clarifications.md").read_text(encoding="utf-8")
+
+
+def test_permit_check_endpoint_compares_checker_vs_reference(server) -> None:
+    _, base, repo = server
+    ch = repo / "examples" / "cityhall"
+    ch.mkdir(parents=True)
+    (ch / "checker.py").write_text(
+        "def review(app):\n"
+        "    v = ['A-6'] if app['height_m'] >= 10.0 else []\n"
+        "    return {'approved': not v, 'violations': v}\n",
+        encoding="utf-8",
+    )
+    (ch / "checker.agent.py").write_text((ch / "checker.py").read_text(encoding="utf-8"), encoding="utf-8")
+    (ch / "reference_checker.py").write_text(
+        "def review(app):\n"
+        "    v = ['A-6'] if app['height_m'] > 10.0 else []\n"
+        "    return {'approved': not v, 'violations': v}\n",
+        encoding="utf-8",
+    )
+    permit = {
+        "zone": "R1",
+        "lot_area_m2": 100,
+        "footprint_m2": 40,
+        "floor_area_m2": 80,
+        "height_m": 10.0,
+        "road_width_m": 12.0,
+        "corner_lot": False,
+        "setback_front_m": 2.0,
+        "setback_side_m": 2.0,
+        "use": "house",
+        "dwelling_units": 1,
+        "parking_spaces": 1,
+    }
+    status, body = _post(base + "/api/permit-check", permit)
+    assert status == 200
+    assert body["checker"] == {"approved": False, "violations": ["A-6"]}
+    assert body["reference"] == {"approved": True, "violations": []}
+    assert body["matches_law"] is False
+    assert body["repaired"] is False
