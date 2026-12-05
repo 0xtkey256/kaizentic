@@ -1,0 +1,80 @@
+# Dogfood: Kaizentic checks Kaizentic. Unit tests, then the Kaizentic Action (./action.yml) on dogfood/,
+# whose implementation under test is this repo's own kaizentic package. On main, the intent-coverage
+# badge JSON is published to the `badges` branch for shields.io.
+name: Kaizentic dogfood
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaizentic-dogfood-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kaizentic:
+    name: Unit tests + Kaizentic on Kaizentic
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write   # the Action keeps one PR comment with the report
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install --disable-pip-version-check -q -e ".[semver-example]"
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Kaizentic (dogfood)
+        uses: ./
+        with:
+          working-directory: dogfood
+
+  badge:
+    name: Publish intent-coverage badge
+    needs: kaizentic
+    # also when the line stopped, so the badge turns red; never for pull requests
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write        # force-pushes the single-file `badges` branch
+    steps:
+      - name: Download the Kaizentic report
+        uses: actions/download-artifact@v4
+        with:
+          name: kaizentic
+          path: report
+
+      - name: Push badge JSON to the badges branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f report/badge.json || { echo "::error::no badge.json in the Kaizentic report"; exit 1; }
+          dir="$RUNNER_TEMP/badges"
+          mkdir -p "$dir"
+          cp report/badge.json "$dir/kaizentic.json"
+          cd "$dir"
+          git init -q -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kaizentic.json
+          git commit -q -m "Kaizentic badge for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" HEAD:badges
+          echo "Published: $(cat kaizentic.json)"
