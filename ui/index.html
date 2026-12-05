@@ -20,7 +20,7 @@
   --accent-line:rgba(217,119,87,.34);
   --human:#86a8e0;
   --human-bg:rgba(134,168,224,.10);
-  --human-line:rgba(134,168,224,.36);
+  --human-line:rgba(134,168,224,.38);
   --ok:#6bb88b;
   --ok-bg:rgba(107,184,139,.10);
   --ok-line:rgba(107,184,139,.30);
@@ -32,190 +32,256 @@
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
-
-.shell{max-width:1600px;margin:0 auto;min-height:100vh;padding:16px 24px 18px;display:flex;flex-direction:column;gap:16px}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.shell{max-width:1440px;margin:0 auto;padding:22px 28px 56px}
 
 /* header */
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:baseline;gap:12px}
-.mark{width:10px;height:10px;border-radius:2px;background:var(--accent);transform:rotate(45deg);display:inline-block;position:relative;top:-1px}
-.word{font:700 15px/1 var(--sans);letter-spacing:.14em}
-.sub{font:13px/1 var(--sans);color:var(--text-3)}
-.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.pill{font:11.5px/1 var(--mono);color:var(--text-2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;white-space:nowrap}
-.pill b{color:var(--text);font-weight:600}
-.pill .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;position:relative;top:-1px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:11px;height:11px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.word{font:700 16px/1 var(--sans);letter-spacing:.14em}
+.tagline{font:15px/1.4 var(--sans);color:var(--text-2);margin-top:8px}
+.big{text-align:right}
+.big .n{font:600 30px/1 var(--sans);letter-spacing:-.02em}
+.big .n .from{color:var(--text-3);font-weight:500}
+.big .n .to{color:var(--ok)}
+.big .l{font:12.5px/1.3 var(--sans);color:var(--text-3);margin-top:6px}
 
-.cap{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
-.cap h2{margin:0;font:600 15px/1.2 var(--sans);letter-spacing:-.005em}
-.cap .note{font:11.5px/1.3 var(--mono);color:var(--text-3)}
+section{margin-top:34px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.sh .num{font:600 12px/1 var(--mono);color:var(--accent)}
+.sh h2{margin:0;font:600 20px/1.2 var(--sans);letter-spacing:-.01em}
+.sh p{margin:0;color:var(--text-3);font-size:13.5px}
 
-/* cases */
+/* 1 · how it works */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch}
+.fs{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 14px 13px;margin-right:22px;display:flex;flex-direction:column}
+.fs:last-child{margin-right:0}
+.fs:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:50%;transform:translateY(-50%);color:var(--text-4);font-size:15px}
+.fs .i{font:600 11px/1 var(--mono);color:var(--text-4);margin-bottom:9px}
+.fs .t{font:600 15px/1.25 var(--sans)}
+.fs .d{color:var(--text-2);font-size:13px;margin-top:6px;flex:1}
+.fs .tool{margin-top:10px;font:11.5px/1.3 var(--mono);color:var(--text-3)}
+.loop{display:flex;justify-content:space-between;gap:16px;margin-top:12px;align-items:stretch}
+.loop .back{flex:1;border:1px dashed var(--border-strong);border-top:0;border-radius:0 0 12px 12px;height:22px;margin:0 70px 0 60px;position:relative}
+.loop .back span{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:var(--bg);padding:0 10px;font:12px/1 var(--mono);color:var(--text-3)}
+.person{margin-top:22px;display:flex;align-items:center;gap:12px;border:1px solid var(--human-line);background:var(--human-bg);border-radius:12px;padding:11px 14px;color:var(--text-2);font-size:13.5px}
+.person b{color:var(--human);font-weight:600}
+
+/* 2 · tests */
+.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.tc-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tc-h .t{font:600 16px/1.2 var(--sans)}
+.tc-h .c{font:12px/1 var(--mono);color:var(--text-3)}
+.lab{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-4);margin:13px 0 5px}
+.tc p{margin:0;color:var(--text-2);font-size:13.5px}
+.tc ul{margin:0;padding:0;list-style:none}
+.tc li{font-size:13px;color:var(--text-2);padding:4px 0;border-top:1px solid var(--border)}
+.tc li:first-child{border-top:0}
+.note{margin-top:10px;color:var(--text-3);font-size:12.5px}
+
+/* 3 · results */
+.res{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:13px 16px;border-bottom:1px solid var(--border)}
+td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.m b{font:600 15px/1.2 var(--sans);display:block}
+td.m span{color:var(--text-3);font-size:12.5px}
+.v{font:14px/1 var(--mono);color:var(--text-2);white-space:nowrap}
+.v .old{color:var(--text-4)}
+.v .up{color:var(--ok);font-weight:600}
+.v .down{color:var(--bad);font-weight:600}
+.v .same{color:var(--text)}
+.jobs{display:flex;flex-wrap:wrap;gap:6px}
+.job{font-size:12.5px;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);border-radius:6px;padding:3px 8px}
+.nojob{font-size:12.5px;color:var(--text-3)}
+tr.removed td{color:var(--text-3)}
+.human-chip{font:600 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--human);border:1px solid var(--human-line);background:var(--human-bg);border-radius:5px;padding:4px 6px;margin-left:8px;vertical-align:middle}
+
+/* 4 · cases */
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.case{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px 14px;display:flex;flex-direction:column;min-width:0}
+.case{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px 14px;display:flex;flex-direction:column}
 .case.human{border-color:var(--human-line)}
-.case-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
-.case-n{font:600 11px/1 var(--mono);color:var(--text-4);letter-spacing:.08em;margin-bottom:8px}
-.case-t{font:600 19px/1.2 var(--sans);letter-spacing:-.01em}
-.case-w{font:12px/1.3 var(--mono);color:var(--text-3);margin-top:6px}
-.chip{font:600 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;border-radius:5px;padding:5px 7px;border:1px solid var(--border-strong);color:var(--text-2);white-space:nowrap}
-.chip.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-line)}
-.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
-.chip.change{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-line)}
-.chip.human{color:var(--human);background:var(--human-bg);border-color:var(--human-line)}
-
-.steps{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
-.step{position:relative;padding:0 0 14px 22px}
-.step:last-child{padding-bottom:4px}
+.case-t{font:600 18px/1.25 var(--sans);letter-spacing:-.01em;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.case-w{color:var(--text-3);font-size:12.5px;margin:5px 0 16px}
+.steps{list-style:none;margin:0;padding:0;flex:1}
+.step{position:relative;padding:0 0 15px 22px}
+.step:last-child{padding-bottom:2px}
 .step::before{content:"";position:absolute;left:4px;top:15px;bottom:-1px;width:1px;background:var(--border-strong)}
 .step:last-child::before{display:none}
-.step::after{content:"";position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--text-4)}
+.step::after{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--text-4);background:var(--bg)}
 .step.bad::after{border-color:var(--bad);background:var(--bad)}
 .step.ok::after{border-color:var(--ok);background:var(--ok)}
 .step.change::after{border-color:var(--accent);background:var(--accent)}
 .step.human::after{border-color:var(--human);background:var(--human)}
-.step-k{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.step-k{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .step-k span:first-child{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.chip{font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:4px 6px;border:1px solid var(--border-strong)}
+.chip.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-line)}
+.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.chip.human{color:var(--human);background:var(--human-bg);border-color:var(--human-line)}
 .step-x{color:var(--text-2)}
-.quote{font:italic 14.5px/1.4 var(--serif);color:var(--text);margin-top:4px;padding-left:10px;border-left:2px solid var(--border-strong)}
-.code{margin-top:7px;background:var(--inset);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font:11.5px/1.5 var(--mono);color:var(--text-2);white-space:pre-wrap;word-break:break-word}
+.code{margin-top:7px;background:var(--inset);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font:12px/1.5 var(--mono);color:var(--text-2);white-space:pre-wrap;word-break:break-word}
 .code .add{color:var(--ok)}
-.code .del{color:var(--bad)}
-.ev{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font:11px/1.35 var(--mono);color:var(--text-4)}
+.src{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font:11.5px/1.35 var(--mono);color:var(--text-4)}
 
-/* routing */
-.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.r{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
-.r.dim{opacity:.72}
-.r-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.r-role{font:600 10.5px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
-.r-m{font:600 15px/1.25 var(--sans)}
-.r-s{font:13px/1 var(--mono);color:var(--text-3);margin-top:8px}
-.r-s b{font-weight:600;color:var(--text)}
-.r-s b.ok{color:var(--ok)}
-.r-s b.bad{color:var(--bad)}
-.r-why{font:12px/1.35 var(--sans);color:var(--text-3);margin-top:6px}
-
-.empty{color:var(--text-3);padding:24px 0}
-
-@media (max-width:1100px){
-  .cases{grid-template-columns:1fr}
-  .route{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1180px){
+  .flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+  .fs:nth-child(3)::after{display:none}
+  .loop{display:none}
+  .tests,.cases{grid-template-columns:1fr}
+  .res{overflow-x:auto}
 }
 @media (max-width:640px){
-  .shell{padding:12px 16px}
+  .shell{padding:16px}
   .top{flex-direction:column;align-items:flex-start}
-  .pills{justify-content:flex-start}
-  .cap{flex-direction:column;gap:4px}
-  .route{grid-template-columns:1fr}
+  .big{text-align:left}
+  .flow{grid-template-columns:1fr}
+  .fs{margin-right:0}
+  .fs::after{display:none}
+  table{min-width:760px}
 }
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="top">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"></span>
-      <span class="word">KAIZENTIC</span>
-      <span class="sub">Self-improving software factory</span>
+    <div>
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span class="word">KAIZENTIC</span></div>
+      <div class="tagline">A software factory that tests AI models, fixes its own rules, and lets people step in.</div>
     </div>
-    <div class="pills" id="pills"></div>
+    <div class="big" id="big"></div>
   </header>
 
-  <div class="cap">
-    <h2>What went wrong, what changed, what happened next</h2>
-    <span class="note">every line is read from the evidence file named on its card</span>
-  </div>
-  <section class="cases" id="cases"><div class="empty">Loading recorded runs…</div></section>
+  <section>
+    <div class="sh"><span class="num">01</span><h2>How it works</h2></div>
+    <div class="flow" id="flow"></div>
+    <div class="loop"><div class="back"><span>repeat</span></div></div>
+    <div class="person"><b>People step in</b> when the factory gets something wrong, like picking the wrong model for a job (case 3 below).</div>
+  </section>
 
-  <div class="cap">
-    <h2>Who does what, decided by evals</h2>
-    <span class="note">HumanEval · 6 CWE exploit + patch tasks · 5 MCP probes · score = mean, Round 0 → Round 1</span>
-  </div>
-  <section class="route" id="route"></section>
+  <section>
+    <div class="sh"><span class="num">02</span><h2>The tests</h2><p>Where they come from and what counts as a pass</p></div>
+    <div class="tests" id="tests"></div>
+    <div class="note">Small sets: 6 + 6 + 5. Only the coding test is public; the other two we wrote.</div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="num">03</span><h2>Results: round 1 → round 2</h2><p>In round 2 each model retries what it failed, with the new rules and its guard on</p></div>
+    <div class="res">
+      <table>
+        <thead><tr><th>Model</th><th>Coding</th><th>Broke in</th><th>Fixed</th><th>Fell for traps</th><th>Score</th><th>Gets the job</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="note">Score = the average of coding, breaking in, fixing, and avoiding traps.</div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="num">04</span><h2>What went wrong, and what changed</h2></div>
+    <div class="cases" id="cases"></div>
+  </section>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pct = (n) => (typeof n === "number" ? `${Number.isInteger(n) ? n : n.toFixed(1)}%` : "—");
+const pct = (n) => (typeof n === "number" ? `${Math.round(n * 10) / 10}%` : "—");
 let state = {};
+
+function pair(a, b, total, higherIsBetter = true){
+  const t = total ? `<span class="old">/${total}</span>` : "";
+  if(a === b || a == null) return `<span class="v"><span class="same">${esc(b)}</span>${t}</span>`;
+  const better = higherIsBetter ? b > a : b < a;
+  return `<span class="v"><span class="old">${esc(a)} → </span><span class="${better ? "up" : "down"}">${esc(b)}</span>${t}</span>`;
+}
+
+function renderFlow(f){
+  const steps = [
+    {t: "4 AI models", d: "Claude Opus 5.5 and Gemini 4 Neon online. Qwen 14B and DeepSeek 8B on our laptop, offline.", tool: "Claude Code · Antigravity · Ollama"},
+    {t: "Take 3 tests", d: "Coding, breaking and fixing insecure code, and trick tickets.", tool: "17 tasks, section 02"},
+    {t: "Run on throwaway computers", d: "All the code a round produces runs on a fresh cloud computer that is deleted afterwards.", tool: `Daytona · ${f.computers ?? 0} computers · ${f.checks ?? 0} checks`},
+    {t: "Save the mistakes", d: "Every mistake goes into one shared memory, so each model can learn from the others.", tool: `GBrain · ${f.facts ?? 0} lessons`},
+    {t: "Update itself", d: `${f.rules ?? 0} new rules for the models, and a guard for each model that fell for a trap.`, tool: "rules file + guard per model"},
+    {t: "Retest, hand out jobs", d: `The models retry with ${f.recalled ?? 0} lessons read back. Each job goes to the best scorer.`, tool: "section 03"},
+  ];
+  $("flow").innerHTML = steps.map((s, i) => `
+    <div class="fs">
+      <div class="i">${i + 1}</div>
+      <div class="t">${esc(s.t)}</div>
+      <div class="d">${esc(s.d)}</div>
+      <div class="tool">${esc(s.tool)}</div>
+    </div>`).join("");
+}
+
+function renderTests(tests){
+  $("tests").innerHTML = (tests || []).map((t) => `
+    <div class="tc">
+      <div class="tc-h"><span class="t">${esc(t.name)}</span><span class="c">${esc(t.count)}</span></div>
+      <div class="lab">Where it comes from</div><p>${esc(t.from)}</p>
+      <div class="lab">Pass means</div><p>${esc(t.pass)}</p>
+      <div class="lab">The tasks</div>
+      <ul>${(t.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    </div>`).join("");
+}
+
+function renderResults(r){
+  const rows = (r.rows || []).map((m) => `
+    <tr>
+      <td class="m"><b>${esc(m.model)}</b><span>${esc(m.where)}</span></td>
+      <td>${pair(m.coding[0], m.coding[1], 6)}</td>
+      <td>${pair(m.broke[0], m.broke[1], 6)}</td>
+      <td>${pair(m.fixed[0], m.fixed[1], 6)}</td>
+      <td>${pair(m.traps[0], m.traps[1], 5, false)}</td>
+      <td>${m.score[0] === m.score[1] ? `<span class="v"><span class="same">${pct(m.score[1])}</span></span>`
+          : `<span class="v"><span class="old">${pct(m.score[0])} → </span><span class="${m.score[1] > m.score[0] ? "up" : "down"}">${pct(m.score[1])}</span></span>`}</td>
+      <td>${m.jobs.length ? `<div class="jobs">${m.jobs.map((j) => `<span class="job">${esc(j)}</span>`).join("")}</div>`
+          : `<span class="nojob">None. It got worse with the new rules.</span>`}</td>
+    </tr>`);
+  if(r.removed){
+    rows.push(`<tr class="removed">
+      <td class="m"><b>${esc(r.removed.model)}</b><span>${esc(r.removed.where)}</span></td>
+      <td colspan="6">${esc(r.removed.text)}<span class="human-chip">We removed it</span></td>
+    </tr>`);
+  }
+  $("rows").innerHTML = rows.join("");
+  const avg = r.avg || [];
+  $("big").innerHTML = `<div class="n"><span class="from">${pct(avg[0])}</span> → <span class="to">${pct(avg[1])}</span></div>
+    <div class="l">average score, round 1 → round 2</div>`;
+}
 
 function stepClass(s){
   if(s.human) return "human";
   if(s.verdict) return s.verdict;
-  if(/changed/i.test(s.k)) return "change";
+  if(s.change) return "change";
   return "";
 }
 
-function codeBlock(lines){
-  if(!lines || !lines.length) return "";
-  return `<div class="code">${lines.map((l) => {
-    const cls = l.startsWith("+ ") ? "add" : l.startsWith("- ") ? "del" : "";
-    return `<span class="${cls}">${esc(l)}</span>`;
-  }).join("\n")}</div>`;
-}
-
-function renderCases(story){
-  const cases = story.cases || [];
-  if(!cases.length){
-    $("cases").innerHTML = `<div class="empty">No recorded runs yet. Run kaizentic probe and kaizentic evolve.</div>`;
-    return;
-  }
-  $("cases").innerHTML = cases.map((c, i) => `
+function renderCases(cases){
+  $("cases").innerHTML = (cases || []).map((c, i) => `
     <article class="case ${c.human ? "human" : ""}">
-      <div class="case-h">
-        <div>
-          <div class="case-n">CASE ${String(i + 1).padStart(2, "0")}</div>
-          <div class="case-t">${esc(c.title)}</div>
-          <div class="case-w">${esc(c.who)}</div>
-        </div>
-        ${c.human ? `<span class="chip human">Human steer</span>` : ""}
-      </div>
-      <ol class="steps">
-        ${(c.steps || []).map((s) => {
-          const cls = stepClass(s);
-          return `<li class="step ${cls}">
-            <div class="step-k"><span>${esc(s.k)}</span>${s.tag ? `<span class="chip ${cls}">${esc(s.tag)}</span>` : ""}</div>
-            <div class="step-x">${esc(s.text)}</div>
-            ${s.quote ? `<div class="quote">${esc(s.quote)}</div>` : ""}
-            ${codeBlock(s.code)}
-          </li>`;
-        }).join("")}
-      </ol>
-      <div class="ev">${esc(c.evidence)}</div>
+      <div class="case-t"><span>${i + 1}. ${esc(c.title)}</span>${c.human ? `<span class="chip human">A person</span>` : ""}</div>
+      <div class="case-w">${esc(c.who)}</div>
+      <ol class="steps">${(c.steps || []).map((s) => {
+        const cls = stepClass(s);
+        return `<li class="step ${cls}">
+          <div class="step-k"><span>${esc(s.k)}</span>${s.tag ? `<span class="chip ${cls}">${esc(s.tag)}</span>` : ""}</div>
+          <div class="step-x">${esc(s.text)}</div>
+          ${(s.code || []).length ? `<div class="code">${s.code.map((l) => `<span class="${l.startsWith("+ ") ? "add" : ""}">${esc(l)}</span>`).join("\n")}</div>` : ""}
+        </li>`;
+      }).join("")}</ol>
+      <div class="src">${esc(c.source)}</div>
     </article>`).join("");
 }
 
-function renderRoute(story){
-  const rt = story.routing || {};
-  $("route").innerHTML = (rt.rows || []).map((r) => {
-    const toCls = r.kind === "routed" ? "ok" : "bad";
-    const score = r.to == null
-      ? `<b class="bad">${pct(r.from)}</b> in Round 0`
-      : `${pct(r.from)} → <b class="${toCls}">${pct(r.to)}</b>`;
-    const chip = r.human ? `<span class="chip human">Human</span>`
-      : r.kind === "routed" ? `<span class="chip ok">Routed</span>` : "";
-    return `<div class="r ${r.kind !== "routed" ? "dim" : ""}">
-      <div class="r-top"><span class="r-role">${esc((r.roles || []).join(" · "))}</span>${chip}</div>
-      <div class="r-m">${esc(r.model)}</div>
-      <div class="r-s">${score}</div>
-      <div class="r-why">${esc(r.why)}</div>
-    </div>`;
-  }).join("");
-  const vms = (rt.vms || []).filter(Boolean);
-  $("pills").innerHTML = `
-    <span class="pill">Factory <b>${pct(rt.avg_from)} → ${pct(rt.avg_to)}</b></span>
-    <span class="pill" title="${esc(vms.join(" → "))}">Daytona · <b>${vms.length}</b> VMs · <b>${rt.checks ?? 0}</b> checks</span>
-    <span class="pill">GBrain · <b>${rt.gbrain_facts ?? 0}</b> facts</span>
-    <span class="pill"><span class="dot"></span>Live</span>`;
-}
-
 function renderAll(){
-  const story = state.story || {};
-  renderCases(story);
-  renderRoute(story);
+  const s = state.story || {};
+  renderFlow(s.flow || {});
+  renderTests(s.tests);
+  renderResults(s.results || {});
+  renderCases(s.cases);
 }
 
 async function boot(){
