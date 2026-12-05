@@ -207,6 +207,48 @@ pre.json .k{color:#93c5fd} pre.json .s{color:#86efac} pre.json .n{color:#fcd34d}
 .find .f{font-family:var(--mono);color:var(--fg-2)}
 .find .d{grid-column:2;color:var(--fg-4)}
 
+/* ---------- city hall permit drawer ---------- */
+.btn.try{border-color:var(--ok-line);color:var(--ok);background:var(--ok-bg)}
+.btn.try:hover:not(:disabled){border-color:var(--ok);background:rgba(16,185,129,.16);color:#6ee7b7}
+#pscrim .drawer{width:min(560px,100vw)}
+.dh .ttl{display:grid;gap:3px;min-width:0}
+.dh .ttl .dmeta{margin:0;font-size:11px}
+.pb{display:grid;gap:16px}
+.ptop{display:flex;align-items:center;gap:8px}
+.ptop .ph{font:600 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--fg-4)}
+.ptop .st{margin-left:auto}
+.presets{display:grid;gap:6px}
+.preset{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#0c0c0e;font-size:12.5px;color:var(--fg-2);transition:border-color .15s,background .15s}
+.preset:hover{border-color:#3f3f46;background:var(--card-2);color:var(--fg)}
+.preset.on{border-color:var(--new-line);background:var(--new-bg);color:var(--fg)}
+.preset .ref{margin-left:auto;font:600 10.5px/1 var(--mono);color:var(--fg-4);border:1px solid var(--line);border-radius:4px;padding:3px 5px}
+.preset.on .ref{color:var(--new);border-color:var(--new-line)}
+.pform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0c0c0e}
+.pform label{display:grid;gap:4px;font:600 10px/1 var(--mono);letter-spacing:.06em;color:var(--fg-4);text-transform:uppercase}
+.pform input,.pform select{height:28px;min-width:0;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:0 8px;font:12.5px var(--mono)}
+.pform input:focus,.pform select:focus{outline:none;border-color:#3f3f46}
+.pform .chk{grid-column:span 2;display:flex;align-items:center;gap:8px;align-self:end;height:28px;text-transform:none;letter-spacing:0;font:12.5px var(--sans);color:var(--fg-2)}
+.pform .chk input{width:14px;height:14px;padding:0;accent-color:var(--ok)}
+.pform .go{grid-column:span 2;align-self:end;height:28px}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vbox{padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#0c0c0e;display:grid;gap:8px;align-content:start}
+.vbox .vh{font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--fg-4);text-transform:uppercase}
+.vbox .vv{font:700 20px/1 var(--sans);letter-spacing:.02em}
+.vbox.ok{border-color:var(--ok-line)} .vbox.ok .vv{color:var(--ok)}
+.vbox.bad{border-color:var(--bad-line)} .vbox.bad .vv{color:var(--bad)}
+.vbox .chips{display:flex;flex-wrap:wrap;gap:5px;min-height:20px}
+.vbox .chip{font:600 10.5px/1 var(--mono);padding:4px 6px;border-radius:4px;border:1px solid var(--bad-line);background:var(--bad-bg);color:var(--bad)}
+.vbox .chips .none{font-size:11.5px;color:var(--fg-5)}
+.lawbar{padding:10px 12px;border-radius:9px;font-size:12.5px;font-weight:600;border:1px solid var(--line)}
+.lawbar.bad{color:var(--bad);border-color:var(--bad-line);background:var(--bad-bg)}
+.lawbar.ok{color:var(--ok);border-color:var(--ok-line);background:var(--ok-bg)}
+.lawbar span{font-weight:400;color:var(--fg-3)}
+.pfoot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+.pfoot .lnk{font-size:12px;color:var(--fg-4);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.pfoot .lnk:hover:not(:disabled){color:var(--fg-2)}
+.pfoot .pm{margin-left:auto;font-size:11.5px;color:var(--fg-4)}
+.pfoot .pm.err{color:var(--bad)}
+
 @media (max-width:1100px){
   body{overflow:auto}
   .app{height:auto}
@@ -231,6 +273,7 @@ pre.json .k{color:#93c5fd} pre.json .s{color:#86efac} pre.json .n{color:#fcd34d}
       <span class="pill live" id="live"><span class="dot"></span><span class="lt">Connecting</span></span>
       <button class="btn" id="scanBtn" type="button">Scan Repo</button>
       <button class="btn" id="rawBtn" type="button">{ } Inspect JSON</button>
+      <button class="btn try" id="permitBtn" type="button">Try City Hall App</button>
     </div>
   </header>
 
@@ -257,6 +300,7 @@ pre.json .k{color:#93c5fd} pre.json .s{color:#86efac} pre.json .n{color:#fcd34d}
           <span class="sp"></span>
           <button class="btn" id="addBtn" type="button" aria-expanded="false">+ Add Rule</button>
           <button class="btn" id="recheckBtn" type="button">Re-check</button>
+          <button class="btn" id="repairBtn" type="button">Repair App</button>
         </div>
         <form class="addbar" id="addForm" hidden>
           <input id="addInput" spellcheck="false" autocomplete="off" placeholder="New rule in plain English, e.g. A shop in R1 MUST have at least 2 parking spaces." aria-label="New rule">
@@ -277,6 +321,31 @@ pre.json .k{color:#93c5fd} pre.json .s{color:#86efac} pre.json .n{color:#fcd34d}
     <div class="dh"><h3>Inspect JSON</h3><span class="dmeta" id="repo" style="margin:0"></span><button class="x" id="closeRaw" type="button" aria-label="Close">✕</button></div>
     <div class="tabs" id="tabs"></div>
     <div class="dbody" id="dbody"></div>
+  </aside>
+</div>
+
+<div class="scrim" id="pscrim" aria-hidden="true">
+  <aside class="drawer" role="dialog" aria-label="City Hall Zoning Permit App">
+    <div class="dh"><div class="ttl"><h3>City Hall Zoning Permit App</h3><span class="dmeta">Live test against examples/cityhall/checker.py</span></div><button class="x" id="closePermit" type="button" aria-label="Close">✕</button></div>
+    <div class="dbody">
+      <div class="pb">
+        <div class="ptop"><span class="ph">APP BUILD</span><span class="st" id="pStatus">—</span></div>
+        <div class="presets" id="presets"></div>
+        <form class="pform" id="pForm">
+          <label>Zone<select name="zone"><option>R1</option><option>R2</option><option>C1</option></select></label>
+          <label>Height m<input name="height_m" type="number" step="0.1" min="0"></label>
+          <label>Lot m²<input name="lot_area_m2" type="number" step="1" min="0"></label>
+          <label>Footprint m²<input name="footprint_m2" type="number" step="1" min="0"></label>
+          <label>Units<input name="dwelling_units" type="number" step="1" min="0"></label>
+          <label>Parking<input name="parking_spaces" type="number" step="1" min="0"></label>
+          <label class="chk"><input name="corner_lot" type="checkbox">Corner lot</label>
+          <span></span><span></span>
+          <button class="btn solid go" type="submit" id="pEval">Evaluate Permit</button>
+        </form>
+        <div id="pResult"></div>
+      </div>
+    </div>
+    <div class="pfoot"><button class="lnk" id="resetDemo" type="button">Reset demo to buggy baseline</button><span class="pm" id="pMsg" role="status"></span></div>
   </aside>
 </div>
 
@@ -522,11 +591,12 @@ function renderFeed(){
 
 /* ---------- render: stage 2 ---------- */
 const PILL = {PASS:["ok","PASS"], VIOLATED:["bad","BROKEN"], AMBIGUOUS:["warn","NEEDS INPUT"], RESOLVED:["ok","RULED"], PENDING:["new","NEW"]};
+const r1 = (v) => `${(Math.round(Number(v) * 10) / 10).toFixed(1)}%`;
 function renderCmp(){
   const mut = mutationOf(state.layer1);
   if(mut && mut.unit != null && mut.intent != null){
     $("cmp").hidden = false;
-    $("cmp").innerHTML = `<span class="a">AI unit tests: <b>${r0(mut.unit)}</b></span><span class="arr">→</span><span class="z">Kaizentic living tests: <b>${r0(mut.intent)}</b></span>`;
+    $("cmp").innerHTML = `<span class="a">AI unit tests: <b>${r1(mut.unit)}</b></span><span class="arr">→</span><span class="z">Kaizentic living tests: <b>${r1(mut.intent)}</b></span>`;
   } else if(state.layer1){
     const cl = clausesOf(state.layer1);
     $("cmp").hidden = false;
@@ -706,6 +776,85 @@ async function recheck(){
   } catch(err){ setMsg(`Re-check failed · ${err.message}`); }
   finally { btn.disabled = false; btn.textContent = "Re-check"; }
 }
+async function repairApp(){
+  const btn = $("repairBtn");
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = "Repairing…"; setMsg("Running Kaizentic repair loop on checker.py and re-checking…", true);
+  try {
+    const data = await post("/api/repair", {});
+    if(state && data.layer1){ state.layer1 = data.layer1; render(); }
+    const n = Array.isArray(data.repairs) ? data.repairs.length : 0;
+    setMsg(`✓ App repaired by Kaizentic${n ? ` · ${plural(n, "fix")}` : ""} · re-checked against ordinance.md`, true);
+    if(permitOpen()) evalPermit();
+  } catch(err){ setMsg(`Repair failed · ${err.message}`); }
+  finally { btn.disabled = false; btn.textContent = "Repair App"; }
+}
+
+/* ---------- city hall permit drawer ---------- */
+const PRESETS = [
+  {label:"10.0m R1 House", ref:"A-6.1", app:{zone:"R1", lot_area_m2:100, footprint_m2:40, floor_area_m2:80, height_m:10.0, road_width_m:12, corner_lot:false, setback_front_m:2, setback_side_m:2, use:"house", dwelling_units:1, parking_spaces:1}},
+  {label:"43-Unit Apt, 14 Spaces", ref:"A-8.1", app:{zone:"R2", lot_area_m2:1000, footprint_m2:400, floor_area_m2:1500, height_m:15.0, road_width_m:12, corner_lot:false, setback_front_m:3, setback_side_m:3, use:"apartment", dwelling_units:43, parking_spaces:14}},
+  {label:"Corner Lot 58% R1", ref:"A-3.1", app:{zone:"R1", lot_area_m2:100, footprint_m2:58, floor_area_m2:90, height_m:8.0, road_width_m:12, corner_lot:true, setback_front_m:2, setback_side_m:2, use:"house", dwelling_units:1, parking_spaces:1}},
+];
+let permitApp = {...PRESETS[0].app}, presetIdx = 0, permitSeq = 0;
+const permitOpen = () => $("pscrim").classList.contains("open");
+function setPMsg(t, err){ $("pMsg").textContent = t || ""; $("pMsg").className = `pm${err ? " err" : ""}`; }
+function renderPresets(){
+  $("presets").innerHTML = PRESETS.map((p, i) => `<button type="button" class="preset ${i === presetIdx ? "on" : ""}" data-preset="${i}">${esc(p.label)}<span class="ref">${esc(p.ref)}</span></button>`).join("");
+}
+function fillForm(){
+  const f = $("pForm").elements;
+  for(const k of ["zone", "height_m", "lot_area_m2", "footprint_m2", "dwelling_units", "parking_spaces"]) f[k].value = permitApp[k];
+  f.corner_lot.checked = !!permitApp.corner_lot;
+}
+function readForm(){
+  const f = $("pForm").elements, num = (k) => { const v = parseFloat(f[k].value); return Number.isFinite(v) ? v : 0; };
+  permitApp = {...permitApp, zone:f.zone.value, height_m:num("height_m"), lot_area_m2:num("lot_area_m2"), footprint_m2:num("footprint_m2"),
+    dwelling_units:Math.round(num("dwelling_units")), parking_spaces:Math.round(num("parking_spaces")), corner_lot:f.corner_lot.checked};
+}
+function vbox(title, r){
+  if(!r) return `<div class="vbox"><span class="vh">${esc(title)}</span><span class="vv" style="color:var(--fg-4)">—</span></div>`;
+  const v = Array.isArray(r.violations) ? r.violations : [];
+  return `<div class="vbox ${r.approved ? "ok" : "bad"}"><span class="vh">${esc(title)}</span><span class="vv">${r.approved ? "APPROVED" : "DENIED"}</span>
+    <div class="chips">${v.length ? v.map((c) => `<span class="chip">${esc(c)}</span>`).join("") : `<span class="none">No violations</span>`}</div></div>`;
+}
+function renderPermit(res){
+  const st = $("pStatus");
+  st.className = `st ${res.repaired ? "ok" : "bad"}`;
+  st.textContent = res.repaired ? "Repaired by Kaizentic" : "Unrepaired agent code (buggy)";
+  const bar = res.matches_law === false
+    ? `<div class="lawbar bad">✕ Legal Bug Caught <span>— App disagrees with zoning ordinance</span></div>`
+    : res.matches_law === true ? `<div class="lawbar ok">✓ Verified Safe <span>— Matches zoning ordinance 100%</span></div>` : "";
+  $("pResult").innerHTML = `<div class="pb" style="gap:10px"><div class="verdict">${vbox("Current App Verdict", res.checker)}${vbox("Zoning Law (Expected)", res.reference)}</div>${bar}</div>`;
+}
+async function evalPermit(){
+  const seq = ++permitSeq, btn = $("pEval");
+  btn.disabled = true; btn.textContent = "Evaluating…"; setPMsg("");
+  try {
+    const res = await post("/api/permit-check", permitApp);
+    if(seq === permitSeq) renderPermit(res);
+  } catch(err){ if(seq === permitSeq) setPMsg(`Permit check failed · ${err.message}`, true); }
+  finally { if(seq === permitSeq){ btn.disabled = false; btn.textContent = "Evaluate Permit"; } }
+}
+function openPermit(){
+  closeRaw();
+  $("pscrim").classList.add("open"); $("pscrim").setAttribute("aria-hidden", "false");
+  renderPresets(); fillForm(); evalPermit();
+}
+function closePermit(){ $("pscrim").classList.remove("open"); $("pscrim").setAttribute("aria-hidden", "true"); }
+async function resetDemo(){
+  const btn = $("resetDemo");
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = "Resetting…"; setPMsg("");
+  try {
+    const data = await post("/api/reset-demo", {});
+    if(state && data.layer1){ state.layer1 = data.layer1; pending.clear(); render(); }
+    setPMsg("✓ Reset to buggy checker.agent.py");
+    await evalPermit();
+  } catch(err){ setPMsg(`Reset failed · ${err.message}`, true); }
+  finally { btn.disabled = false; btn.textContent = "Reset demo to buggy baseline"; }
+}
+
 function toggleAdd(force){
   const f = $("addForm"), on = force ?? f.hidden;
   f.hidden = !on; $("addBtn").setAttribute("aria-expanded", String(on));
@@ -728,13 +877,20 @@ $("addBtn").addEventListener("click", () => toggleAdd());
 $("addForm").addEventListener("submit", (e) => { e.preventDefault(); addRule($("addInput").value); });
 $("addInput").addEventListener("keydown", (e) => { if(e.key === "Escape"){ e.stopPropagation(); toggleAdd(false); } });
 $("recheckBtn").addEventListener("click", recheck);
+$("repairBtn").addEventListener("click", repairApp);
+$("permitBtn").addEventListener("click", openPermit);
+$("closePermit").addEventListener("click", closePermit);
+$("pscrim").addEventListener("click", (e) => { if(e.target === $("pscrim")) closePermit(); });
+$("presets").addEventListener("click", (e) => { const b = e.target.closest(".preset[data-preset]"); if(!b) return; presetIdx = +b.dataset.preset; permitApp = {...PRESETS[presetIdx].app}; renderPresets(); fillForm(); evalPermit(); });
+$("pForm").addEventListener("submit", (e) => { e.preventDefault(); readForm(); presetIdx = -1; renderPresets(); evalPermit(); });
+$("resetDemo").addEventListener("click", resetDemo);
 $("rawBtn").addEventListener("click", () => openRaw());
 $("scanBtn").addEventListener("click", () => scan());
 $("closeRaw").addEventListener("click", closeRaw);
 $("scrim").addEventListener("click", (e) => { if(e.target === $("scrim")) closeRaw(); });
 $("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab[data-tab]"); if(!t) return; const [tab, m] = t.dataset.tab.split(":"); rawTab = tab; if(m) rawModel = m; renderRaw(); });
 $("dbody").addEventListener("submit", (e) => { if(e.target.id !== "scanForm") return; e.preventDefault(); scan($("scanInput").value.trim()); });
-document.addEventListener("keydown", (e) => { if(e.key === "Escape") closeRaw(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape"){ closeRaw(); closePermit(); } });
 
 poll().then(connect);
 })();

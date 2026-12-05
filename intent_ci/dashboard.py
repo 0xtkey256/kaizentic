@@ -14,9 +14,11 @@ Endpoints
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -419,6 +421,105 @@ class DashboardServer(ThreadingHTTPServer):
         updated = self.recheck_spec(mutate=False)
         return updated, str(ordinance)
 
+    def _cityhall_dir(self) -> Path:
+        ic = self._intentci_dir()
+        if ic is not None and (ic.parent / "checker.py").is_file():
+            return ic.parent
+        cand = self.repo_path / "examples" / "cityhall"
+        if (cand / "checker.py").is_file():
+            return cand
+        raise LookupError("City Hall checker.py not found")
+
+    def check_permit(self, app: dict[str, Any]) -> dict[str, Any]:
+        """Run the live City Hall checker.py vs reference_checker.py on one permit application."""
+        proj = self._cityhall_dir()
+
+        def _load_review(path: Path, name: str):
+            spec = importlib.util.spec_from_file_location(name, path)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod.review
+
+        checker_fn = _load_review(proj / "checker.py", "_kaizentic_live_checker")
+        checker_res = checker_fn(app)
+        ref_path = proj / "reference_checker.py"
+        ref_res = _load_review(ref_path, "_kaizentic_live_ref")(app) if ref_path.is_file() else None
+        agent_path = proj / "checker.agent.py"
+        repaired = bool(
+            agent_path.is_file() and (proj / "checker.py").read_bytes() != agent_path.read_bytes()
+        )
+        return {
+            "app": app,
+            "checker": checker_res,
+            "reference": ref_res,
+            "matches_law": (checker_res == ref_res) if ref_res is not None else None,
+            "repaired": repaired,
+        }
+
+    def repair_spec(self) -> tuple[dict[str, Any], list[Any]]:
+        """Run Kaizentic repair + re-check in examples/cityhall so violated clauses flip green live."""
+        proj = self._cityhall_dir()
+        env = os.environ.copy()
+        env["PYTHONPATH"] = f"{self.repo_path}{os.pathsep}{env.get('PYTHONPATH', '')}".rstrip(os.pathsep)
+        with self._lock:
+            proc = subprocess.run(
+                [sys.executable, "-m", "kaizentic.cli", "repair"],
+                cwd=str(proj),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=240,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or f"repair exited {proc.returncode}")
+            check_proc = subprocess.run(
+                [sys.executable, "-m", "kaizentic.cli", "check"],
+                cwd=str(proj),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            if check_proc.returncode not in (0, 1):
+                raise RuntimeError(check_proc.stderr.strip() or f"check exited {check_proc.returncode}")
+            updated = self.read_layer1()
+            assert updated is not None
+            repairs = updated.get("repairs") if isinstance(updated.get("repairs"), list) else []
+            return updated, repairs
+
+    def reset_demo(self) -> dict[str, Any]:
+        """Reset City Hall checker.py back to checker.agent.py and clear human decisions for a clean demo take."""
+        proj = self._cityhall_dir()
+        agent = proj / "checker.agent.py"
+        if not agent.is_file():
+            raise LookupError("checker.agent.py not found")
+        env = os.environ.copy()
+        env["PYTHONPATH"] = f"{self.repo_path}{os.pathsep}{env.get('PYTHONPATH', '')}".rstrip(os.pathsep)
+        with self._lock:
+            shutil.copyfile(agent, proj / "checker.py")
+            ic = proj / ".kaizentic"
+            for name in ("decisions.json", "repairs.json", "kaizen.jsonl"):
+                p = ic / name
+                if p.exists():
+                    p.unlink()
+            clar = proj / "spec.clarifications.md"
+            if clar.exists():
+                clar.unlink()
+            check_proc = subprocess.run(
+                [sys.executable, "-m", "kaizentic.cli", "check"],
+                cwd=str(proj),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            if check_proc.returncode not in (0, 1):
+                raise RuntimeError(check_proc.stderr.strip() or f"check exited {check_proc.returncode}")
+            updated = self.read_layer1()
+            assert updated is not None
+            return updated
+
     def build_state(self, scan: dict[str, Any] | None = None) -> dict[str, Any]:
         d = self.state_dir
         return {
@@ -537,7 +638,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/scan", "/api/decide", "/api/recheck", "/api/add-rule"):
+        if path not in (
+            "/api/scan",
+            "/api/decide",
+            "/api/recheck",
+            "/api/add-rule",
+            "/api/permit-check",
+            "/api/repair",
+            "/api/reset-demo",
+        ):
             return self._error(HTTPStatus.NOT_FOUND, "not found")
         length = int(self.headers.get("Content-Length") or 0)
         if length > MAX_BODY:
@@ -557,6 +666,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._recheck(payload)
         if path == "/api/add-rule":
             return self._add_rule(payload)
+        if path == "/api/permit-check":
+            return self._permit_check(payload)
+        if path == "/api/repair":
+            return self._repair()
+        if path == "/api/reset-demo":
+            return self._reset_demo()
         repo = payload.get("repo") or None
         if repo is not None:
             if not isinstance(repo, str):
@@ -610,6 +725,50 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"add-rule failed: {exc}")
         self._send_json(HTTPStatus.OK, {"layer1": layer1, "spec": spec})
+
+    def _permit_check(self, payload: dict[str, Any]) -> None:
+        required = (
+            "zone",
+            "lot_area_m2",
+            "footprint_m2",
+            "floor_area_m2",
+            "height_m",
+            "road_width_m",
+            "corner_lot",
+            "setback_front_m",
+            "setback_side_m",
+            "use",
+            "dwelling_units",
+            "parking_spaces",
+        )
+        missing = [k for k in required if k not in payload]
+        if missing:
+            return self._error(HTTPStatus.BAD_REQUEST, f"missing permit fields: {', '.join(missing)}")
+        try:
+            res = self.server.check_permit(payload)
+        except LookupError as exc:
+            return self._error(HTTPStatus.NOT_FOUND, str(exc))
+        except Exception as exc:
+            return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"permit check failed: {exc}")
+        self._send_json(HTTPStatus.OK, res)
+
+    def _repair(self) -> None:
+        try:
+            layer1, repairs = self.server.repair_spec()
+        except LookupError as exc:
+            return self._error(HTTPStatus.NOT_FOUND, str(exc))
+        except Exception as exc:
+            return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"repair failed: {exc}")
+        self._send_json(HTTPStatus.OK, {"layer1": layer1, "repairs": repairs})
+
+    def _reset_demo(self) -> None:
+        try:
+            layer1 = self.server.reset_demo()
+        except LookupError as exc:
+            return self._error(HTTPStatus.NOT_FOUND, str(exc))
+        except Exception as exc:
+            return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"reset failed: {exc}")
+        self._send_json(HTTPStatus.OK, {"layer1": layer1})
 
     def _sse(self, event: str, data: Any) -> None:
         body = json.dumps(data, ensure_ascii=False)
