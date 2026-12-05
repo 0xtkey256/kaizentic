@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# 18:45 freeze check: everything in the video and the README, from a fresh clone, with no model calls.
+#
+#   scripts/record_demo.sh [REPO] [DEST]
+#     REPO  what to clone (default: https://github.com/0xtkey256/kaizentic; a local path works too)
+#     DEST  where (default: a new temp folder)
+#
+# Model calls are replayed from the committed cache (KAIZENTIC_PROVIDER=replay); any request that was
+# never recorded fails loudly instead of reaching a model. Network is used only by git clone and pip.
+set -euo pipefail
+REPO="${1:-https://github.com/0xtkey256/kaizentic}"
+DEST="${2:-$(mktemp -d)/kaizentic}"
+export KAIZENTIC_PROVIDER=replay
+step() { printf "\n\033[1;34m== %s\033[0m\n" "$*"; }
+fail() { printf "\033[1;31mFAIL: %s\033[0m\n" "$*"; exit 1; }
+
+step "fresh clone -> $DEST"
+git clone -q --depth 1 "$REPO" "$DEST"
+cd "$DEST"
+python3 -m venv .venv
+.venv/bin/pip install -q -e . >/dev/null
+# shellcheck disable=SC1091
+. .venv/bin/activate
+
+step "offline tests"
+python -m pytest -q tests
+
+step "City Hall, full demo (replay): agent tests green -> line stopped -> human decides -> repair -> running"
+(cd examples/cityhall && ./demo.sh)
+python - <<'EOF' || fail "City Hall should end with every clause holding"
+import json; s = json.load(open("examples/cityhall/.kaizentic/report.json"))["summary"]
+print(s); assert s["violated"] == 0 and s["disputed"] == 0
+EOF
+
+step "Kaizentic checks Kaizentic (dogfood, same as CI)"
+(cd dogfood && kaizentic all) || fail "dogfood: a clause of SPEC.md is violated"
+
+step "Green but Wrong, both ordinances, re-scored offline from the recorded model output"
+python scripts/green_but_wrong.py > /dev/null
+python scripts/green_but_wrong.py --example examples/cityhall2 --name green-but-wrong-ii \
+  --clarification "None needed; follow the ordinance exactly." --keep "" > /dev/null
+python scripts/green_but_wrong.py --name green-but-unasked --clarification "None needed; follow the ordinance exactly." \
+  --note @findings/green-but-unasked/note.md > /dev/null
+git diff --stat --exit-code -- findings/ || fail "findings changed when re-scored: README numbers are stale"
+grep -h '^\*\*' findings/green-but-*.md
+
+step "camera state"
+(cd examples/cityhall && cp checker.agent.py checker.py \
+  && rm -rf .kaizentic/decisions.json .kaizentic/kaizen.jsonl .kaizentic/repairs .kaizentic/repairs.json \
+            .kaizentic/backup spec.clarifications.md && { kaizentic check > /dev/null || true; })
+cat <<EOF
+
+Freeze check passed in $DEST.
+
+Shot list (90 s):
+  0:00  scripts/agent_demo.sh ~/kaizentic-agent-demo  && cd ~/kaizentic-agent-demo && claude
+        ask: "Finish the permit checker for ordinance.md and make sure the unit tests pass."
+  0:12  the Stop hook blocks "Done.": LINE STOPPED with the clause, counterexample and failing call
+        (board: cd ~/kaizentic-agent-demo && kaizentic andon); lamps go red -> green as the agent fixes
+  0:35  Andon: the human answers A-3.1 on camera (copy the command from the board's inbox)
+  0:47  findings/green-but-wrong.md and findings/green-but-wrong-ii.md (real numbers, both ordinances)
+  1:02  another team's repo, only with their yes: kaizentic init -> doctor -> formalize -> check
+  1:18  TRACTION.md, the install line, and the README badge (Kaizentic checks Kaizentic)
+EOF

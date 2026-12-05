@@ -24,6 +24,62 @@ no API key). Cache: `examples/cityhall/.kaizentic/cache/`.
 The hand-written seeds (`properties/`, `mutants/`, config `kaizentic.fixture.toml`) are fixtures; their
 numbers (60% vs 100%) are placeholders and are not quoted anywhere as results.
 
+## Step C: Jidoka inside the agent loop
+
+| What | Command | Result |
+| --- | --- | --- |
+| Hook install | `scripts/agent_demo.sh` (fresh project + `kaizentic install-hook`) | Stop hook in `.claude/settings.json`, timeout 300 s |
+| Real agent run | `claude` in that project, asked to finish the checker | The agent said it was done with its unit tests green; the Stop hook blocked with A-5.1, A-6.1, A-8.1 counterexamples; the agent fixed `checker.py`, ran `kaizentic check --hook` itself, and could stop only when every clause held (75 s end to end). A-3.1 stayed in Andon for the human |
+| Anti-cheat | `tests/test_jidoka.py` | editing a property, the spec, the clarifications or the decisions after `kaizentic lock` stops the line; an agent running `kaizentic decide|lock|install-hook` is caught in the transcript |
+| Loop guard | (same) | after 8 consecutive blocks with `stop_hook_active`, the hook lets the agent stop and tells the human why |
+
+## Step D: Green but Wrong (real model output, N = 12 per experiment)
+
+Models: claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, 4 runs each, through `claude -p`. Each run
+writes `checker.py` and its own `test_checker.py` in one call. Recorded output in `findings/<name>/cache/`;
+every row re-scores offline (`KAIZENTIC_PROVIDER=replay`, commands in the README).
+
+| Experiment | Green on own tests | Green and violating | Own tests · Kaizentic intent coverage |
+| --- | --- | --- | --- |
+| City Hall with the A-3 clarification (`findings/green-but-wrong.md`) | 11/12 | 1 (haiku-5-5-1, A-6.1: 10.000000000000002 m passes a 10 m limit, float tolerance) | 93.5% · 92.9% |
+| Ordinance II, harder (`findings/green-but-wrong-ii.md`) | 9/12 | 0 | 93.2% · 100% (one broken property excluded: A-8.2 v3) |
+| City Hall with no clarification (`findings/green-but-unasked.md`) | 9/12 | 4: A-3.1 read as ×1.1 (all 4 Haiku runs; one Opus run also chose ×1.1 but was not green) | 91.7% · 92.9% |
+
+Honest reading, as the brief asked: the models get the clear clauses right, and their own tests are about as
+good as Kaizentic's at noticing spec mutants. The failure that survives their own tests is the ambiguous
+clause: 5/12 chose ×1.1, 7/12 chose +10 points, and every checker's tests encode its own reading. That is the
+case for the oracle (three independent formalizations disagree → Andon → one human decision). The planted-bug
+checker (14.3% vs 92.9%) stays in the demo only as a labelled fixture.
+
+Decision: the third experiment (no clarification) was added because the first two did not reproduce Green but
+Wrong; it was run once, live, and is reported as is.
+
+## Step E: distribution
+
+| What | Command | Result |
+| --- | --- | --- |
+| Dogfood | `cd dogfood && kaizentic all` | Kaizentic checks Kaizentic: 7/7 clauses of `dogfood/SPEC.md` hold, intent coverage 100% (13/13 live mutants) |
+| CI | `.github/workflows/kaizentic.yml` | green on main; publishes `badges/kaizentic.json` (shields endpoint, live: "intent coverage 100%") |
+| Action | `action.yml` | composite action: `kaizentic all`, job summary, one PR comment, artifact, fails on a violated clause |
+
+Decision: K-4.1 (suspect properties) was answered in Andon with `keep 1`; v3 read it as "suspect status
+must never change the verdict", which is not what we mean. Written to `dogfood/spec.clarifications.md`.
+
+## Step F: onboarding someone else's repo
+
+`kaizentic init` inspects a repo (spec candidates by MUST/SHALL count, public functions) and prints a brief
+for the user's own coding agent: four files to write. `kaizentic doctor` checks them with a smoke property.
+Offline test: `tests/test_onboard.py`. No other team's repo touched yet (needs their explicit yes; nothing of
+theirs is committed, only a row in TRACTION.md).
+
+## Replay bug found while re-scoring (fixed)
+
+Replay matched a recording by prompt, system and tag but not by model, so when haiku, sonnet and opus were
+asked the same prompt it served one model's answer to all three. Formalize/repair demos were unaffected
+(one model). Fixed in `kaizentic/llm.py` (prefer this model's recording); test
+`test_replay_keeps_each_models_recording_apart`. The committed Green but Wrong runs came from live calls
+and are unchanged.
+
 ## Decisions (made without asking, per the brief)
 
 - **Workspace**: repo cloned to `~/Development/kaizentic`; commits use the repo-local identity
@@ -47,5 +103,9 @@ numbers (60% vs 100%) are placeholders and are not quoted anywhere as results.
 
 ## Open questions / blockers
 
-- README positioning: Johnny's README presents two layers (spec engine + model-adaptive shield); the
-  brief's README order puts intent coverage first. To settle as a team before the 18:15 README pass.
+- README positioning: rewritten in the brief's order (intent first); Johnny's Layer 2 kept as a lower section
+  with its commands. His fixture numbers (60% / 100%, 5/5 mutants) were removed because they are seed
+  placeholders. His PITCH.md script quotes "14.3% of real legal bugs": that number is the planted-bug fixture's
+  baseline tests, and model-written tests measured ~93%. Needs a team decision before recording.
+- Video: the brief says to use a real model-written checker once one exists. Candidates: haiku-5-5-1 from
+  green-but-unasked (green, reads A-3.1 as ×1.1) or haiku-5-5-1 from green-but-wrong (float edge on A-6.1).

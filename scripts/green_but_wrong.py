@@ -70,7 +70,10 @@ def main() -> int:
                                                 "(R1: 50% -> 60%).")
     ap.add_argument("--keep", default="A-3.1=1", help="human decisions applied to the properties: CLAUSE=variant,...")
     ap.add_argument("--max-examples", type=int, default=300)
+    ap.add_argument("--note", default="", help="a paragraph placed under the headline of the markdown (@FILE reads it from FILE)")
     a = ap.parse_args()
+    if a.note.startswith("@"):
+        a.note = (REPO / a.note[1:]).read_text().strip()
 
     ex = (REPO / a.example).resolve()
     out = REPO / "findings" / a.name
@@ -194,6 +197,7 @@ def to_markdown(a, s: dict, rows: list[dict]) -> str:
          f"`findings/{a.name}/runs/`.", "",
          f"**{s['green']} of {s['generated']} checkers are green on their own tests. "
          f"{s['green_and_wrong']} of those {s['green']} violate the ordinance.**", "",
+         *([a.note, ""] if a.note else []),
          f"Intent coverage (share of {s['mutants_live']} live spec mutants noticed): their own tests "
          + (f"mean **{statistics.mean(cov):.1f}%** (range {min(cov):g}–{max(cov):g}%)" if cov else "n/a")
          + f"; Kaizentic's {s['properties']} generated properties **{s['kaizentic_coverage']}%** "

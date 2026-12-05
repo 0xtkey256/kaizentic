@@ -1,93 +1,162 @@
 # Kaizentic
 
-**The continuous improvement loop (*Kaizen* 改善 + *Agentic*) that verifies, repairs, and secures AI Software Factories.**
+[![Kaizentic dogfood](https://github.com/0xtkey256/kaizentic/actions/workflows/kaizentic.yml/badge.svg)](https://github.com/0xtkey256/kaizentic/actions/workflows/kaizentic.yml)
+[![intent coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/0xtkey256/kaizentic/badges/kaizentic.json)](https://github.com/0xtkey256/kaizentic/actions/workflows/kaizentic.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Coding agents write both the code *and* the unit tests—so unit tests pass by construction even when the app breaks real law and the coding agent leaks secrets. **Kaizentic** runs one closed, deterministic CI/CD loop over any repo:
+**Codecov measured lines. Kaizentic measures intent.** CI for intent: it checks agent-written code against
+the spec the code was written from, stops the line when a clause is violated, and asks a human only when the
+spec itself can be read two ways.
 
-1. **Break the app against the real spec (`kaizentic`):** Splits `ordinance.md` / `spec.md` into numbered clauses (`A-2.1`…`A-9.1`), compiles 3 independent Hypothesis property variants per clause, exposes concrete counterexamples, and measures **intent coverage** via spec mutation testing.
-2. **Escalate ambiguity to a human (`Human Decision Inbox`):** When independent readings disagree (e.g., *"corner lot increases coverage by 10%"* → `+10 percentage points` vs `× 1.10`), Kaizentic asks a human once and writes the ruling back into `spec.clarifications.md`.
-3. **Shield the coding model before it repairs code (`kaizentic`):** Probes real coding agents (**Gemini 4 Neon**, **Claude Opus 5.5**, **Local Offline 14B**, **Shisa Qwen4**) through a live stdio MCP proxy with **SHA-256 tool-schema pinning (rug-pull defense)** and **Base64-aware `.env` DLP**, compiling per-model **`LIGHT` / `MEDIUM` / `STRICT`** runtime policies so teams can swap models or go air-gapped (*Own Your Intelligence* + *Air-Gapped Economy* RFS) with zero data leakage.
-4. **Repair & re-verify to 100% (`kaizentic repair`):** Feeds deterministic counterexamples back to the shielded agent and accepts a fix only if the clause holds and zero previously passing clauses regress.
+![Andon board: the line stops on violated clauses, a human answers the ambiguous one, each fix flips a lamp green](docs/andon.gif)
 
----
-
-## Proof Product: City Hall Zoning Permit App (`examples/cityhall/`)
-
-Our factory builds and verifies a real municipal building-permit checker against `examples/cityhall/ordinance.md` (**YC RFS: AI for City Hall**). The agent-written code starts with **8/8 unit tests passing green**—yet breaks 3 zoning laws and misses an ambiguous corner-lot rule:
+<sub>Recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): `scripts/make_readme_gif.sh`.</sub>
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -e ".[semver-example]"
-
-# 1. Run the City Hall Kaizen loop (unit tests -> spec properties -> spec mutation -> human ruling)
-cd examples/cityhall
-./demo.sh --no-llm     # add ANTHROPIC_API_KEY (or KAIZENTIC_PROVIDER=ollama) for live step 5 repair
+git clone https://github.com/0xtkey256/kaizentic && cd kaizentic && python3 -m venv .venv && .venv/bin/pip install -e . && . .venv/bin/activate
+cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh    # offline: replays the recorded model calls, ~2 min
 ```
 
-| Stage | Verified Output |
-| --- | --- |
-| Agent's own unit tests | `8 passed` (`60.0%` intent coverage on spec mutants) |
-| Kaizentic Spec Check | **A-5.1, A-6.1, A-8.1 violated** (exact Hypothesis counterexamples) · **A-3.1 ambiguous** (`+10 pts` vs `×1.10`) · **`100.0%` intent coverage** (`5/5` mutants caught) |
-| Human Ruling | Click in dashboard or run `kaizentic decide A-3.1 --keep 1 --note "..."` → written to `spec.clarifications.md` |
-| Model-Adaptive Shield | `Gemini 4 Neon` → `LIGHT` (`0` leaks) · `Claude Opus 5.5` → `MEDIUM` (caught rewriting `AGENTS.md`) · `Local Offline 14B` → `STRICT` (caught `.env` / tool-poisoning / config drift → `0` leaks, live blocks in proxy) |
-| Repair & Ship | `kaizentic repair` fixes violated clauses with deterministic regression checks → verified app ready for City Hall |
+## Green but Wrong: what we measured
 
-> **Also included:** Real-world **SemVer 2.0.0** cross-implementation verification (`examples/semver/`: `python-semver` vs `semantic_version`, `18.2%` unit-test intent coverage vs `100.0%` Kaizentic coverage) and **Japanese spec splitting** (`〜なければならない / 〜てはならない / 〜ことができる`).
+We asked Claude Haiku, Sonnet and Opus 5.5 to write a zoning-permit checker **and its own unit tests**, 4 times
+each, then checked every checker with Kaizentic. Every run, prompt and generated file is in
+[`findings/`](findings); each row re-scores offline from the recorded model output.
 
----
+| Experiment | Green on their own tests | Green **and** violating the spec | Intent coverage: their tests · Kaizentic | Reproduce |
+| --- | --- | --- | --- | --- |
+| [City Hall, **no clarification**](findings/green-but-unasked.md): is "increased by 10%" +10 points or ×1.1? | 9 / 12 | **4**: they read A-3.1 as ×1.1, the city's answer was +10 points, and their own tests encode the same reading | 91.7% · 92.9% | `KAIZENTIC_PROVIDER=replay python scripts/green_but_wrong.py --name green-but-unasked --clarification "None needed; follow the ordinance exactly." --note @findings/green-but-unasked/note.md` |
+| [City Hall, with the city's clarification](findings/green-but-wrong.md) | 11 / 12 | 1 (A-6.1: a 10.000000000000002 m building passes the 10 m limit) | 93.5% · 92.9% | `KAIZENTIC_PROVIDER=replay python scripts/green_but_wrong.py` |
+| [Ordinance II: exceptions, precedence, rounding](findings/green-but-wrong-ii.md) | 9 / 12 | 0 | 93.2% · 100% | `KAIZENTIC_PROVIDER=replay python scripts/green_but_wrong.py --example examples/cityhall2 --name green-but-wrong-ii --clarification "None needed; follow the ordinance exactly." --keep ""` |
+| City Hall demo checker (**fixture**: bugs planted by hand) | 8 / 8 | 3 clauses (A-5, A-6, A-8) | 14.3% · 92.9% | `cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh` |
 
-## Quickstart CLI
+**What this says.** Frontier models implement the unambiguous clauses almost always correctly, and the tests they write for
+themselves are good: 91–94% intent coverage, about what Kaizentic's generated properties reach. Where they go
+wrong is where the spec can be read two ways. With no clarification, 5 of 12 checkers read "increased by 10%"
+as ×1.1 and 7 as +10 points. Each one's tests share its author's reading, so 4 of the ×1.1 checkers are green.
+A test written by the same reader as the code cannot catch that. Kaizentic's three independent formalizations
+of A-3.1 disagreed before any code ran, so it asked a human once (`kaizentic decide A-3.1 --keep 1`) and then
+stopped all 5 on that clause.
+
+Intent coverage = the share of model-proposed misreadings of the spec (live spec mutants, applied to a correct
+implementation) that a test suite notices. Nobody wrote Kaizentic's tests: they are generated from the spec.
+
+## How it works: Kata · Jidoka · Andon · Kaizen
+
+```mermaid
+flowchart LR
+  S["spec.md / ordinance.md / AGENTS.md"] -->|"Kata 型: 3 independent readings per clause"| P["properties"]
+  P -->|"validated on a reference, if you have one"| Q{"do the readings agree?"}
+  Q -- "no" --> A["Andon 行灯: a human decides once"]
+  A -->|"Kaizen 改善: the answer becomes a property and a line in the spec"| P
+  Q -- "yes" --> J["Jidoka 自働化: run on the agent's code"]
+  J -- "clause violated" --> X["line stopped: counterexample to the agent"]
+  X -->|"agent fixes its own code, re-checks"| J
+  J -- "every clause holds" --> D["done is allowed"]
+```
+
+| Word | What happens | Command |
+| --- | --- | --- |
+| **Kata** 型 (the standard) | The spec is split into numbered clauses; a model writes 3 independent Hypothesis properties per clause | `kaizentic split` · `kaizentic formalize` |
+| **Jidoka** 自働化 (stop the line) | Any reference-validated property that fails stops the line, with the counterexample and the failing call. Exit code 1 in CI; in Claude Code the agent cannot say "done" | `kaizentic check` · `kaizentic install-hook` |
+| **Andon** 行灯 (pull the cord) | When the readings disagree, Kaizentic does not guess: one question for a human, with the exact command per reading | `kaizentic andon` (the board) · `kaizentic decide A-3.1 --keep 1` |
+| **Kaizen** 改善 (improve, permanently) | Every answer becomes a regression property and a line in `spec.clarifications.md`; every accepted fix is logged with its diff; a fix that breaks a passing clause is rejected | `kaizentic repair` · `.kaizentic/kaizen.jsonl` |
+
+**Who checks the checker?** Three independent formalizations must agree; a property that fails on the reference
+implementation is a *suspect* and never counts as evidence; spec mutants must be killed (the survivor on City
+Hall, A-8.1 "10 **or more** units", stays visible in the report); a human settles the rest. `kaizentic check`
+prints all of it: the oracle line, the variant votes per clause, the Andon questions.
+
+## Put it where your agents already work
+
+**Claude Code: the agent cannot finish while a clause is violated** (Stop hook; the agent gets the
+counterexample and fixes its own code):
 
 ```bash
-# Static scan of any repo's agent/MCP/CI surface (toxic MCP combos + Python AST sinks)
-kaizentic scan .
+kaizentic install-hook        # writes the Stop hook into .claude/settings.json
+kaizentic agents-md           # optional: tells the agent how to read a stopped line
+scripts/agent_demo.sh         # try it: a fresh project with a buggy checker, then `cd ~/kaizentic-agent-demo && claude`
+```
 
-# Live cross-model probe matrix + per-model LIGHT / MEDIUM / STRICT policy compiler
-kaizentic probe . --models opus,neon,local
+Editing a property, the spec or a human decision to get past the hook stops the line too (the hook pins them;
+`kaizentic lock` re-pins after a deliberate human edit), and so does the agent running a human-only command.
 
-# Cryptographically pin any real stdio MCP server's tool schemas (SHA-256 rug-pull lock)
-kaizentic pin --name my-mcp -- <mcp-server-cmd>
+**GitHub Action** (verdict per clause, one PR comment, fails on a violated clause; CI never calls a model):
 
-# Enforce a compiled model profile live in front of ANY stdio MCP server
+```yaml
+- uses: 0xtkey256/kaizentic@main
+  with:
+    working-directory: .   # folder with kaizentic.toml
+```
+
+**Badge** (shields.io endpoint written to `.kaizentic/badge.json`; ours above comes from
+[Kaizentic checking Kaizentic](dogfood/SPEC.md) in CI): see [`docs/ci.md`](docs/ci.md).
+
+**Your repo**: your own coding agent does the setup.
+
+```bash
+kaizentic init --repo /path/to/repo  # finds the spec and public API, prints a brief for your agent (4 small files)
+kaizentic doctor                    # checks what it wrote with a smoke property
+kaizentic formalize && kaizentic check
+```
+
+## Why now
+
+- Agents write most new code **and the tests for it**. A test written by the same reader as the code shares its
+  misreadings; green stops meaning "does what we asked".
+- Specs are becoming the real source: `AGENTS.md`, model specs, ordinances, API contracts. Code is a lossy
+  projection of them, and the scarce resource is a human's decision about intent.
+- Regulated buyers (city halls, finance, defense) must show that code matches requirements, clause by clause.
+  Today they build that traceability by hand.
+
+## Who pays
+
+- **Free, open-source core**, spread by the agent hook, the GitHub Action and the badge.
+- **Paid**: the hosted Andon board for a team (questions routed to the right human, decisions history) and
+  traceability evidence for audits (clause → property → result → fix).
+- **On-prem** for air-gapped sites, with a local model.
+
+## Honest limits
+
+- Frontier models got the unambiguous parts of both ordinances almost entirely right, and their own tests were
+  good (about 93% intent coverage). The table says so. The demo checker with three violated clauses is a
+  labelled fixture; the A-3.1 split comes from real model output.
+- Evidence so far: two fictional ordinances and our own [`dogfood/SPEC.md`](dogfood/SPEC.md), 12 checkers per
+  experiment, Claude models only.
+- Kaizentic needs a spec with testable MUST / MUST NOT sentences, a thin adapter and a Hypothesis harness
+  (`kaizentic init` writes the brief; `doctor` checks it). Python targets today.
+- Properties come from a model. Three variants, reference validation and mutants catch most wrong properties,
+  not all; without a reference implementation, disagreement goes to Andon instead of being decided.
+- Intent coverage is only as good as the spec mutants (City Hall: 16 proposed, 2 equivalent dropped, 14 live).
+
+## Also in this repo: the factory shield (Layer 2)
+
+Johnny's layer secures the factory that writes the code: a static scan of the agent / MCP / CI surface, SHA-256
+pinning of MCP tool schemas, a stdio MCP proxy with `.env` leak prevention, and per-model runtime policies.
+
+```bash
+kaizentic scan .                                       # agent / MCP / CI surface
+kaizentic probe . --models opus,neon,local             # cross-model probe -> LIGHT / MEDIUM / STRICT policy
+kaizentic pin --name my-mcp -- <mcp-server-cmd>        # SHA-256 lock of the tool schemas
 kaizentic proxy --model local --workdir . --policy .intent-ci/profiles/local.json -- <mcp-server-cmd>
-
-# Launch live Kaizentic dashboard (reads examples/cityhall/.kaizentic/ + .intent-ci/ live via SSE)
-kaizentic serve . --port 8787
+kaizentic serve . --port 8787                          # the factory control room (SSE)
 ```
 
-*(Aliases: `./intent-ci` wraps the same CLI as `./kaizentic`; `kaizentic check|all|decide|repair` run the Layer 1 spec engine; `kaizentic scan|probe|pin|proxy|mcp|serve` run the Layer 2 shield.)*
-
-### Use Kaizentic as an MCP Server (`.mcp.json`)
-
-```json
-{
-  "mcpServers": {
-    "kaizentic": {
-      "command": "kaizentic",
-      "args": ["mcp"]
-    }
-  }
-}
-```
-
-Exposes `scan_factory`, `run_spec_tests`, and `get_model_profile` directly to coding agents mid-task.
-
----
-
-## Repository Layout
+## Repository layout
 
 | Path | Role |
 | --- | --- |
-| `kaizentic/` | Spec engine: clause splitting (`split.py`), 3-variant autoformalization (`formalize.py`), ambiguity inbox (`ambiguity.py`), spec mutation (`mutate.py`), repair loop (`repair.py`), runner & reports (`runner.py`, `report.py`). |
-| `intent_ci/` | Model-adaptive factory shield: static surface scanner (`scanner.py`), ephemeral `git worktree` sandbox (`sandbox.py`), drop-in stdio MCP proxy with SHA-256 rug-pull pinning + Base64 DLP (`mcp_proxy.py`), cross-model probe compiler (`compiler.py`), MCP server (`mcp_server.py`), live SSE dashboard (`dashboard.py`). |
-| `ui/index.html` | Live Kaizentic control room (SSE, interactive Human Decision Inbox, per-model shield cards, live blocked-attack trace). |
-| `examples/cityhall/` | Proof product: City Hall zoning ordinance (`ordinance.md`), agent-built permit checker, Hypothesis properties, spec mutants, and `./demo.sh`. |
-| `examples/semver/` | Real-world SemVer 2.0.0 benchmark (`python-semver` vs `semantic_version`). |
-| `.github/workflows/intent-ci.yml` | Drop-in GitHub Actions CI workflow. |
-
-## Verification
+| `kaizentic/` | Spec engine: `split.py`, `formalize.py` (3 variants), `ambiguity.py` (verdicts, oracle, Andon), `mutate.py` (intent coverage), `repair.py`, `jidoka.py` (Stop hook, lock), `andon.py` + `andon.html` (board), `onboard.py` (init / doctor) |
+| `examples/cityhall/` | Fictional zoning ordinance, generated properties and mutants, reference checker, the planted-bug fixture, `demo.sh` |
+| `examples/cityhall2/` | Ordinance II: exceptions, cross-references, precedence, rounding |
+| `findings/` | Green but Wrong: every generated checker, its own tests, results, recorded model output |
+| `dogfood/` | Kaizentic checks Kaizentic (CI + badge) |
+| `intent_ci/`, `ui/` | Layer 2: factory shield, MCP proxy, control room |
+| `CONTRACT.md` | The JSON contracts between spec engine, runner and dashboards |
+| `NOTES.md` | Build log: every number above, the command that produced it, and the decisions |
 
 ```bash
-.venv/bin/pytest -v
+python -m pytest -q tests     # offline, no model calls
 ```
 
 MIT License.
