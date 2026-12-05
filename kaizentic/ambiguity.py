@@ -40,8 +40,8 @@ class ClauseVerdict:
 
     @property
     def overall(self) -> str:
-        if self.suspects and not self.decided:
-            return "disputed"
+        if self.suspects and not self.decided:  # open question; stop the line only if wrong under every reading
+            return "violated" if "violated" in self.per_target.values() else "disputed"
         vs = set(self.per_target.values())
         for v in ("broken", "disputed", "violated"):
             if v in vs:
@@ -119,7 +119,20 @@ def analyze(clauses: list[Clause], runs: dict[str, RunResult],
             cv.suspects = suspects.get(slug, {})
             cv.decided = slug in decided
             trusted = {v: st for v, st in vstat.items() if v not in cv.suspects}
-            cv.per_target[target] = _verdict(trusted, validated) if trusted else "untested"
+            if cv.suspects and not cv.decided:
+                # each suspect variant is another reading of the clause; the reference's reading is `trusted`
+                ran = [st for st in trusted.values() if st != "skipped"]
+                other_reading_holds = any(vstat.get(v) == "passed" for v in cv.suspects)
+                if any(st == "failed" for st in ran) and not other_reading_holds:
+                    # evidence from a reference-validated property, and no other reading rescues it
+                    # (a suspect alone is never evidence: dogfood clause K-4.1)
+                    cv.per_target[target] = "violated"
+                elif ran and all(st == "passed" for st in ran):
+                    cv.per_target[target] = "holds"
+                else:
+                    cv.per_target[target] = "disputed"      # holds under some reading: a human decides
+            else:
+                cv.per_target[target] = _verdict(trusted, validated) if trusted else "untested"
             if ces[slug]:
                 cv.counterexamples[target] = ces[slug]
     for c in clauses:  # testable clauses with no property yet
@@ -135,7 +148,7 @@ def inbox(verdicts: list[ClauseVerdict], prop_dir: str | Path) -> list[dict]:
     """Questions for a human: one per disputed or broken clause."""
     items = []
     for cv in verdicts:
-        if cv.overall not in ("disputed", "broken"):
+        if cv.overall not in ("disputed", "broken") and not (cv.suspects and not cv.decided):
             continue
         readings = {}
         for f in sorted(Path(prop_dir).glob(f"test_{clause_slug(cv.clause_id)}__v*.py")):
@@ -194,8 +207,8 @@ def apply_decisions(prop_files: list[str], decisions_path: str | Path) -> list[s
     out = []
     for f in prop_files:
         stem = Path(f).stem[len("test_"):]
-        slug, v = stem.rsplit("__v", 1)
-        if slug in keep and int(v) != keep[slug]:
+        slug, _, v = stem.rpartition("__v")
+        if slug and v.isdigit() and slug in keep and int(v) != keep[slug]:
             continue
         out.append(f)
     return out

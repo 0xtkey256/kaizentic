@@ -54,9 +54,11 @@ def test_harness_probes_are_deterministic_and_spec_splits_into_seven_clauses():
 
 
 def test_dogfood_properties_hold_on_kaizentic():
-    props = formalize.collect_property_files(DOG / "properties_llm")
-    assert len(props) == 21
+    decisions = DOG / ".kaizentic" / "decisions.json"     # K-4.1 was decided by a human in Andon
+    props = ambiguity.apply_decisions(formalize.collect_property_files(DOG / "properties_llm"), decisions)
+    assert len(props) == 19
     runs = run_many(LocalRunner(max_examples=15), props, {"kaizentic": str(ADAPTER)}, str(DOG))
     clauses = split.split_rules((DOG / "SPEC.md").read_text(), prefix="K")
-    verdicts = {v.clause_id: v.overall for v in ambiguity.analyze(clauses, runs)}
+    verdicts = {v.clause_id: v.overall for v in ambiguity.analyze(clauses, runs, None,
+                                                                   ambiguity.decided_slugs(decisions))}
     assert verdicts == {c.id: "holds" for c in clauses}

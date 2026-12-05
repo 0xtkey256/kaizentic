@@ -155,3 +155,24 @@ def test_repair_accepts_fix_and_rejects_regression(tmp_path):
     assert r.fixed and len(r.attempts) == 2
     assert r.attempts[0].regressions and not r.attempts[0].accepted
     assert '> HEIGHT[app["zone"]]' in impl.read_text() and "+    if app" in r.diff
+
+
+def test_suspect_clause_stops_the_line_only_when_wrong_under_every_reading():
+    from kaizentic.schema import RunResult, TestResult
+    c = Clause("A-3.1", "On a corner lot, the coverage limit MUST be increased by 10%.")
+    def run(target, statuses):
+        return RunResult(target, "x.py", [TestResult(f"p::test_A_3_1__v{v}__x", "A_3_1", v, st, "ce" if st == "failed" else None)
+                                          for v, st in statuses.items()])
+    suspects = {"A_3_1": {2: "fails on the reference"}}
+    other_reading = ambiguity.analyze([c], {"t": run("t", {1: "failed", 2: "passed"})}, suspects)[0]
+    assert other_reading.overall == "disputed"                    # follows v2's reading: ask a human
+    wrong_everywhere = ambiguity.analyze([c], {"t": run("t", {1: "failed", 2: "failed"})}, suspects)[0]
+    assert wrong_everywhere.overall == "violated"                 # no reading makes it right: stop the line
+    assert ambiguity.inbox([wrong_everywhere], "nowhere")         # and the question still goes to Andon
+
+
+def test_apply_decisions_ignores_files_without_variant(tmp_path):
+    d = tmp_path / "decisions.json"
+    d.write_text('{"A-3.1": {"keep_variant": 1, "note": "x"}}')
+    files = ["p/test_A_3_1__v1.py", "p/test_A_3_1__v2.py", "p/test_helpers.py"]
+    assert ambiguity.apply_decisions(files, d) == ["p/test_A_3_1__v1.py", "p/test_helpers.py"]
