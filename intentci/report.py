@@ -41,7 +41,7 @@ def to_markdown(rep: dict) -> str:
         ce = ""
         for t in targets:
             if v["counterexamples"].get(t):
-                ce = f"`{t}`: `{v['counterexamples'][t][0]}`"
+                ce = f"`{t}`: `{v['counterexamples'][t][0]}`".replace("|", "\\|")
                 break
         text = v["text"][:70] + ("…" if len(v["text"]) > 70 else "")
         L.append(f"| **{v['clause_id']}** {text} | " + " | ".join(cells) + f" | {ce} |")

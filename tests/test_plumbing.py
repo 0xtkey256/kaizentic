@@ -17,7 +17,10 @@ class FakeLLM:
 
     def complete(self, prompt, system="", temperature=0.0, tag=""):
         for key, text in self.responses.items():
-            if key in prompt and (not key.startswith("@") or key[1:] == tag):
+            if key.startswith("@"):
+                if key[1:] == tag:
+                    return text
+            elif key != "*" and key in prompt:
                 return text
         return self.responses["*"]
 
@@ -92,3 +95,63 @@ def apply(base):
     ms = mutate.generate_mutants([c], FakeLLM({"*": code}), "api", tmp_path, per_clause=1)
     shim = mutate.write_shim(str(EX / "adapters/semver_py.py"), ms[0], tmp_path)
     assert not mutate.is_equivalent(str(EX / "adapters/semver_py.py"), shim, EX)
+
+
+CITY = Path(__file__).resolve().parent.parent / "examples" / "cityhall"
+
+FIXED_A6 = '''```python
+import math
+
+COVERAGE = {"R1": 0.50, "R2": 0.60, "C": 0.80}
+FAR = {"R1": 1.00, "R2": 2.00, "C": 4.00}
+HEIGHT = {"R1": 10.0, "R2": 20.0}
+
+
+def _coverage_limit(app):
+    limit = COVERAGE[app["zone"]]
+    if app["corner_lot"]:
+        limit *= 1.10
+    return limit
+
+
+def _far_limit(app):
+    limit = FAR[app["zone"]]
+    if app["road_width_m"] < 12:
+        limit = min(limit, app["road_width_m"] * 0.4)
+    return limit
+
+
+def review(app):
+    v = []
+    lot = app["lot_area_m2"]
+    if app["footprint_m2"] / lot > _coverage_limit(app):
+        v.append("A-2")
+    if app["floor_area_m2"] / lot > FAR[app["zone"]]:
+        v.append("A-4")
+    if app["floor_area_m2"] / lot > _far_limit(app):
+        v.append("A-5")
+    if app["zone"] in HEIGHT and app["height_m"] > HEIGHT[app["zone"]]:
+        v.append("A-6")
+    if app["zone"] == "R1" and min(app["setback_front_m"], app["setback_side_m"]) < 1.0:
+        v.append("A-7")
+    if app["use"] == "apartment" and app["dwelling_units"] > 10:
+        if app["parking_spaces"] < app["dwelling_units"] // 3:
+            v.append("A-8")
+    return {"approved": not v, "violations": v}
+```'''
+
+
+def test_repair_accepts_fix_and_rejects_regression(tmp_path):
+    from intentci import repair
+    import shutil
+    impl = tmp_path / "checker.py"
+    shutil.copy(CITY / "checker.py", impl)
+    props = sorted(str(p) for p in (CITY / "properties").glob("test_A_*.py"))
+    clause = Clause("A-6.1", "The building height MUST NOT exceed 10 m in R1 and 20 m in R2.")
+    broken = FIXED_A6.replace('v.append("A-2")', 'pass')   # fixes A-6 but breaks A-2
+    llm = FakeLLM({"@repair-r1": broken, "*": FIXED_A6})
+    r = repair.repair_clause(clause, str(impl), props, str(CITY), LocalRunner(max_examples=100), llm,
+                             "checker", max_rounds=3, out_dir=tmp_path)
+    assert r.fixed and len(r.attempts) == 2
+    assert r.attempts[0].regressions and not r.attempts[0].accepted
+    assert '> HEIGHT[app["zone"]]' in impl.read_text() and "+    if app" in r.diff

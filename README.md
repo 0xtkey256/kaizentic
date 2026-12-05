@@ -33,6 +33,26 @@ in semantic_version. The paraphrased spec does not say which is right, so Intent
 intentci decide S-6.1 --keep 3 --note "Patch bump of a pre-release must give a higher version with the same major/minor."
 ```
 
+## City Hall showcase (YC RFS: AI for City Hall)
+
+`examples/cityhall/` is the product our factory builds: a building-permit checker for a fictional
+zoning ordinance (`ordinance.md`), written the way a coding agent writes it, with its own unit tests all green.
+
+```bash
+cd examples/cityhall
+./demo.sh            # needs ANTHROPIC_API_KEY for step 5 (repair); ./demo.sh --no-llm stops before it
+```
+
+| Step | What happens |
+| --- | --- |
+| 1 | The agent's 8 unit tests pass |
+| 2–3 | Intent CI: **A-5, A-6, A-8 violated** with concrete counterexamples (e.g. height exactly 10.0 m rejected; 43 units with 14 spaces approved although 15 are required), **A-3 ambiguous** ("increased by 10%": +10 points or ×1.1?), intent coverage: unit tests 60% vs Intent CI 100% |
+| 4 | A human decides A-3 (+10 percentage points); the answer is written into `spec.clarifications.md`, and A-3 now counts as violated |
+| 5 | `intentci repair`: the coding model fixes each violated clause; a fix is accepted only if the clause holds and nothing that passed before breaks |
+| 6 | Re-check: every clause holds; diffs in `.intentci/repairs/` |
+
+A correct reference checker passes all 8 properties at 1,000 examples each, so every violation above is real.
+
 ## Generating properties and mutants with a model
 
 ```bash
@@ -70,6 +90,7 @@ Japanese specs work too: the rule splitter knows 〜なければならない / �
 | `intentci/runner.py` + `pytest_plugin.py` | reference local runner; the contract for the Docker runner is in `CONTRACT.md` |
 | `intentci/ambiguity.py` | verdicts, decision inbox, decisions written back to the spec |
 | `intentci/mutate.py` | spec mutants, equivalence check, intent coverage |
+| `intentci/repair.py` | counterexample-guided repair loop with regression check |
 | `intentci/report.py` | `report.json` for the dashboard, `report.md` for PR comments |
 
 SemVer rules in `examples/semver/spec_paraphrase.md` are our own paraphrase of

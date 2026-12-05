@@ -1,0 +1,14 @@
+# Intent CI config for the City Hall showcase. Run from this folder: `intentci all`
+spec = "ordinance.md"
+clause_prefix = "A"
+clauses = ".intentci/clauses.json"
+harness = "."
+properties = "properties"
+mutants = "mutants"
+max_examples = 300
+
+[adapters]
+checker = "checker.py"               # the agent-built permit checker
+
+[suites]
+unit_tests = "baseline_tests/test_*.py"

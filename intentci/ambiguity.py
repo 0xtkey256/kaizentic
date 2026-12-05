@@ -65,7 +65,8 @@ def analyze(clauses: list[Clause], runs: dict[str, RunResult]) -> list[ClauseVer
                 continue
             grouped[r.clause_id][r.variant or 1].append(r.status)
             if r.counterexample:
-                ces[r.clause_id].append(f"v{r.variant}: {r.counterexample}")
+                msg = (r.message or "").replace("AssertionError: ", "")
+                ces[r.clause_id].append(f"v{r.variant}: {r.counterexample}" + (f" — {msg}" if msg else ""))
         for slug, variants in grouped.items():
             clause = by_slug.get(slug)
             cid = clause.id if clause else slug

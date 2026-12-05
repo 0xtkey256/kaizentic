@@ -68,6 +68,9 @@ def _counterexample(text: str) -> str | None:
     ce = "\n".join(l.split("  #")[0] for l in ce.splitlines())  # drop Hypothesis comments
     ce = re.sub(r"\s+", " ", ce)
     ce = re.sub(r"\(\s+", "(", re.sub(r",?\s*\)", ")", ce))
+    draws = re.findall(r"^\s*(Draw \d+(?: \([^)]*\))?: .*)$", "\n".join(lines), re.M)
+    if draws:
+        ce += "; " + "; ".join(d.strip() for d in draws)
     return ce[:500]
 
 
