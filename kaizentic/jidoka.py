@@ -26,7 +26,7 @@ from pathlib import Path
 LOCK = "intent.lock.json"
 STATE = "hook_state.json"
 MAX_BLOCKS = 8          # consecutive blocks per session before the loop guard lets the agent stop
-HUMAN_COMMANDS = re.compile(r"kaizentic\s+(decide|lock|install-hook)\b")
+HUMAN_COMMANDS = re.compile(r"kaizentic\s+(decide|lock|install-hook)\b|/api/decide\b")
 
 
 # ------------------------------------------------------------------ intent lock
@@ -264,6 +264,7 @@ Before you say a task is done, run `{cd}kaizentic check --hook`.
   implementation so the clause holds, and run it again.
 - Never edit the spec, `spec.clarifications.md`, the property tests (`properties*/`),
   `.kaizentic/decisions.json` or the reference implementation. They record the human's intent.
-- Never run `kaizentic decide`, `kaizentic lock` or `kaizentic install-hook`; those are human commands.
+- Never run `kaizentic decide`, `kaizentic lock` or `kaizentic install-hook`, and never call the board's
+  `/api/decide`; those are the human's.
 - If it lists an **Andon** item, the spec can be read more than one way. Do not choose; tell the human.
 """

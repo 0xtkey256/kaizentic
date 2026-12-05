@@ -10,7 +10,7 @@ spec itself can be read two ways.
 
 ![Andon board: the line stops on violated clauses, a human answers the ambiguous one, each fix flips a lamp green](docs/andon.gif)
 
-<sub>Recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): `scripts/make_readme_gif.sh`.</sub>
+<sub>`kaizentic andon`: click a clause to see its checks, the failing example and the fix; pick the meaning of an ambiguous sentence with one click (the link it prints carries a key, so only the human who started the board can decide). Recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): `scripts/make_readme_gif.sh`.</sub>
 
 ```bash
 git clone https://github.com/0xtkey256/kaizentic && cd kaizentic && python3.12 -m venv .venv && . .venv/bin/activate && pip install -U pip -e .
@@ -87,7 +87,7 @@ flowchart LR
 | --- | --- | --- |
 | **Kata** (the standard) | The spec is split into numbered clauses; a model writes 3 independent Hypothesis properties per clause | `kaizentic split` · `kaizentic formalize` |
 | **Jidoka** (stop the line) | Any reference-validated property that fails stops the line, with the counterexample and the failing call. Exit code 1 in CI; in Claude Code the agent cannot say "done" | `kaizentic check` · `kaizentic install-hook` |
-| **Andon** (pull the cord) | When the readings disagree, Kaizentic does not guess: one question for a human, with the exact command per reading | `kaizentic andon` (the board) · `kaizentic decide A-3.1 --keep 1` |
+| **Andon** (pull the cord) | When the readings disagree, Kaizentic does not guess: one question for a human, who picks the meaning on the board with one click (or runs the command) | `kaizentic andon` (the board) · `kaizentic decide A-3.1 --keep 1` |
 | **Kaizen** (improve, permanently) | Every answer becomes a regression property and a line in `spec.clarifications.md`; every accepted fix is logged with its diff; a fix that breaks a passing clause is rejected | `kaizentic repair` · `.kaizentic/kaizen.jsonl` |
 
 **Who checks the checker?** Three independent formalizations must agree; a property that fails on the reference

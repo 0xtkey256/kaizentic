@@ -10,8 +10,8 @@
 #              examples/cityhall/checker.agent.py is the planted-bug fixture (three violated clauses at once).
 #
 # Then:  cd DEST && claude          (ask it to finish the checker; it cannot say "done" while a clause is violated)
-#        cd DEST && kaizentic andon  (the board, in another terminal)
-#        kaizentic decide A-3.1 ...  (the human answers the Andon question; from then on the line stops on A-3.1)
+#        cd DEST && kaizentic andon  (the board, in another terminal; it opens with its key, so the human can click)
+#        on the board: A-3.1 -> "Choose 1" (or `kaizentic decide A-3.1 ...`); from then on the line stops on A-3.1
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:-$HOME/kaizentic-agent-demo}"

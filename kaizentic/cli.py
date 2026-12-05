@@ -349,7 +349,7 @@ def cmd_all(a, cfg):
 
 def cmd_andon(a, cfg):
     from . import andon
-    andon.serve(port=a.port, data_dir=OUT, open_browser=not a.no_browser)
+    andon.serve(port=a.port, data_dir=OUT, open_browser=not a.no_browser, config=a.config)
 
 
 # Layer 2 (factory shield, intent_ci/) owns these subcommands; forward them unchanged.

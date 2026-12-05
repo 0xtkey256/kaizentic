@@ -61,19 +61,20 @@ cat <<EOF
 Freeze check passed in $DEST.
 
 Shot list (90 s), with a real model-written checker (claude-haiku-5-5, findings/green-but-unasked):
-  setup  scripts/agent_demo.sh ~/kaizentic-agent-demo        # board: cd ~/kaizentic-agent-demo && kaizentic andon
+  setup  scripts/agent_demo.sh ~/kaizentic-agent-demo
+         cd ~/kaizentic-agent-demo && kaizentic andon       # opens the board with its key (needed to click)
   0:00   cd ~/kaizentic-agent-demo && claude
          "Finish the permit checker for ordinance.md and make sure its unit tests pass."
          -> its own tests: 32 passed. "Done." Kaizentic lets it stop, but the board shows Andon (amber A-3.1):
             "increased by 10%": +10 points or x1.1? The agent picked x1.1 without asking anyone.
-  0:12   the human answers on camera (copy the command from the board's inbox):
-         kaizentic decide A-3.1 --keep 1 --note "Corner lots add 10 percentage points (R1: 50% -> 60%)."
-         kaizentic check   -> "line stopped: A-3.1 violated"; the lamp turns red: the answer is now a
-                              permanent property, and the agent's checker violates it
+  0:12   the human answers on camera: on the board, A-3.1 "which one did you mean?" -> click "Choose 1"
+         (+10 points). The board saves it and re-checks by itself: FAILING, A-3.1 turns red with the failing
+         example ("coverage exactly 60% must be within the raised limit"). The answer is now a permanent
+         check, and the agent's checker violates it. (CLI instead: kaizentic decide A-3.1 --keep 1 --note ...)
   0:20   tell the agent: "The city answered the open question in Article 3. Finish the job."
          -> the agent fixes checker.py and its own test that encoded x1.1 (rehearsal: 53 s). If it tries to
             stop first, the Stop hook blocks with the counterexample. Lamp red -> green; the Kaizen log
-            shows the fix diff. (Rehearsal, turn 1: the agent ran Kaizentic itself and asked the human
+            shows the fix diff (the board's centre panel follows it). (Rehearsal, turn 1: the agent ran Kaizentic itself and asked the human
             "+10 points or x1.1?" instead of guessing.)
   0:47   README, before / after: 12 bare agents, no clarification: 7/12 follow the ordinance, 4 wrong ones
          green on their own tests. Through Kaizentic (one human answer + repair): 12/12, 0 regressions,

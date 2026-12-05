@@ -137,6 +137,16 @@ and are unchanged.
   coverage", "Needs your decision", "History". The process words stay as small tags (Kata, Jidoka, Andon,
   Kaizen: the founder kept them as the method's vocabulary), with no kanji anywhere; the brand is plain
   "Kaizentic". The board now forgets data that disappears (a reset no longer leaves stale lamps).
+- **The board is interactive** (founder: "not interactive and hard to understand"): one screen tells the story.
+  A status banner in plain words, the clause list (click or arrow keys), a centre panel that explains the selected
+  clause (the failing example, the human's decision, the fix diff), coverage as two bars, the history. The centre
+  panel follows what matters (a failing clause, then an open question, then the latest fix) until someone clicks.
+  The human can choose the meaning of an ambiguous clause and re-run the check from the board: POST endpoints
+  that run `kaizentic decide` / `check`. They need a random key that exists only in the server process and in the
+  link printed to the human (in the `#fragment`, removed from the address bar on load, so it never shows on
+  camera); the page never contains it, so an agent that fetches the page cannot decide. The Stop hook also flags
+  an agent that calls `/api/decide`, like it flags `kaizentic decide`. Inputs are validated, no shell, one job at
+  a time, localhost only, Host and Origin checked.
 - **Video gauges use real numbers**: `agent_demo.sh` measures intent coverage of the agent's own tests with the
   recorded spec mutants (92.9% vs 92.9% for the haiku checker), instead of leaving the gauges empty.
 - **No Claude co-author lines** in this repo's commits (founder's request). New commits carry none. With the
