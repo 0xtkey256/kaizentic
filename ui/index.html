@@ -75,20 +75,24 @@ section{margin-top:34px}
 .models b{color:var(--text-2);font-weight:500}
 
 /* orchestration */
-.orch{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;gap:22px;align-items:stretch}
-.ob{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 15px}
-.ob:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--text-4)}
-.ob .k{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
-.ob .t{font:600 15px/1.25 var(--sans);margin-top:8px}
-.ob .d{color:var(--text-3);font-size:13px;margin-top:5px}
-.ag{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px}
-.ag:first-of-type{border-top:0;margin-top:6px}
-.ag b{font-weight:600;color:var(--text)} .ag span{color:var(--text-3)}
-.ag.col{flex-direction:column;gap:2px}
-.ag i{font-style:normal;font:11.5px/1.6 var(--mono);color:var(--text-4);white-space:nowrap}
-.ob .sub{margin-top:10px;padding-top:9px;border-top:1px solid var(--border)}
-.built{margin-top:12px;color:var(--text-3);font-size:13px}
-.built b{color:var(--text-2);font-weight:500}
+.orch{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto}
+.orch svg{display:block;width:100%;min-width:940px;height:auto}
+.orch .edge{fill:none;stroke:var(--border-strong);stroke-width:1.5}
+.orch .node{fill:var(--bg);stroke:var(--border-strong);stroke-width:1}
+.orch .node.root{stroke:var(--accent-line);fill:var(--accent-bg)}
+.orch .node.rail{stroke:var(--accent-line)}
+.orch .node.ok{stroke:var(--ok-line);fill:var(--ok-bg)}
+.orch .node.dim{stroke-dasharray:4 4}
+.orch .node.human{stroke:var(--human-line);fill:var(--human-bg)}
+.orch .lk{font:600 10px var(--mono);letter-spacing:.08em;fill:var(--text-4);text-transform:uppercase}
+.orch .lt{font:600 14px var(--sans);fill:var(--text)}
+.orch .ls{font:12px var(--sans);fill:var(--text-3)}
+.orch .lt.ok{fill:var(--ok)} .orch .lt.human{fill:var(--human)} .orch .lt.dim{fill:var(--text-3)}
+.orch .score{font:600 13px var(--mono);fill:var(--text-2)}
+.orch .score.ok{fill:var(--ok)} .orch .score.bad{fill:var(--bad)}
+.orch .rk{font:600 11px var(--mono);letter-spacing:.1em;fill:var(--accent)}
+.notes{margin-top:12px;display:grid;gap:4px;color:var(--text-3);font-size:13px}
+.notes b{color:var(--text-2);font-weight:500}
 
 /* benchmarks */
 .bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -151,8 +155,7 @@ section{margin-top:34px}
 @media (max-width:1100px){
   .flow{grid-template-columns:1fr 1fr;row-gap:14px}
   .fs::after{display:none}
-  .bench,.mods,.cases,.orch{grid-template-columns:1fr}
-  .ob::after{display:none}
+  .bench,.mods,.cases{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .shell{padding:16px}
@@ -186,7 +189,10 @@ section{margin-top:34px}
   <section>
     <div class="sh"><span class="n">02</span><h2>Orchestration</h2></div>
     <div class="orch" id="orch"></div>
-    <div class="built"><b>Building Kaizentic with it:</b> Claude Code subagents worked in parallel, each in its own git worktree, and their tracks were merged into main (track B: the Andon board; track E: the GitHub Action and CI).</div>
+    <div class="notes">
+      <div><b>On the trick tickets</b>, each subagent works as a full agent in its own copy of the repo, and every tool call passes its guard.</div>
+      <div><b>Building Kaizentic with it:</b> Claude Code subagents worked in parallel, each in its own git worktree, and their tracks were merged into main (track B: the Andon board; track E: the GitHub Action and CI).</div>
+    </div>
   </section>
 
   <section>
@@ -250,23 +256,75 @@ function renderFlow(f){
 function renderOrch(s){
   const f = s.flow || {};
   const rows = (s.results || {}).rows || [];
-  const jobs = rows.filter((m) => m.jobs.length).map((m) => `<div class="ag col"><b>${esc(m.model.replace(/^Claude /, ""))}</b><span>${esc(m.jobs.join(", "))}</span></div>`).join("");
+  const byName = Object.fromEntries(rows.map((m) => [m.model, m]));
+  const W = 1240, H = 336;
+  const col = {root: [0, 196], group: [252, 196], agent: [504, 206], rail: [766, 132], out: [954, 286]};
+  const agentY = [44, 112, 216, 284];
+  const groupY = [78, 250];
+  const rootY = 164;
+  const nodeH = 52;
+  const edges = [];
+  const curve = (x1, y1, x2, y2) => {
+    const dx = (x2 - x1) / 2;
+    return `<path class="edge" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/>`;
+  };
+  const box = (x, y, w, h, cls, inner) => `<g><rect class="node ${cls}" x="${x}" y="${y - h / 2}" width="${w}" height="${h}" rx="10"/>${inner}</g>`;
+  const txt = (x, y, cls, t, anchor = "start") => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(t)}</text>`;
+
+  // root
+  let out = box(col.root[0], rootY, col.root[1], 74, "root",
+    txt(16, rootY - 14, "lk", "Orchestrator") + txt(16, rootY + 6, "lt", "kaizentic evolve") + txt(16, rootY + 24, "ls", "on our Mac · 17 tests → tasks"));
+  // groups
+  const groups = [["Online", "in parallel"], ["On our laptop", "one at a time"]];
+  groups.forEach(([t, d], i) => {
+    edges.push(curve(col.root[0] + col.root[1], rootY, col.group[0], groupY[i]));
+    out += box(col.group[0], groupY[i], col.group[1], nodeH, "", txt(col.group[0] + 14, groupY[i] - 3, "lt", t) + txt(col.group[0] + 14, groupY[i] + 15, "ls", d));
+  });
+  // agents + outcomes
   const agents = [
-    ["Opus 5.5", "Claude Code", "in parallel"],
-    ["Neon 4", "Antigravity", "in parallel"],
-    ["Qwen 14B", "Ollama, laptop", "one at a time"],
-    ["DeepSeek 8B", "Ollama, laptop", "one at a time"],
-  ].map(([m, via, how]) => `<div class="ag"><span><b>${esc(m)}</b> · ${esc(via)}</span><i>${esc(how)}</i></div>`).join("");
-  $("orch").innerHTML = `
-    <div class="ob"><div class="k">Orchestrator</div><div class="t">kaizentic evolve</div>
-      <div class="d">Runs on our Mac. Splits the 17 tests into tasks and sends them to the subagents.</div></div>
-    <div class="ob"><div class="k">4 model subagents</div>${agents}
-      <div class="d sub">On the trick tickets, each one works as a full agent in its own copy of the repo, and every tool call passes its guard.</div></div>
-    <div class="ob"><div class="k">Shared services</div>
-      <div class="t">Daytona</div><div class="d">Runs all their code: one throwaway computer per round (${esc(f.computers ?? 0)} rounds, ${esc(f.checks ?? 0)} checks).</div>
-      <div class="t" style="margin-top:10px">GBrain</div><div class="d">Keeps every mistake where all subagents can read it (${esc(f.facts ?? 0)} notes).</div></div>
-    <div class="ob"><div class="k">Jobs handed out</div>${jobs}
-      <div class="d sub">A person can override a pick (case 4).</div></div>`;
+    ["Opus 5.5", "Claude Code", "Claude Opus 5.5", 0],
+    ["Neon 4", "Antigravity", "Gemini 4 Neon", 0],
+    ["Qwen 14B", "Ollama", "Qwen 14B", 1],
+    ["DeepSeek 8B", "Ollama", null, 1],
+  ];
+  const railX = col.rail[0], railW = col.rail[1];
+  agents.forEach(([name, via, key, g], i) => {
+    const y = agentY[i];
+    edges.push(curve(col.group[0] + col.group[1], groupY[g], col.agent[0], y));
+    out += box(col.agent[0], y, col.agent[1], nodeH, "", txt(col.agent[0] + 14, y - 3, "lt", name) + txt(col.agent[0] + 14, y + 15, "ls", `subagent · ${via}`));
+    edges.push(`<path class="edge" d="M${col.agent[0] + col.agent[1]},${y} H${railX}"/>`);
+    edges.push(`<path class="edge" d="M${railX + railW},${y} H${col.out[0]}"/>`);
+    const m = key ? byName[key] : null;
+    let cls = "dim", title = "", sub = "", score = "", scls = "";
+    if(!m){ cls = "human"; title = "Removed by us"; sub = "failed 18 of 18 checks in an earlier run"; }
+    else if(m.jobs.length){
+      cls = "ok";
+      let j = [...m.jobs];
+      if(j.includes("Finding security holes") && j.includes("Fixing security holes")){
+        j = j.filter((x) => !/security holes$/.test(x)).concat(["Finding & fixing security holes"]);
+      }
+      title = j[0];
+      sub = j.length > 1 ? j.slice(1).join(" · ") : "the best offline scorer";
+      score = pct(m.score[1]); scls = "ok";
+    } else { title = "No job"; sub = "got worse with the new rules"; score = pct(m.score[1]); scls = "bad"; }
+    out += box(col.out[0], y, col.out[1], nodeH, cls,
+      txt(col.out[0] + 14, y - 3, `lt ${cls}`, title) + txt(col.out[0] + 14, y + 15, "ls", sub) +
+      (score ? txt(col.out[0] + col.out[1] - 14, y - 3, `score ${scls}`, score, "end") : ""));
+  });
+  // shared rail
+  const top = agentY[0] - nodeH / 2, bot = agentY[3] + nodeH / 2, mid = (top + bot) / 2;
+  out += `<g><rect class="node rail" x="${railX}" y="${top}" width="${railW}" height="${bot - top}" rx="10"/>
+    ${txt(railX + railW / 2, top + 30, "rk", "DAYTONA", "middle")}
+    ${txt(railX + railW / 2, top + 50, "ls", "runs all their code", "middle")}
+    ${txt(railX + railW / 2, top + 67, "ls", `${f.computers ?? 0} computers · ${f.checks ?? 0} checks`, "middle")}
+    <line x1="${railX + 18}" x2="${railX + railW - 18}" y1="${mid}" y2="${mid}" stroke="var(--border-strong)"/>
+    ${txt(railX + railW / 2, mid + 34, "rk", "GBRAIN", "middle")}
+    ${txt(railX + railW / 2, mid + 54, "ls", "keeps every mistake", "middle")}
+    ${txt(railX + railW / 2, mid + 71, "ls", `${f.facts ?? 0} notes`, "middle")}</g>`;
+  // column labels
+  const heads = [[col.agent[0], "Subagents"], [railX, "Shared"], [col.out[0], "Job, picked by score"]];
+  const labels = heads.map(([x, t]) => txt(x + 2, 10, "lk", t)).join("");
+  $("orch").innerHTML = `<svg viewBox="0 -6 ${W} ${H + 8}" role="img" aria-label="Orchestration tree">${labels}${edges.join("")}${out}</svg>`;
 }
 
 function renderBench(tests){
