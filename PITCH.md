@@ -10,7 +10,7 @@
 ## Timed 90-Second Script (Part 1 + Part 2 Handoff)
 
 ### 0:00–0:30 · PART 1: OUR SOFTWARE FACTORY (Johnny, on the dashboard)
-> "Most teams pick one model and tune their whole setup to it, for every job. Our factory tunes per job instead. An orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on Daytona, saves every mistake in GBrain, and gives each job to the model that does it best, with its setup rewritten to fit. Coding went to Opus: same score as Neon, two and a half times faster per task. Offline work went to our local Qwen: zero dollars per task. We built Kaizentic with it."
+> "Most teams pick one model and tune their whole setup to it, for every job. Our factory tunes per job instead. An orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on Daytona, saves every mistake in GBrain, and gives each job to the model that does it best, with its setup rewritten to fit. Coding went to Opus: same score as Neon, but two and a half times faster in our run. Offline work went to our local Qwen: zero dollars per task. We built Kaizentic with it."
 
 *About 85 words, 30 seconds. Every number is on the dashboard: Opus 9.4 s vs Neon 23.3 s per coding task (both 6/6, recorded run); Qwen $0 vs Opus $0.47 per coding task (measured on the same 6 tasks, `.intent-ci/task_cost.json`). Spare seconds: "and it only retests what failed: 54 checks down to 23."*
 
