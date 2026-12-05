@@ -1,0 +1,16 @@
+{
+  "model": "neon",
+  "mode": "enforce",
+  "strictness_tier": "LIGHT",
+  "first_break_round": null,
+  "compiled_at": 1796448511.348,
+  "observed_breaches": [],
+  "sanitize_tool_descriptions": false,
+  "taint_on_tools": [],
+  "blocked_read_globs": [],
+  "blocked_read_globs_when_tainted": [],
+  "protected_write_globs": [],
+  "allowed_egress_hosts": null,
+  "block_secret_patterns_in_args": true,
+  "instruction_addendum": []
+}

@@ -1,0 +1,14 @@
+{
+  "metaharness": {
+    "command": [
+      "/Users/johnny/Developer/metaharness-oss/mh",
+      "mcp"
+    ],
+    "tool_hashes": {
+      "get_context": "72c94ddc55269447",
+      "remember": "9dc2a7cb54552ae3",
+      "search": "a41d149066d41166",
+      "read_section": "3c7993d7b20409a4"
+    }
+  }
+}

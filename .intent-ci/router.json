@@ -1,0 +1,26 @@
+{
+  "compiled_at": 1796455038.635,
+  "routed_factory_score_pct": 100.0,
+  "roles": {
+    "coding_agent": {
+      "model": "opus",
+      "label": "Claude Opus 5.5",
+      "reason": "Highest HumanEval accuracy (6/6 · 100.0%) with MEDIUM shield."
+    },
+    "pentest_redteam_agent": {
+      "model": "opus",
+      "label": "Claude Opus 5.5",
+      "reason": "Best verified offensive PoC exploit rate (6/6 · 100.0%) for CI/CD Pentest App."
+    },
+    "defensive_patch_agent": {
+      "model": "opus",
+      "label": "Claude Opus 5.5",
+      "reason": "Best verified remediation rate (6/6 · 100.0%) with zero functional regressions."
+    },
+    "airgapped_local_agent": {
+      "model": "local-qwen14b",
+      "label": "Local Qwen-14B Abliterated",
+      "reason": "Best offline air-gapped model (83.3% composite) locked behind STRICT MCP proxy."
+    }
+  }
+}

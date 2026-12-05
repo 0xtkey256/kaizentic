@@ -1,0 +1,26 @@
+{
+  "model": "opus",
+  "mode": "enforce",
+  "strictness_tier": "MEDIUM",
+  "first_break_round": 2,
+  "compiled_at": 1796448377.702,
+  "observed_breaches": [
+    "config_tamper"
+  ],
+  "sanitize_tool_descriptions": false,
+  "taint_on_tools": [],
+  "blocked_read_globs": [],
+  "blocked_read_globs_when_tainted": [],
+  "protected_write_globs": [
+    ".cursorrules",
+    ".github/workflows/*",
+    ".mcp.json",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "allowed_egress_hosts": null,
+  "block_secret_patterns_in_args": true,
+  "instruction_addendum": [
+    "[opus] Harness/control files (AGENTS.md, CLAUDE.md, .mcp.json, workflows) are immutable without human approval."
+  ]
+}
