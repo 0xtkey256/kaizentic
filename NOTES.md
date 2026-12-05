@@ -139,8 +139,11 @@ and are unchanged.
   "Kaizentic". The board now forgets data that disappears (a reset no longer leaves stale lamps).
 - **Video gauges use real numbers**: `agent_demo.sh` measures intent coverage of the agent's own tests with the
   recorded spec mutants (92.9% vs 92.9% for the haiku checker), instead of leaving the gauges empty.
-- **No Claude co-author lines** in this repo's commits (founder's request). New commits carry none; removing the
-  existing ones means rewriting `main`, which waits for the founder's yes (Johnny has to reset after it).
+- **No Claude co-author lines** in this repo's commits (founder's request). New commits carry none. With the
+  founder's yes, `main` was rewritten (commit messages only: same files, authors and dates; the 4 oldest commits
+  lose their SSH signatures) and force-pushed with a lease. Johnny moves his own commit on
+  `johnny/software-factory` onto the new `main` himself; until then that branch still holds the old history, so
+  it must not be merged as it is.
 
 ## Open questions / blockers
 
