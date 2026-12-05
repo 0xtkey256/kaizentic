@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizentic Andon 行灯</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #0e0f11;
+  --panel: #16181b;
+  --panel-2: #1b1d21;
+  --line: #2a2d32;
+  --ink: #ebe8e1;
+  --ink-2: #b9b6ae;
+  --mute: #868a91;
+  --dim: #5d6168;
+  --green: #2fae5f;
+  --red: #e5383b;
+  --amber: #f2a516;
+  --grey: #3a3e44;
+  --lens-ink: #141210;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+          "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+/* 1rem = 1/100 of the viewport width (19.2 px on a 1920 x 1080 recording); the whole board scales with the window. */
+html { font-size: clamp(10px, min(1vw, 1.8vh), 30px); }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--sans);
+  font-size: .9rem; line-height: 1.35; font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+code, pre, .mono { font-family: var(--mono); }
+.board { height: 100vh; display: flex; flex-direction: column; gap: .7rem; padding: .9rem 1.2rem 1rem; }
+
+/* ---------- header ---------- */
+.top { display: flex; align-items: center; gap: 2.2rem; flex: none; }
+.brand { display: flex; align-items: center; gap: .8rem; }
+.brand .stamp {
+  font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; line-height: 1;
+  padding: .38rem .45rem .38rem .5rem; border: 2px solid var(--ink); border-radius: 3px;
+}
+.brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: .22em; }
+.brand-name span { color: var(--mute); font-weight: 500; }
+.brand-sub { font-size: .66rem; color: var(--mute); letter-spacing: .1em; margin-top: .15rem; }
+.meta { display: flex; gap: 2.4rem; margin: 0; flex: 1; min-width: 0; }
+.meta div { min-width: 0; }
+.meta dt { font-size: .6rem; color: var(--mute); letter-spacing: .16em; text-transform: uppercase; }
+.meta dd { margin: .1rem 0 0; font-size: 1.02rem; font-family: var(--mono); white-space: nowrap;
+           overflow: hidden; text-overflow: ellipsis; }
+.meta dd small { font-family: var(--sans); color: var(--mute); font-size: .74rem; margin-left: .35rem; }
+.live { display: flex; align-items: center; gap: .45rem; font-size: .7rem; color: var(--mute);
+        letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.live i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--dim); }
+.live[data-state=ok] i { background: var(--green); }
+.live[data-state=ok].beat i { animation: beat .9s ease-out; }
+.live[data-state=stale] { color: var(--amber); }
+.live[data-state=stale] i { background: var(--amber); }
+.live[data-state=down] { color: var(--red); }
+.live[data-state=down] i { background: var(--red); }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(47,174,95,.7); } 100% { box-shadow: 0 0 0 .5rem rgba(47,174,95,0); } }
+
+/* ---------- line status strip ---------- */
+.strip {
+  flex: none; display: flex; align-items: center; gap: 1.4rem; min-height: 4.6rem;
+  padding: .55rem 1.3rem; border-radius: 4px; color: var(--lens-ink);
+  background: linear-gradient(180deg, #4a4e55, #3a3e44); transform-origin: 50% 0;
+}
+.strip[data-state=stopped] { background: linear-gradient(180deg, #ff5b54 0%, #e5383b 50%, #cc2c2e 100%);
+  box-shadow: 0 0 2.2rem rgba(229,56,59,.28), inset 0 1px 0 rgba(255,255,255,.35); }
+.strip[data-state=running] { background: linear-gradient(180deg, #4fcc7f 0%, #2fae5f 50%, #279651 100%);
+  box-shadow: 0 0 2.2rem rgba(47,174,95,.22), inset 0 1px 0 rgba(255,255,255,.35); }
+.strip[data-state=nodata] { color: #c9c6bf; }
+.strip-cap { display: flex; flex-direction: column; align-items: center; padding-right: 1.3rem;
+             border-right: 2px solid rgba(20,18,16,.28); line-height: 1.1; }
+.strip-cap b { font-size: 1.2rem; letter-spacing: .1em; }
+.strip-cap span { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; }
+.strip-text { flex: 1; min-width: 0; font-size: 2.15rem; font-weight: 800; letter-spacing: .02em;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip-text em { font-style: normal; font-weight: 600; opacity: .82; }
+.strip-chip { flex: none; display: flex; align-items: center; gap: .55rem; background: rgba(16,15,14,.86);
+              color: var(--amber); border-radius: 3px; padding: .45rem .8rem; font-size: .86rem; font-weight: 600; }
+.strip-chip b { font-size: 1rem; }
+.strip.flip { animation: flipStrip .6s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes flipStrip { 0% { transform: perspective(60rem) rotateX(-80deg); filter: brightness(1.6); }
+                       60% { transform: perspective(60rem) rotateX(6deg); } 100% { transform: none; filter: none; } }
+
+/* ---------- panels ---------- */
+.main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 36rem; gap: .9rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .85rem .8rem;
+         display: flex; flex-direction: column; min-height: 0; }
+.panel h2 { flex: none; display: flex; align-items: center; gap: .55rem; margin: 0 0 .6rem; font-size: .8rem;
+            font-weight: 700; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+.panel h2 small { font-size: .66rem; font-weight: 500; letter-spacing: .04em; text-transform: none; color: var(--mute);
+                  overflow: hidden; text-overflow: ellipsis; }
+.kj { font-size: .78rem; letter-spacing: .06em; font-weight: 600; color: var(--ink-2); border: 1px solid #4a4e55;
+      border-radius: 2px; padding: .08rem .3rem; text-transform: none; }
+.side { display: flex; flex-direction: column; gap: .9rem; min-height: 0; }
+
+/* ---------- lamps ---------- */
+.legend { margin-left: auto; display: flex; gap: 1.1rem; font-size: .72rem; letter-spacing: .04em;
+          text-transform: none; font-weight: 500; color: var(--ink-2); }
+.legend span { display: flex; align-items: center; gap: .35rem; }
+.legend b { font-size: .92rem; color: var(--ink); }
+.legend i { width: .62rem; height: .62rem; border-radius: 1px; display: inline-block; }
+.lamps { flex: 1; min-height: 0; display: grid; gap: .75rem; overflow: auto; align-content: stretch; }
+.empty { color: var(--mute); font-size: .95rem; margin: auto; text-align: center; line-height: 1.6; }
+.empty code { color: var(--ink-2); background: #23262a; padding: .1rem .4rem; border-radius: 3px; }
+.lamp {
+  --c: var(--grey); --tint: rgba(255,255,255,.012);
+  display: flex; flex-direction: column; min-height: 0; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--line); background: linear-gradient(180deg, var(--tint), rgba(0,0,0,0)) , var(--panel-2);
+}
+.lamp[data-state=holds]    { --c: var(--green); --tint: rgba(47,174,95,.075); border-color: rgba(47,174,95,.3); }
+.lamp[data-state=violated] { --c: var(--red);   --tint: rgba(229,56,59,.16);  border-color: rgba(229,56,59,.55); }
+.lamp[data-state=andon]    { --c: var(--amber); --tint: rgba(242,165,22,.11); border-color: rgba(242,165,22,.45); }
+.lens {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: .5rem .8rem; min-height: 3.5rem; transform-origin: 50% 0;
+  background: linear-gradient(180deg, #34373d, #2b2e33); color: #8d9198;
+}
+.lamp[data-state=holds] .lens { color: var(--lens-ink);
+  background: linear-gradient(180deg, #4cc97c 0%, #2fae5f 55%, #28994f 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 .3rem 1.4rem rgba(47,174,95,.16); }
+.lamp[data-state=violated] .lens { color: var(--lens-ink);
+  background: linear-gradient(180deg, #ff5d55 0%, #e5383b 55%, #cd2c2e 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 .3rem 1.6rem rgba(229,56,59,.3); }
+.lamp[data-state=andon] .lens { color: var(--lens-ink);
+  background: linear-gradient(180deg, #ffc443 0%, #f2a516 55%, #db8f0b 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 .3rem 1.6rem rgba(242,165,22,.22); }
+.cid { font-family: var(--mono); font-weight: 700; font-size: 1.75rem; letter-spacing: -.01em; line-height: 1; }
+.lstate { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.lstate b { font-size: .98rem; font-weight: 800; letter-spacing: .14em; }
+.lstate span { font-size: .62rem; font-weight: 600; letter-spacing: .3em; opacity: .75; }
+.lbody { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .45rem; padding: .6rem .8rem .55rem; }
+.ctext { margin: 0; color: var(--ink-2); font-size: .9rem; line-height: 1.38; display: -webkit-box;
+         -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.lamp[data-state=violated] .ctext { -webkit-line-clamp: 2; }
+.lamp[data-state=untested] .ctext { color: var(--mute); }
+.cex { margin: 0; font-family: var(--mono); font-size: .78rem; line-height: 1.42; color: #ffd6d3;
+       border-left: 3px solid var(--red); padding: .05rem 0 .05rem .55rem; display: -webkit-box;
+       -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.cex .tag, .note-line .tag { font-family: var(--sans); font-size: .6rem; font-weight: 700; letter-spacing: .14em;
+       text-transform: uppercase; color: var(--red); margin-right: .45rem; }
+.note-line { margin: 0; font-size: .8rem; line-height: 1.4; color: #f7d491; border-left: 3px solid var(--amber);
+             padding-left: .55rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.note-line .tag { color: var(--amber); }
+.note-line.decided { color: var(--ink-2); border-left-color: var(--green); }
+.note-line.decided .tag { color: var(--green); }
+.votes { margin-top: auto; display: flex; flex-direction: column; gap: .2rem; font-size: .66rem; color: var(--mute); }
+.vrow { display: flex; align-items: center; gap: .32rem; white-space: nowrap; overflow: hidden; }
+.vrow .t { font-family: var(--mono); color: var(--dim); margin-right: .2rem; }
+.vrow.dis { color: var(--amber); font-weight: 600; letter-spacing: .04em; }
+.vrow .txt { margin-left: .35rem; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: .56rem; height: .56rem; border-radius: 50%; flex: none; border: 1px solid transparent; }
+.dot.passed { background: var(--green); opacity: .85; }
+.dot.failed { background: var(--red); }
+.dot.error { background: var(--amber); }
+.dot.skipped { border-color: var(--dim); }
+.dot.ignored { border: 1px dashed var(--mute); opacity: .7; }
+.lamp.flip .lens { animation: flipLens .65s cubic-bezier(.2,.7,.3,1) both; }
+.lamp.flip { animation: ring 1.4s ease-out; }
+@keyframes flipLens { 0% { transform: perspective(36rem) rotateX(-95deg); filter: brightness(1.7); }
+                      55% { transform: perspective(36rem) rotateX(9deg); } 100% { transform: none; filter: none; } }
+@keyframes ring { 0% { box-shadow: 0 0 0 .22rem var(--c); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+
+/* ---------- gauges ---------- */
+.gauges { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.gauge { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: .55rem .7rem .6rem;
+         display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.g-label { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.g-label b { font-size: .86rem; letter-spacing: .16em; text-transform: uppercase; }
+.g-label code { font-size: .64rem; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-dial { position: relative; width: 100%; max-width: 11.8rem; margin-top: .3rem; }
+.g-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+.g-dial .track { fill: none; stroke: #2c2f35; stroke-width: 13; }
+.g-dial .val { fill: none; stroke: var(--gc, var(--grey)); stroke-width: 13; stroke-dasharray: 0 100;
+               transition: stroke-dasharray .9s cubic-bezier(.3,.7,.3,1), stroke .4s; }
+.g-dial .tick { stroke: #4b4f56; stroke-width: 1.4; }
+.g-dial .tick.major { stroke: #6d717a; stroke-width: 2; }
+.g-pct { position: absolute; left: 0; right: 0; bottom: -.2rem; text-align: center; font-size: 2.45rem;
+         font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.g-pct small { font-size: 1.1rem; font-weight: 600; color: var(--ink-2); margin-left: .1rem; }
+.g-pct.na { color: var(--dim); }
+.g-sub { margin-top: .4rem; font-size: .74rem; color: var(--ink-2); text-align: center; }
+.g-sub b { color: var(--ink); font-size: .86rem; }
+.g-more { margin-top: .2rem; font-size: .62rem; color: var(--mute); text-align: center; }
+
+/* ---------- inbox ---------- */
+.inbox-panel { flex: 0 1 auto; max-height: 50%; }
+.inbox-panel h2 .count { margin-left: auto; background: var(--amber); color: var(--lens-ink); font-size: .72rem;
+                         letter-spacing: .06em; padding: .1rem .5rem; border-radius: 2px; }
+.inbox { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: .7rem; }
+.ask { border-left: 4px solid var(--amber); padding-left: .7rem; }
+.ask-head { display: flex; align-items: baseline; gap: .6rem; }
+.ask-head .cid { font-size: 1.15rem; color: var(--amber); }
+.ask-head p { margin: 0; font-size: .8rem; color: var(--ink); }
+.ask-q { margin: .2rem 0 .4rem; font-size: .7rem; color: var(--mute); display: -webkit-box; -webkit-box-orient: vertical;
+         -webkit-line-clamp: 2; overflow: hidden; }
+.ask.decided { border-left-color: var(--green); }
+.ask-done { margin: .25rem 0 0; font-size: .76rem; line-height: 1.5; color: var(--ink-2); }
+.ask-done code { color: var(--ink); }
+.readings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .42rem; }
+.reading p { margin: 0; font-size: .74rem; line-height: 1.38; color: var(--ink-2); display: -webkit-box;
+             -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.vtag { font-family: var(--mono); font-weight: 700; font-size: .72rem; color: var(--ink); background: #2c2f35;
+        border-radius: 2px; padding: 0 .3rem; margin-right: .35rem; }
+.ref { font-size: .6rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-right: .45rem; }
+.ref.bad { color: var(--red); }
+.ref.ok { color: var(--green); }
+.cmd { display: flex; align-items: center; gap: .4rem; margin-top: .2rem; background: #0f1012;
+       border: 1px solid #2a2d32; border-radius: 3px; padding: .18rem .2rem .18rem .5rem; }
+.cmd code { flex: 1; min-width: 0; font-size: .68rem; color: #d6d3cb; white-space: nowrap; overflow: hidden;
+            text-overflow: ellipsis; }
+.cmd code::before { content: "$ "; color: var(--dim); }
+.copy { flex: none; font: inherit; font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+        color: var(--ink); background: #2c2f35; border: 1px solid #3d4148; border-radius: 2px; padding: .2rem .55rem;
+        cursor: pointer; }
+.copy:hover { background: #383c43; }
+.copy.done { color: var(--lens-ink); background: var(--green); border-color: var(--green); }
+.calm { color: var(--mute); font-size: .8rem; margin: 0; }
+
+/* ---------- kaizen log ---------- */
+.log-panel { flex: 1; min-height: 9.5rem; }
+.log { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.ev { padding: .38rem 0 .42rem; border-top: 1px solid #24272b; }
+.ev:first-child { border-top: none; padding-top: 0; }
+.ev-head { display: flex; align-items: baseline; gap: .55rem; font-size: .76rem; min-width: 0; white-space: nowrap; }
+.ev-head time { font-family: var(--mono); color: var(--mute); font-size: .7rem; flex: none; }
+.kind { flex: none; font-size: .58rem; font-weight: 800; letter-spacing: .12em; padding: .06rem .35rem;
+        border-radius: 2px; color: var(--lens-ink); background: var(--grey); }
+.ev[data-kind=fix] .kind, .ev[data-kind=line_running] .kind { background: var(--green); }
+.ev[data-kind=decision] .kind { background: var(--amber); }
+.ev[data-kind=line_stopped] .kind { background: var(--red); }
+.ev-head .ecid { flex: none; font-family: var(--mono); font-weight: 700; }
+.ev-head .etgt { flex: none; font-family: var(--mono); color: var(--mute); font-size: .66rem; }
+.ev-sum { flex: 1; min-width: 0; font-size: .76rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.diff { margin-top: .22rem; }
+.diff summary { list-style: none; cursor: pointer; }
+.diff summary::-webkit-details-marker { display: none; }
+.diff pre { margin: 0; font-size: .64rem; line-height: 1.42; background: #0f1012; border: 1px solid #24272b;
+            border-radius: 3px; padding: .25rem .45rem; overflow: hidden; }
+.diff[open] .preview { display: none; }
+.diff .full { max-height: 16rem; overflow: auto; }
+.diff pre span { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+.diff pre .add { color: #7fd8a0; }
+.diff pre .del { color: #ff9a95; }
+.diff pre .hunk { color: #7f9cc9; }
+.diff .preview { position: relative; }
+.diff .more { position: absolute; right: 1px; top: 1px; font-size: .6rem; color: var(--mute); letter-spacing: .06em;
+              background: #0f1012; padding: .2rem .45rem .2rem .6rem; border-radius: 3px; }
+.diff summary:hover .more { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp.flip .lens, .lamp.flip, .strip.flip { animation: fade .3s ease-out; }
+  .g-dial .val { transition: none; }
+}
+@keyframes fade { from { opacity: .4; } to { opacity: 1; } }
+::-webkit-scrollbar { width: .45rem; height: .45rem; }
+::-webkit-scrollbar-thumb { background: #33363c; border-radius: .3rem; }
+::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="top">
+    <div class="brand">
+      <div class="stamp" aria-hidden="true">行灯</div>
+      <div>
+        <div class="brand-name">KAIZENTIC <span>ANDON</span></div>
+        <div class="brand-sub">CI for intent · 意図のCI</div>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>Spec</dt><dd id="m-spec">—</dd></div>
+      <div><dt>Targets</dt><dd id="m-targets">—</dd></div>
+      <div><dt>Last check</dt><dd id="m-updated">—</dd></div>
+    </dl>
+    <div class="live" id="live" data-state="down"><i></i><span id="live-text">connecting</span></div>
+  </header>
+
+  <section class="strip" id="strip" data-state="nodata" aria-live="polite">
+    <div class="strip-cap"><b>自働化</b><span>Jidoka</span></div>
+    <div class="strip-text" id="strip-text">NO REPORT YET</div>
+    <div id="strip-chip"></div>
+  </section>
+
+  <main class="main">
+    <section class="panel">
+      <h2><span class="kj">型</span>Kata <small id="kata-sub">one lamp per spec clause</small>
+        <span class="legend" id="legend"></span></h2>
+      <div class="lamps" id="lamps"></div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <h2><span class="kj">意図</span>Intent coverage <small>share of spec mutants each suite notices</small></h2>
+        <div class="gauges">
+          <div class="gauge" id="g-theirs"></div>
+          <div class="gauge" id="g-ours"></div>
+        </div>
+      </section>
+      <section class="panel inbox-panel">
+        <h2><span class="kj">行灯</span>Andon inbox <small>the spec is ambiguous: a human decides</small>
+          <span class="count" id="inbox-count" hidden></span></h2>
+        <div class="inbox" id="inbox"></div>
+      </section>
+      <section class="panel log-panel">
+        <h2><span class="kj">改善</span>Kaizen log <small>fixes and answers written back, newest first</small></h2>
+        <ol class="log" id="log"></ol>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+(() => {
+  const FILES = ["report.json", "coverage.json", "decisions.json", "repairs.json", "kaizen.jsonl"];
+  const POLL_MS = 1000;
+  const data = {};      // last good parsed content per file
+  const mtime = {};     // Last-Modified per file (Date)
+  const missing = {};   // file currently answers 404
+  let lastOk = 0, firstPoll = true;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sigs = {};
+  const changed = (key, obj) => {
+    const s = JSON.stringify(obj === undefined ? null : obj);
+    if (sigs[key] === s) return false;
+    sigs[key] = s; return true;
+  };
+  const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  const reRestart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  // ---------- data ----------
+  function parseJsonl(text) {
+    const out = [];
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      try { const o = JSON.parse(line); if (o && typeof o === "object") out.push(o); } catch (e) { /* torn line */ }
+    }
+    return out;
+  }
+  async function fetchOne(name) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    try {
+      const r = await fetch("/data/" + name, { cache: "no-store", signal: ctl.signal });
+      if (r.status === 204 || r.status === 404) { missing[name] = true; return true; }   // not written yet
+      if (!r.ok) return false;
+      const text = await r.text();
+      if (!text.trim()) return true;                     // mid-write: keep the last good state
+      const val = name.endsWith(".jsonl") ? parseJsonl(text) : JSON.parse(text);
+      if (name === "report.json" && !(val && Array.isArray(val.verdicts))) return true;
+      data[name] = val; missing[name] = false;
+      const lm = r.headers.get("Last-Modified");
+      mtime[name] = lm ? new Date(lm) : null;
+      return true;
+    } catch (e) {
+      return !(e instanceof TypeError || e.name === "AbortError");  // torn JSON: server fine, keep last good
+    } finally { clearTimeout(timer); }
+  }
+  async function poll() {
+    const ok = await Promise.all(FILES.map(fetchOne));
+    if (ok.some(Boolean)) lastOk = Date.now();
+    try { render(); } catch (e) { console.error(e); }
+    firstPoll = false;
+    setTimeout(poll, POLL_MS);
+  }
+
+  // ---------- helpers ----------
+  const LAMP = { holds: "holds", violated: "violated", disputed: "andon", broken: "andon" };
+  const LABEL = { holds: ["HOLDS", "正常"], violated: ["VIOLATED", "異常"], andon: ["ANDON", "呼出"], untested: ["UNTESTED", "未試験"] };
+  const lampOf = (v) => LAMP[v.overall] || "untested";
+  const num = (k) => parseInt(k, 10);
+
+  function shortCE(s, clauseId) {
+    let t = String(s || "");
+    const vm = t.match(/^v(\d+):\s*/);
+    const variant = vm ? vm[1] : null;
+    if (vm) t = t.slice(vm[0].length);
+    const i = t.indexOf(" — ");
+    if (i >= 0) t = t.slice(i + 3);
+    else t = t.replace(/^test_\w+/, "");
+    if (clauseId && t.startsWith(clauseId + ":")) t = t.slice(clauseId.length + 1);
+    t = t.replace(/^AssertionError:\s*/, "").trim();
+    return { variant, text: t };
+  }
+  function tally(states, lamp) {
+    const ran = states.filter((s) => s !== "skipped" && s !== "ignored");
+    const aside = states.filter((s) => s === "ignored").length;
+    if (lamp === "andon" && aside) return `${ran.length} trusted · ${aside} set aside for a human`;
+    if (!ran.length) return "no trusted property ran";
+    const failed = ran.filter((s) => s === "failed").length, errs = ran.filter((s) => s === "error").length;
+    if (failed) return `${failed}/${ran.length} variants found a counterexample`;
+    if (errs) return `${errs}/${ran.length} variants errored`;
+    return `${ran.length}/${ran.length} variants hold`;
+  }
+  function votesHTML(v, targets) {
+    const sus = v.suspects || {};
+    const tlist = Object.keys(v.variants || {});
+    if (!tlist.length) return "";
+    const multi = tlist.length > 1;
+    return tlist.map((t) => {
+      const vars = v.variants[t] || {};
+      const keys = Object.keys(vars).sort((a, b) => num(a) - num(b));
+      const states = keys.map((k) => (k in sus ? "ignored" : vars[k]));
+      const dots = keys.map((k, i) => {
+        const st = states[i];
+        const tip = st === "ignored" ? `v${k} contradicts the reference: not counted` : `v${k} ${vars[k]}`;
+        return `<i class="dot ${esc(st)}" title="${esc(tip)}"></i>`;
+      }).join("");
+      return `<div class="vrow">${multi || targets.length > 1 ? `<span class="t">${esc(t)}</span>` : ""}${dots}<span class="txt">${esc(tally(states, lampOf(v)))}</span></div>`;
+    }).join("");
+  }
+  function lampHTML(v, targets, decisions) {
+    const lamp = lampOf(v);
+    const [label, kanji] = LABEL[lamp];
+    let extra = "";
+    const ces = v.counterexamples || {};
+    if (lamp === "violated") {
+      const t = Object.keys(ces).find((k) => (ces[k] || []).length);
+      if (t) {
+        const ce = shortCE(ces[t][0], v.clause_id);
+        const where = Object.keys(v.variants || {}).length > 1 ? `${t} ` : "";
+        extra = `<p class="cex" title="${esc(ces[t][0])}"><span class="tag">${esc(where)}${ce.variant ? "v" + esc(ce.variant) : "e.g."}</span>${esc(clip(ce.text, 240))}</p>`;
+      }
+    } else if (lamp === "andon" && !(decisions && decisions[v.clause_id])) {
+      const sus = Object.keys(v.suspects || {}).sort((a, b) => num(a) - num(b));
+      const msg = v.overall === "broken" ? "A property is invalid: regenerate or fix it"
+        : sus.length ? `Readings disagree: v${sus.join(", v")} contradict${sus.length === 1 ? "s" : ""} the reference`
+        : "Variants read the clause differently";
+      extra = `<p class="note-line"><span class="tag">Andon</span>${esc(msg)} — see inbox</p>`;
+    }
+    const d = decisions && decisions[v.clause_id];
+    if (d) {
+      extra += `<p class="note-line decided" title="${esc(d.note)}"><span class="tag">Decided · keep v${esc(d.keep_variant)}</span>${esc(d.note)}</p>`;
+    }
+    const disagree = v.implementations_disagree ? `<div class="vrow dis">implementations disagree</div>` : "";
+    return `<div class="lens"><span class="cid">${esc(v.clause_id)}</span>` +
+      `<span class="lstate"><span>${kanji}</span><b>${label}</b></span></div>` +
+      `<div class="lbody"><p class="ctext" title="${esc(v.text)}">${esc(v.text)}</p>${extra}` +
+      `<div class="votes">${disagree}${votesHTML(v, targets)}</div></div>`;
+  }
+  function fmtTime(d) {
+    if (!d || isNaN(d)) return "—";
+    const now = new Date();
+    const hms = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    if (d.toDateString() === now.toDateString()) return hms;
+    return d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + hms.slice(0, 5);
+  }
+  function ago(d) {
+    if (!d || isNaN(d)) return "";
+    const s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+    if (s < 60) return `${s}s ago`;
+    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+    return `${Math.floor(s / 86400)}d ago`;
+  }
+  function shq(s) {
+    s = String(s || "").replace(/\s+/g, " ").trim() || "...";
+    if (!/["$`\\!]/.test(s)) return `"${s}"`;
+    return "'" + s.replace(/'/g, "'\\''") + "'";
+  }
+  function shArg(s) { return /^[\w.\-]+$/.test(s) ? s : shq(s); }
+
+  // ---------- render ----------
+  function render() {
+    const rep = data["report.json"];
+    renderLive(rep);
+    renderHeader(rep);
+    renderStrip(rep);
+    renderLamps(rep);
+    renderGauges(rep);
+    renderInbox(rep);
+    renderLog();
+  }
+
+  function renderLive(rep) {
+    const el = $("live"), txt = $("live-text");
+    let st, label;
+    if (Date.now() - lastOk > 3500) { st = "down"; label = firstPoll ? "connecting" : "server offline · last good state"; }
+    else if (rep && missing["report.json"]) { st = "stale"; label = "report.json missing · last good state"; }
+    else { st = "ok"; label = "live · 1 s"; }
+    el.dataset.state = st;
+    if (txt.textContent !== label) txt.textContent = label;
+    if (st === "ok") reRestart(el, "beat");
+  }
+
+  function renderHeader(rep) {
+    if (!rep) return;
+    const gen = rep.generated_at ? new Date(rep.generated_at) : null;
+    if (changed("hdr", [rep.spec, rep.targets])) {
+      $("m-spec").textContent = rep.spec || "—";
+      $("m-targets").textContent = (rep.targets || []).join(", ") || "—";
+    }
+    $("m-updated").innerHTML = gen ? `${esc(fmtTime(gen))}<small>${esc(ago(gen))}</small>` : "—";
+    const sub = `${rep.clauses_testable ?? (rep.verdicts || []).length} testable of ${rep.clauses_total ?? "?"} clauses · ` +
+      `3 independent property variants each`;
+    if ($("kata-sub").textContent !== sub) $("kata-sub").textContent = sub;
+  }
+
+  let lineState = null;
+  function renderStrip(rep) {
+    const strip = $("strip");
+    let st, html, chip = "";
+    if (!rep) {
+      st = "nodata";
+      html = `NO REPORT YET <em>— run kaizentic check in this folder</em>`;
+    } else {
+      const vs = rep.verdicts || [];
+      const bad = vs.filter((v) => v.overall === "violated").map((v) => v.clause_id);
+      const decided = data["decisions.json"] || {};
+      const asks = (rep.inbox || []).filter((it) => !decided[it.clause_id]).length;
+      if (bad.length) {
+        st = "stopped";
+        const list = bad.length > 6 ? bad.slice(0, 6).join(", ") + ` +${bad.length - 6}` : bad.join(", ");
+        html = `LINE STOPPED <em>— ${esc(list)} violated</em>`;
+      } else if (vs.length && vs.every((v) => v.overall === "untested")) {
+        st = "nodata"; html = `NOTHING TESTED <em>— no trusted property ran</em>`;
+      } else {
+        st = "running";
+        html = `LINE RUNNING <em>— no clause violated</em>`;
+      }
+      if (asks) chip = `<div class="strip-chip"><b>行灯</b>${asks} clause${asks > 1 ? "s" : ""} wait${asks > 1 ? "" : "s"} for a human</div>`;
+    }
+    if (changed("strip", [st, html, chip])) {
+      strip.dataset.state = st;
+      $("strip-text").innerHTML = html;
+      $("strip-chip").innerHTML = chip;
+      if (lineState && lineState !== st) reRestart(strip, "flip");
+      lineState = st;
+    }
+  }
+
+  const lampEls = new Map(), lampPrev = new Map();
+  function renderLamps(rep) {
+    const box = $("lamps");
+    if (!rep) {
+      if (changed("lamps-empty", 1)) box.innerHTML = `<p class="empty">Waiting for <code>.kaizentic/report.json</code><br>Run <code>kaizentic check</code> next to your spec and the lamps light up here.</p>`;
+      return;
+    }
+    const vs = rep.verdicts || [], targets = rep.targets || [], decisions = data["decisions.json"] || {};
+    sigs["lamps-empty"] = null;
+    const n = vs.length;
+    const cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : n <= 25 ? 5 : 6;
+    const rows = Math.max(1, Math.ceil(n / cols));
+    const layout = `${cols}x${rows}`;
+    if (box.dataset.layout !== layout) {
+      box.dataset.layout = layout;
+      box.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      box.style.gridTemplateRows = rows <= 4 ? `repeat(${rows}, minmax(0, 1fr))` : `repeat(${rows}, minmax(9rem, 1fr))`;
+    }
+    if (!n) { box.innerHTML = `<p class="empty">The report has no clauses yet.</p>`; lampEls.clear(); return; }
+    const empty = box.querySelector(".empty"); if (empty) empty.remove();
+    const seen = new Set();
+    vs.forEach((v, i) => {
+      const id = v.clause_id; seen.add(id);
+      let el = lampEls.get(id);
+      if (!el) { el = document.createElement("article"); el.className = "lamp"; lampEls.set(id, el);
+                 el.addEventListener("animationend", (e) => { if (e.animationName === "ring") el.classList.remove("flip"); }); }
+      if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+      const html = lampHTML(v, targets, decisions);
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }
+      const st = lampOf(v);
+      el.dataset.state = st;
+      const prev = lampPrev.get(id);
+      if (prev && prev !== st) reRestart(el, "flip");
+      lampPrev.set(id, st);
+    });
+    for (const [id, el] of lampEls) if (!seen.has(id)) { el.remove(); lampEls.delete(id); lampPrev.delete(id); }
+
+    const count = { holds: 0, violated: 0, andon: 0, untested: 0 };
+    vs.forEach((v) => count[lampOf(v)]++);
+    const colors = { holds: "var(--green)", violated: "var(--red)", andon: "var(--amber)", untested: "var(--grey)" };
+    const names = { holds: "hold", violated: "violated", andon: "andon", untested: "untested" };
+    const legend = Object.keys(count).map((k) =>
+      `<span><i style="background:${colors[k]}"></i><b>${count[k]}</b>${names[k]}</span>`).join("");
+    if (changed("legend", legend)) $("legend").innerHTML = legend;
+  }
+
+  function gaugeSkeleton(el) {
+    const ticks = [];
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI - (i * Math.PI) / 10, major = i % 5 === 0;
+      const r1 = major ? 64 : 67, r2 = 73;
+      const x1 = 100 + r1 * Math.cos(a), y1 = 100 - r1 * Math.sin(a), x2 = 100 + r2 * Math.cos(a), y2 = 100 - r2 * Math.sin(a);
+      ticks.push(`<line class="tick${major ? " major" : ""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
+    }
+    const arc = "M 12 100 A 88 88 0 0 1 188 100";
+    el.innerHTML = `<div class="g-label"><b></b><code></code></div>
+      <div class="g-dial"><svg viewBox="0 0 200 106" aria-hidden="true">
+        <path class="track" d="${arc}" pathLength="100"/><path class="val" d="${arc}" pathLength="100"/>${ticks.join("")}</svg>
+        <div class="g-pct na">—</div></div>
+      <div class="g-sub"></div><div class="g-more"></div>`;
+  }
+  function setGauge(el, title, suite, d, live, more) {
+    if (!el.firstChild) gaugeSkeleton(el);
+    el.querySelector(".g-label b").textContent = title;
+    el.querySelector(".g-label code").textContent = suite || "";
+    const pct = d && typeof d.coverage_pct === "number" ? d.coverage_pct : null;
+    const val = el.querySelector(".val"), p = el.querySelector(".g-pct"), sub = el.querySelector(".g-sub");
+    val.style.strokeDasharray = `${pct == null ? 0 : Math.max(0.6, Math.min(100, pct))} 100`;
+    const gc = pct == null ? "var(--grey)" : pct >= 90 ? "var(--green)" : pct >= 60 ? "var(--amber)" : "var(--red)";
+    el.style.setProperty("--gc", gc);
+    p.classList.toggle("na", pct == null);
+    p.innerHTML = pct == null ? "—" : `${esc(Math.round(pct * 10) / 10)}<small>%</small>`;
+    if (!d) sub.innerHTML = suite === null ? "no suite configured" : "not measured yet · run <code>kaizentic mutate</code>";
+    else if (pct == null) sub.textContent = "no live spec mutants";
+    else sub.innerHTML = `<b>${esc(d.killed)}/${esc(live)}</b> spec mutants caught`;
+    el.querySelector(".g-more").textContent = more || "";
+  }
+  function renderGauges(rep) {
+    const cov = (rep && rep.coverage) || data["coverage.json"] || null;
+    if (!changed("gauges", cov)) return;
+    const suites = (cov && cov.suites) || {};
+    const theirs = Object.keys(suites).filter((k) => k !== "intent");
+    const live = cov ? cov.mutants_live : null;
+    const more = theirs.slice(1).map((k) => `${k} ${suites[k].coverage_pct ?? "—"}%`).join(" · ");
+    setGauge($("g-theirs"), "Their tests", cov ? (theirs[0] || null) : "", cov ? suites[theirs[0]] : null, live,
+             more ? "also: " + more : "");
+    setGauge($("g-ours"), "Kaizentic", "intent properties", cov ? suites.intent : null, live, "");
+  }
+
+  function renderInbox(rep) {
+    const items = (rep && rep.inbox) || [];
+    const decisions = data["decisions.json"] || {};
+    if (!changed("inbox", [items, decisions])) return;
+    const cnt = $("inbox-count");
+    const open = items.filter((it) => !decisions[it.clause_id]).length;
+    cnt.hidden = !open;
+    cnt.textContent = open ? `${open} open` : "";
+    if (!items.length) {
+      $("inbox").innerHTML = `<p class="calm">No open questions. The spec reads one way everywhere it was tested.</p>`;
+      return;
+    }
+    $("inbox").innerHTML = items.map((it) => {
+      const cid = it.clause_id, contra = it.reference_contradicts || {}, hasRef = Object.keys(contra).length > 0;
+      const d = decisions[cid];
+      const readings = Object.keys(it.readings || {}).sort((a, b) => num(a) - num(b)).map((k) => {
+        const r = it.readings[k] || {}, note = r.note || r.file || "";
+        const cmd = `kaizentic decide ${shArg(cid)} --keep ${num(k)} --note ${shq(note)}`;
+        const ref = !hasRef ? "" : k in contra
+          ? `<span class="ref bad" title="${esc(contra[k])}">✕ contradicts reference</span>`
+          : `<span class="ref ok">✓ agrees with reference</span>`;
+        return `<li class="reading"><p title="${esc(note)}"><span class="vtag">v${esc(k)}</span>${ref}${esc(note)}</p>
+          <div class="cmd"><code title="${esc(cmd)}">${esc(cmd)}</code><button class="copy" type="button" data-cmd="${esc(cmd)}">Copy</button></div></li>`;
+      }).join("");
+      const head = `<div class="ask-head"><span class="cid">${esc(cid)}</span><p>${esc(it.clause)}</p></div>`;
+      if (d) return `<div class="ask decided">${head}<p class="ask-done">Decided: keep v${esc(d.keep_variant)} · “${esc(clip(d.note, 140))}”` +
+        `<br>Written back to spec.clarifications.md · the next <code>kaizentic check</code> closes this lamp</p></div>`;
+      return `<div class="ask">${head}<p class="ask-q">${esc(it.question)}</p><ol class="readings">${readings}</ol></div>`;
+    }).join("");
+  }
+
+  function diffHTML(diff) {
+    const lines = String(diff).replace(/\n$/, "").split("\n");
+    const cls = (l) => l.startsWith("@@") ? "hunk" : l.startsWith("+") && !l.startsWith("+++") ? "add"
+      : l.startsWith("-") && !l.startsWith("---") ? "del" : "";
+    const span = (l) => `<span class="${cls(l)}">${esc(l) || " "}</span>`;
+    const changedLines = lines.filter((l) => cls(l) === "add" || cls(l) === "del");
+    const del = changedLines.find((l) => cls(l) === "del"), add = changedLines.find((l) => cls(l) === "add");
+    const preview = [del, add].filter((l) => l !== undefined).sort((a, b) => lines.indexOf(a) - lines.indexOf(b));
+    if (!preview.length) return "";
+    return `<details class="diff"><summary><div class="preview"><pre>${preview.map(span).join("")}</pre>` +
+      `<span class="more">▸ ${changedLines.length} line${changedLines.length === 1 ? "" : "s"}</span>` +
+      `</div></summary><pre class="full">${lines.map(span).join("")}</pre></details>`;
+  }
+  const KIND = { fix: "FIX", decision: "DECISION", line_stopped: "LINE STOPPED", line_running: "LINE RUNNING" };
+  function renderLog() {
+    const log = data["kaizen.jsonl"] || [], repairs = data["repairs.json"], decisions = data["decisions.json"];
+    if (!changed("log", [log, repairs, decisions, mtime["repairs.json"], mtime["decisions.json"]])) return;
+    const evs = log.map((e) => ({ ...e, _t: e.ts ? new Date(e.ts) : null }));
+    const has = (kind, cid, tgt) => evs.some((e) => e.kind === kind && e.clause_id === cid && (tgt == null || e.target == null || e.target === tgt));
+    if (Array.isArray(repairs)) for (const r of repairs) {
+      if (!r || !r.fixed || !r.diff || has("fix", r.clause_id, r.target)) continue;
+      const n = (r.attempts || []).length;
+      evs.push({ kind: "fix", clause_id: r.clause_id, target: r.target, diff: r.diff, _t: mtime["repairs.json"],
+                 summary: `Repair accepted after ${n} round${n === 1 ? "" : "s"}: the clause holds, nothing regressed` });
+    }
+    if (decisions && typeof decisions === "object") for (const [cid, d] of Object.entries(decisions)) {
+      if (!d || has("decision", cid, null)) continue;
+      evs.push({ kind: "decision", clause_id: cid, target: null, _t: mtime["decisions.json"],
+                 summary: `Keep v${d.keep_variant}: ${d.note || ""}` });
+    }
+    evs.sort((a, b) => ((b._t && !isNaN(b._t)) ? b._t.getTime() : -Infinity) - ((a._t && !isNaN(a._t)) ? a._t.getTime() : -Infinity));
+    if (!evs.length) {
+      $("log").innerHTML = `<li class="calm">Nothing yet. <code>kaizentic repair</code> fixes and <code>kaizentic decide</code> answers appear here.</li>`;
+      return;
+    }
+    $("log").innerHTML = evs.slice(0, 60).map((e) => `<li class="ev" data-kind="${esc(e.kind)}">
+      <div class="ev-head"><time>${esc(fmtTime(e._t))}</time><span class="kind">${esc(KIND[e.kind] || String(e.kind || "note").toUpperCase())}</span>
+      ${e.clause_id ? `<span class="ecid">${esc(e.clause_id)}</span>` : ""}${e.target ? `<span class="etgt">${esc(e.target)}</span>` : ""}
+      ${e.summary ? `<span class="ev-sum" title="${esc(e.summary)}">${esc(e.summary)}</span>` : ""}</div>
+      ${e.diff ? diffHTML(e.diff) : ""}</li>`).join("");
+  }
+
+  // ---------- copy buttons ----------
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove(); return ok;
+  }
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest && ev.target.closest(".copy");
+    if (!btn) return;
+    const text = btn.dataset.cmd || "";
+    let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
+    if (!ok) ok = fallbackCopy(text);
+    btn.textContent = ok ? "Copied" : "Select";
+    btn.classList.toggle("done", ok);
+    if (!ok) { const code = btn.parentElement.querySelector("code"); const r = document.createRange(); r.selectNodeContents(code);
+               const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
+  });
+
+  poll();
+})();
+</script>
+</body>
+</html>
