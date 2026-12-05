@@ -21,7 +21,8 @@
     "kaizentic_coverage": 92.9,
     "kaizentic_killed": 13,
     "mutants_live": 14,
-    "properties": 22
+    "properties": 22,
+    "broken": []
   },
   "runs": [
     {

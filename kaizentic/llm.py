@@ -77,12 +77,14 @@ class LLM:
         if path.exists():
             return json.loads(path.read_text())["text"]
         if self.provider == "replay":
-            # replay: look for any provider's recording of the same request
-            for p in self.cache_dir.glob("*.json"):
-                d = json.loads(p.read_text())
-                if d.get("prompt") == prompt and d.get("system") == system and d.get("tag") == tag \
-                        and d.get("temperature") == temperature:
-                    return d["text"]
+            # replay: look for any provider's recording of the same request; when several models
+            # recorded it (e.g. Green but Wrong asks haiku, sonnet and opus the same prompt), use this
+            # model's recording, and fall back to another model's only when this one never recorded it
+            same = [d for d in (json.loads(p.read_text()) for p in sorted(self.cache_dir.glob("*.json")))
+                    if d.get("prompt") == prompt and d.get("system") == system and d.get("tag") == tag
+                    and d.get("temperature") == temperature]
+            for d in sorted(same, key=lambda d: d.get("model") != self.model):
+                return d["text"]
             raise LLMError("replay mode: no recorded response for this request")
         text = getattr(self, f"_call_{self.provider.replace('-', '_')}")(prompt, system, temperature)
         self.cache_dir.mkdir(parents=True, exist_ok=True)

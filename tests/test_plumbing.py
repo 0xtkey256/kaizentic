@@ -176,3 +176,16 @@ def test_apply_decisions_ignores_files_without_variant(tmp_path):
     d.write_text('{"A-3.1": {"keep_variant": 1, "note": "x"}}')
     files = ["p/test_A_3_1__v1.py", "p/test_A_3_1__v2.py", "p/test_helpers.py"]
     assert ambiguity.apply_decisions(files, d) == ["p/test_A_3_1__v1.py", "p/test_helpers.py"]
+
+
+def test_replay_keeps_each_models_recording_apart(tmp_path):
+    """Green but Wrong asks several models the same prompt: replay must not hand haiku opus's answer."""
+    from kaizentic.llm import LLM
+    for i, m in enumerate(["claude-haiku-5-5", "claude-opus-5-5"]):
+        (tmp_path / f"{i}.json").write_text(json.dumps({"provider": "claude-code", "model": m, "system": "s",
+                                                        "prompt": "p", "temperature": 1.0, "tag": "run1",
+                                                        "text": f"answer from {m}"}))
+    for m in ["claude-haiku-5-5", "claude-opus-5-5"]:
+        assert LLM(provider="replay", model=m, cache_dir=tmp_path).complete("p", "s", 1.0, "run1") == f"answer from {m}"
+    # a model that never recorded it still replays someone's recording (formalize demos record with one model)
+    assert LLM(provider="replay", model="other", cache_dir=tmp_path).complete("p", "s", 1.0, "run1").startswith("answer")
