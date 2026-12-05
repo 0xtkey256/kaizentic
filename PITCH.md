@@ -1,6 +1,6 @@
 # Kaizentic: the 90-second video and judge Q&A (`c0mpiled-15`)
 
-## The script we record (final): Johnny 0:00–0:25, Taiki 0:25–1:15
+## The script we record (final): Johnny 0:00–0:25, Taiki 0:25–1:10
 
 Team decision: Johnny opens with how we built it (the factory, on his page); Taiki shows what we built (Kaizentic,
 on the board). One example, numbers last. Target: under 90 s with a few seconds spare.
@@ -26,18 +26,19 @@ Johnny's own words, as he wrote them:
 >
 > Every job goes to the model that earned it. That's how we built Kaizentic.
 
-### Taiki, 0:25–1:15, on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1
+### Taiki, 0:25–1:10, on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1
 
-113 words, 45–52 s of speech plus about 3 s waiting for the board, so 48–55 s.
+95 words, 38–44 s of speech plus about 3 s waiting for the board, so 41–47 s. With Johnny's part the video runs
+about 74–84 s.
 
 | Time | On screen / click | Say |
 | --- | --- | --- |
-| 0:25 | The board on *Haiku 5.5 · run 1 · own tests 32/32*. Point at the menu, then the green **Passing**. | "Our product is Kaizentic. It checks that code written by AI agents does what your spec says. Here Claude Haiku wrote a city's permit checker. Its own tests: 32 of 32 green." |
-| 0:37 | Point at the open sentence card (A-3.1, "MUST be increased by 10%") and its three checks. | "But the ordinance says the corner-lot limit MUST be increased by 10 percent. Plus ten points, or times one point one? Kaizentic wrote three independent tests for that sentence. They disagree, so it doesn't guess. It asks me." |
-| 0:53 | Click **Choose 1** (+10 points). About 1 s later the banner turns red: **Failing**, with the failing example. | "Plus ten points. Now the code fails, here's the example, and the agent can't say done." |
-| 1:01 | Click **Replay the agent's fix →**. About 1.5 s later: **Passing**, all 4 steps done, the code change shown. | "The agent fixes it. Every sentence holds." |
-| 1:06 | Hold on the green board. | "We gave this spec to 12 agents. 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12." |
-| ~1:15 | End. If there are seconds left: "Zero regressions." | |
+| 0:25 | The board on *Haiku 5.5 · run 1 · own tests 32/32*. Point at the menu, then the green **Passing**. | "Our product, Kaizentic, checks that code written by AI agents does what your spec says. Here Claude Haiku wrote the code and its tests: 32 of 32 green." |
+| 0:37 | Point at the open sentence card (A-3.1, "MUST be increased by 10%") and its three checks. | "But the city's rule says the corner-lot limit MUST be increased by 10 percent. Plus ten points, or times one point one? Kaizentic's three independent tests disagree, so it asks me." |
+| 0:50 | Click **Choose 1** (+10 points). About 1 s later the banner turns red: **Failing**, with the failing example. | "Plus ten points. Now the code fails, and the agent can't say done." |
+| 0:57 | Click **Replay the agent's fix →**. About 1.5 s later: **Passing**, all 4 steps done, the code change shown. | "The agent fixes it. Every sentence holds." |
+| 1:02 | Hold on the green board. | "Of 12 agents, 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12." |
+| ~1:09 | End. | |
 
 Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent coverage, mutants. Say "sentence",
 "asks me", "can't say done".
