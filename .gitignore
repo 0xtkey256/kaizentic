@@ -1,9 +1,12 @@
 __pycache__/
+*.pyc
 *.egg-info/
 .venv/
 .env
 .hypothesis/
 .pytest_cache/
+.intent-ci/trace*.jsonl
+bench/results.json
 # run outputs are regenerated; the model cache (replay) and human decisions are kept
 **/.kaizentic/*
 !**/.kaizentic/cache/

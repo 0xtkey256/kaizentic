@@ -209,7 +209,15 @@ def cmd_all(a, cfg):
     print(f"report -> {OUT / 'report.md'}, {OUT / 'report.json'}")
 
 
+# Layer 2 (factory shield, intent_ci/) owns these subcommands; forward them unchanged.
+SHIELD_COMMANDS = {"scan", "test", "proxy", "probe", "mcp", "pin", "serve"}
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] in SHIELD_COMMANDS:
+        from intent_ci.cli import main as shield_main
+        return shield_main(argv)
     ap = argparse.ArgumentParser(prog="kaizentic", description="CI for intent: test code against its spec.")
     ap.add_argument("-c", "--config", default="kaizentic.toml")
     sub = ap.add_subparsers(dest="cmd", required=True)

@@ -1,7 +1,7 @@
 [project]
 name = "kaizentic"
 version = "0.1.0"
-description = "CI for intent: verify that code does what its spec says, and that the agent factory itself is safe."
+description = "Kaizentic: CI for intent. Verify that agent-written code does what its spec says, and secure the factory that writes it."
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = ["hypothesis>=6.100", "pytest>=8"]
@@ -13,10 +13,14 @@ semver-example = ["semver", "semantic_version"]
 
 [project.scripts]
 kaizentic = "kaizentic.cli:main"
+intent-ci = "intent_ci.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["kaizentic"]
+packages = ["kaizentic", "intent_ci"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

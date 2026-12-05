@@ -1,0 +1,96 @@
+name: Kaizentic
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "spec.md"
+      - "**/spec.md"
+      - "AGENTS.md"
+      - "**/AGENTS.md"
+      - "CLAUDE.md"
+      - "**/CLAUDE.md"
+      - ".mcp.json"
+      - "**/.mcp.json"
+      - "src/**"
+      - "intent_ci/**"
+      - "tests/**"
+      - ".github/workflows/intent-ci.yml"
+  pull_request:
+    paths:
+      - "spec.md"
+      - "**/spec.md"
+      - "AGENTS.md"
+      - "**/AGENTS.md"
+      - "CLAUDE.md"
+      - "**/CLAUDE.md"
+      - ".mcp.json"
+      - "**/.mcp.json"
+      - "src/**"
+      - "intent_ci/**"
+      - "tests/**"
+      - ".github/workflows/intent-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intent-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Scan factory + run spec tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[semver-example]"
+
+      - name: Kaizentic scan (agent / MCP / CI surface)
+        id: scan
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p .intent-ci
+          chmod +x ./intent-ci
+          ./intent-ci scan . --json | tee .intent-ci/scan.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open(".intent-ci/scan.json"))
+          s = r["summary"]
+          print("## Kaizentic scan")
+          print(f"**{s['high']} HIGH · {s['medium']} MEDIUM · {s['low']} LOW** across {len(r['surface_files'])} surface files")
+          for f in r["findings"]:
+              loc = f"{f['file']}:{f['line']}" if f.get("line") else f["file"]
+              print(f"- `{f['severity']}` `{loc}` ({f['rule']}): {f['detail']}")
+          PY
+
+      - name: Spec tests (pytest + Hypothesis)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p .intent-ci
+          python -m pytest -v --junitxml=.intent-ci/pytest.xml 2>&1 | tee .intent-ci/pytest.log
+
+      - name: Upload Kaizentic artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: intent-ci-${{ github.run_id }}
+          path: .intent-ci/
+          if-no-files-found: warn
+          retention-days: 14
