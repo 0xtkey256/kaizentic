@@ -62,3 +62,12 @@ def to_markdown(rep: dict) -> str:
                 L.append(f"- {n}: " + ", ".join(ss))
             L += ["", "</details>"]
     return "\n".join(L) + "\n"
+
+
+def badge(rep: dict) -> dict:
+    """shields.io endpoint JSON: https://img.shields.io/endpoint?url=<raw url of badge.json>"""
+    cov = (rep.get("coverage") or {}).get("suites", {}).get("intent", {}).get("coverage_pct")
+    violated = rep["summary"].get("violated", 0)
+    msg = (f"{cov:g}%" if cov is not None else "n/a") + (f" · {violated} violated" if violated else "")
+    color = "red" if violated else ("brightgreen" if (cov or 0) >= 90 else "yellow" if (cov or 0) >= 60 else "orange")
+    return {"schemaVersion": 1, "label": "intent coverage", "message": msg, "color": color}

@@ -22,5 +22,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = ["kaizentic", "intent_ci"]
 
+[tool.setuptools.package-data]
+kaizentic = ["*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

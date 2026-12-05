@@ -117,6 +117,7 @@ def cmd_check(a, cfg, quiet: bool = False):
     box = ambiguity.inbox(verdicts, cfg["properties"])
     save_json(OUT / "verdicts.json", vj)
     save_json(OUT / "inbox.json", box)
+    write_report(cfg, clauses, vj, box)
     if quiet:
         return clauses, vj, box
     n_testable = sum(c.testable for c in clauses)
@@ -200,13 +201,31 @@ def cmd_repair(a, cfg):
     print(f"{sum(r.fixed for r in results)}/{len(results)} fixed; diffs in {OUT / 'repairs'}")
 
 
+def write_report(cfg, clauses, vj, box, cov=None) -> dict:
+    """report.json (Andon board), report.md (PR comment), badge.json (shields.io endpoint).
+    `check` alone keeps the last measured coverage so the board never loses its gauges."""
+    if cov is None and (OUT / "coverage.json").exists():
+        cov = json.loads((OUT / "coverage.json").read_text())
+    rep = report.build_report(cfg["spec"], clauses, vj, box, cov, list(cfg["adapters"]))
+    rep["reference"] = cfg.get("reference")
+    rep["properties_dir"] = cfg["properties"]
+    save_json(OUT / "report.json", rep)
+    (OUT / "report.md").write_text(report.to_markdown(rep))
+    save_json(OUT / "badge.json", report.badge(rep))
+    return rep
+
+
 def cmd_all(a, cfg):
     clauses, vj, box = cmd_check(a, cfg)
     cov = cmd_mutate(a, cfg) if not a.no_mutate else None
-    rep = report.build_report(cfg["spec"], clauses, vj, box, cov, list(cfg["adapters"]))
-    save_json(OUT / "report.json", rep)
-    (OUT / "report.md").write_text(report.to_markdown(rep))
-    print(f"report -> {OUT / 'report.md'}, {OUT / 'report.json'}")
+    write_report(cfg, clauses, vj, box, cov)
+    print(f"report -> {OUT / 'report.md'}, {OUT / 'report.json'}, {OUT / 'badge.json'}")
+    return clauses, vj, box
+
+
+def cmd_andon(a, cfg):
+    from . import andon
+    andon.serve(port=a.port, data_dir=OUT, open_browser=not a.no_browser)
 
 
 # Layer 2 (factory shield, intent_ci/) owns these subcommands; forward them unchanged.
@@ -233,10 +252,16 @@ def main(argv=None):
     rp.add_argument("--max-rounds", type=int, default=3)
     al = sub.add_parser("all"); al.add_argument("--generate", action="store_true")
     al.add_argument("--no-mutate", action="store_true")
+    an = sub.add_parser("andon", help="open the Andon board (lamps per clause, coverage gauges, inbox, Kaizen log)")
+    an.add_argument("--port", type=int, default=8765); an.add_argument("--no-browser", action="store_true")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
-    {"split": cmd_split, "formalize": cmd_formalize, "check": cmd_check, "mutate": cmd_mutate,
-     "decide": cmd_decide, "repair": cmd_repair, "all": cmd_all}[a.cmd](a, cfg)
+    out = {"split": cmd_split, "formalize": cmd_formalize, "check": cmd_check, "mutate": cmd_mutate,
+           "decide": cmd_decide, "repair": cmd_repair, "all": cmd_all, "andon": cmd_andon}[a.cmd](a, cfg)
+    if a.cmd in ("check", "all"):  # Jidoka: a violated clause stops the line (non-zero exit)
+        _, vj, _ = out
+        return 1 if any(v["overall"] == "violated" for v in vj) else 0
+    return 0
 
 
 if __name__ == "__main__":

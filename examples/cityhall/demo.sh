@@ -18,7 +18,7 @@ step "2. Kaizentic: split the ordinance into clauses"
 kaizentic split
 
 step "3. Check the checker against the ordinance (properties + spec mutation)"
-kaizentic all
+kaizentic all || true   # exits 1 while a clause is violated (Jidoka)
 
 step "4. A human answers the ambiguous clause"
 kaizentic decide A-3.1 --keep 1 --note "Corner lots add 10 percentage points to the coverage limit (R1: 50% -> 60%)."
@@ -29,5 +29,5 @@ step "5. Repair loop: the coding model fixes every violated clause, with no regr
 kaizentic repair
 
 step "6. Re-check"
-kaizentic all
+kaizentic all || true   # exits 1 while a clause is violated (Jidoka)
 echo; echo "Report: .kaizentic/report.md   Fix diffs: .kaizentic/repairs/"
