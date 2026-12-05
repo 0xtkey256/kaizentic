@@ -48,6 +48,24 @@ A test written by the same reader as the code cannot catch that. Kaizentic's thr
 of A-3.1 disagreed before any code ran, so it asked a human once (`kaizentic decide A-3.1 --keep 1`) and then
 stopped all 5 on that clause.
 
+### Before / after: the bare agent vs the factory
+
+The same 12 checkers from the no-clarification run, then the factory: the human's one Andon answer, and
+Kaizentic's repair loop on each violated clause (a fix is kept only if no passing property breaks).
+[Every diff](findings/green-but-unasked-factory.md).
+
+| | Bare agent | Through Kaizentic |
+| --- | --- | --- |
+| Checkers that follow the ordinance as the city decided it | 7 / 12 | **12 / 12** |
+| Green on their own tests but wrong | 4 | 0 |
+| Human effort | never asked | one answer: `kaizentic decide A-3.1 --keep 1` |
+| Repair rounds · regressions | | 1 per checker · 0 |
+| The agent's own tests on the corrected code | | fail in 5 / 5: they encode the rejected reading, so the agent's own CI would have blocked the fix |
+
+```bash
+KAIZENTIC_PROVIDER=replay python scripts/factory_before_after.py --name green-but-unasked
+```
+
 Intent coverage = the share of model-proposed misreadings of the spec (live spec mutants, applied to a correct
 implementation) that a test suite notices. Nobody wrote Kaizentic's tests: they are generated from the spec.
 

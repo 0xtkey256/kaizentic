@@ -1,0 +1,22 @@
+--- a/runs/haiku-5-5-2/checker.py
++++ b/after/haiku-5-5-2/checker.py
+@@ -8,8 +8,8 @@
+ 
+ # Article 2: coverage limits
+ COVERAGE_LIMIT = {"R1": Fraction(50, 100), "R2": Fraction(60, 100), "C": Fraction(80, 100)}
+-# Article 3: corner lot increases the coverage limit by 10%
+-CORNER_COVERAGE_FACTOR = Fraction(11, 10)
++# Article 3: corner lot increases the coverage limit by 10 percentage points
++CORNER_COVERAGE_BONUS = Fraction(10, 100)
+ # Article 4: floor area ratio limits
+ FAR_LIMIT = {"R1": Fraction(100, 100), "R2": Fraction(200, 100), "C": Fraction(400, 100)}
+ # Article 5: narrow-road floor area ratio factor (FAR <= road width * factor)
+@@ -29,7 +29,7 @@
+     # Article 2 (+ Article 3): coverage = footprint / lot area <= limit
+     coverage_limit = COVERAGE_LIMIT[zone]
+     if app["corner_lot"]:
+-        coverage_limit *= CORNER_COVERAGE_FACTOR
++        coverage_limit += CORNER_COVERAGE_BONUS
+     if footprint > coverage_limit * lot:
+         violations.append("A-2")
+ 

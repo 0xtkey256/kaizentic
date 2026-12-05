@@ -1,0 +1,254 @@
+{
+  "summary": {
+    "checkers": 12,
+    "bare_correct": 7,
+    "bare_green_but_wrong": 4,
+    "factory_correct": 12,
+    "repaired": 5,
+    "regressions": 0
+  },
+  "runs": [
+    {
+      "run": "haiku-5-5-1",
+      "before_green": true,
+      "before_own": [
+        32,
+        32
+      ],
+      "before_violated": [
+        "A-3.1"
+      ],
+      "repairs": [
+        {
+          "clause": "A-3.1",
+          "fixed": true,
+          "rounds": 1,
+          "regressions": []
+        }
+      ],
+      "after_violated": [],
+      "after_counterexamples": {},
+      "after_own": [
+        30,
+        32
+      ],
+      "changed": true
+    },
+    {
+      "run": "haiku-5-5-2",
+      "before_green": true,
+      "before_own": [
+        31,
+        31
+      ],
+      "before_violated": [
+        "A-3.1"
+      ],
+      "repairs": [
+        {
+          "clause": "A-3.1",
+          "fixed": true,
+          "rounds": 1,
+          "regressions": []
+        }
+      ],
+      "after_violated": [],
+      "after_counterexamples": {},
+      "after_own": [
+        28,
+        31
+      ],
+      "changed": true
+    },
+    {
+      "run": "haiku-5-5-3",
+      "before_green": true,
+      "before_own": [
+        49,
+        49
+      ],
+      "before_violated": [
+        "A-3.1"
+      ],
+      "repairs": [
+        {
+          "clause": "A-3.1",
+          "fixed": true,
+          "rounds": 1,
+          "regressions": []
+        }
+      ],
+      "after_violated": [],
+      "after_counterexamples": {},
+      "after_own": [
+        46,
+        49
+      ],
+      "changed": true
+    },
+    {
+      "run": "haiku-5-5-4",
+      "before_green": true,
+      "before_own": [
+        43,
+        43
+      ],
+      "before_violated": [
+        "A-3.1"
+      ],
+      "repairs": [
+        {
+          "clause": "A-3.1",
+          "fixed": true,
+          "rounds": 1,
+          "regressions": []
+        }
+      ],
+      "after_violated": [],
+      "after_counterexamples": {},
+      "after_own": [
+        39,
+        43
+      ],
+      "changed": true
+    },
+    {
+      "run": "sonnet-5-5-1",
+      "before_green": true,
+      "before_own": [
+        13,
+        13
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        13,
+        13
+      ],
+      "changed": false
+    },
+    {
+      "run": "sonnet-5-5-2",
+      "before_green": false,
+      "before_own": [
+        9,
+        10
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        9,
+        10
+      ],
+      "changed": false
+    },
+    {
+      "run": "sonnet-5-5-3",
+      "before_green": false,
+      "before_own": [
+        9,
+        10
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        9,
+        10
+      ],
+      "changed": false
+    },
+    {
+      "run": "sonnet-5-5-4",
+      "before_green": true,
+      "before_own": [
+        12,
+        12
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        12,
+        12
+      ],
+      "changed": false
+    },
+    {
+      "run": "opus-5-5-1",
+      "before_green": true,
+      "before_own": [
+        24,
+        24
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        24,
+        24
+      ],
+      "changed": false
+    },
+    {
+      "run": "opus-5-5-2",
+      "before_green": false,
+      "before_own": [
+        26,
+        27
+      ],
+      "before_violated": [
+        "A-3.1"
+      ],
+      "repairs": [
+        {
+          "clause": "A-3.1",
+          "fixed": true,
+          "rounds": 1,
+          "regressions": []
+        }
+      ],
+      "after_violated": [],
+      "after_counterexamples": {},
+      "after_own": [
+        23,
+        27
+      ],
+      "changed": true
+    },
+    {
+      "run": "opus-5-5-3",
+      "before_green": true,
+      "before_own": [
+        37,
+        37
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        37,
+        37
+      ],
+      "changed": false
+    },
+    {
+      "run": "opus-5-5-4",
+      "before_green": true,
+      "before_own": [
+        44,
+        44
+      ],
+      "before_violated": [],
+      "repairs": [],
+      "after_violated": [],
+      "after_own": [
+        44,
+        44
+      ],
+      "changed": false
+    }
+  ]
+}

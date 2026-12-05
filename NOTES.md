@@ -54,6 +54,20 @@ checker (14.3% vs 92.9%) stays in the demo only as a labelled fixture.
 Decision: the third experiment (no clarification) was added because the first two did not reproduce Green but
 Wrong; it was run once, live, and is reported as is.
 
+### Before / after the factory (`scripts/factory_before_after.py`, `findings/green-but-unasked-factory.md`)
+
+Added after the organizers' briefing (judges want the agent's actual mistakes, then the factory catching and
+fixing them, and proof it does better than a bare agent). Same 12 no-clarification checkers; the factory = the
+human's A-3.1 answer as a clarification + `repair` on every violated clause (claude-sonnet-5-5 via `claude -p`,
+recorded in `findings/green-but-unasked/factory-cache/`, replays with zero diff).
+
+| | Bare agent | Through Kaizentic |
+| --- | --- | --- |
+| Follow the ordinance as decided | 7/12 | 12/12 |
+| Green on own tests but wrong | 4 | 0 |
+| Repair | | 5 checkers, 1 round each, 0 regressions, ~30 s in parallel |
+| Their own tests on the corrected code | | fail in 5/5 (they encode ×1.1) |
+
 ## Step E: distribution
 
 | What | Command | Result |

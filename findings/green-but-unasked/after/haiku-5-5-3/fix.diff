@@ -1,0 +1,22 @@
+--- a/runs/haiku-5-5-3/checker.py
++++ b/after/haiku-5-5-3/checker.py
+@@ -14,8 +14,8 @@
+     "C": Fraction(4, 5),
+ }
+ 
+-# Article 3: a corner lot raises the Article 2 limit by 10% (multiplicative)
+-_CORNER_FACTOR = Fraction(11, 10)
++# Article 3: a corner lot raises the Article 2 limit by 10 percentage points (additive)
++_CORNER_BONUS = Fraction(1, 10)
+ 
+ # Article 4: maximum floor area ratio by zone
+ _FAR_LIMIT = {
+@@ -85,7 +85,7 @@
+     # Article 2 (with Article 3 corner-lot adjustment)
+     coverage_limit = _COVERAGE_LIMIT[zone]
+     if app["corner_lot"]:
+-        coverage_limit *= _CORNER_FACTOR
++        coverage_limit += _CORNER_BONUS
+     if footprint / lot_area > coverage_limit:
+         violations.append("A-2")
+ 

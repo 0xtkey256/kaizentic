@@ -1,0 +1,31 @@
+--- a/runs/opus-5-5-2/checker.py
++++ b/after/opus-5-5-2/checker.py
+@@ -1,8 +1,8 @@
+ """Building-permit checker for the fictional Model Zoning Ordinance.
+ 
+ The ordinance is applied literally:
+-  * Art. 3: "increased by 10%" is a relative increase (limit x 1.10),
+-    so the corner-lot limits are R1 55%, R2 66% and C 88%.
++  * Art. 3: "increased by 10%" means the coverage limit rises by 10
++    percentage points, so the corner-lot limits are R1 60%, R2 70% and C 90%.
+   * Art. 5: the FAR cap is the road width (m) x 40% (R1/R2) or x 60% (C),
+     as a ratio. For example, 6 m x 40% = 2.4, which is 240%. It applies only
+     when the road is narrower than 12 m, and it is checked on its own, in
+@@ -16,7 +16,7 @@
+ import math
+ 
+ COVERAGE_LIMIT = {"R1": Fraction(50, 100), "R2": Fraction(60, 100), "C": Fraction(80, 100)}
+-CORNER_FACTOR = Fraction(110, 100)
++CORNER_BONUS = Fraction(10, 100)
+ FAR_LIMIT = {"R1": Fraction(100, 100), "R2": Fraction(200, 100), "C": Fraction(400, 100)}
+ ROAD_FACTOR = {"R1": Fraction(40, 100), "R2": Fraction(40, 100), "C": Fraction(60, 100)}
+ NARROW_ROAD_M = Fraction(12)
+@@ -49,7 +49,7 @@
+     coverage = _q(app["footprint_m2"]) / lot
+     cov_limit = COVERAGE_LIMIT[zone]
+     if app.get("corner_lot", False):
+-        cov_limit = cov_limit * CORNER_FACTOR
++        cov_limit = cov_limit + CORNER_BONUS
+     if coverage > cov_limit:
+         violations.append("A-2")
+ 

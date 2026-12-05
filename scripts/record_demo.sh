@@ -48,6 +48,7 @@ python scripts/green_but_wrong.py --example examples/cityhall2 --name green-but-
   --clarification "None needed; follow the ordinance exactly." --keep "" > /dev/null
 python scripts/green_but_wrong.py --name green-but-unasked --clarification "None needed; follow the ordinance exactly." \
   --note @findings/green-but-unasked/note.md > /dev/null
+python scripts/factory_before_after.py --name green-but-unasked > /dev/null   # bare agents vs the factory
 git diff --stat --exit-code -- findings/ || fail "findings changed when re-scored: README numbers are stale"
 grep -h '^\*\*' findings/green-but-*.md
 
@@ -74,7 +75,9 @@ Shot list (90 s), with a real model-written checker (claude-haiku-5-5, findings/
             stop first, the Stop hook blocks with the counterexample. Lamp red -> green; the Kaizen log
             shows the fix diff. (Rehearsal, turn 1: the agent ran Kaizentic itself and asked the human
             "+10 points or x1.1?" instead of guessing.)
-  0:47   README table: 12 agents, no clarification: 5 read x1.1, 4 of them green on their own tests
+  0:47   README, before / after: 12 bare agents, no clarification: 7/12 follow the ordinance, 4 wrong ones
+         green on their own tests. Through Kaizentic (one human answer + repair): 12/12, 0 regressions,
+         and the agents' own tests would have rejected the correct fix (findings/green-but-unasked-factory.md)
   1:02   another team's repo, only with their yes: kaizentic init -> doctor -> formalize -> check
   1:18   TRACTION.md, the install line, and the README badge (Kaizentic checks Kaizentic)
 EOF
