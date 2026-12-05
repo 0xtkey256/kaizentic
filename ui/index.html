@@ -358,9 +358,11 @@ function shortOpt(label){
   const m = /^v(\d+):\s*/.exec(label);
   let s = label.replace(/^v\d+:\s*/, "").replace(/^(Reading|Relational):\s*/i, "");
   if(s.includes(" = ")) s = s.split(" = ").slice(1).join(" = ");
+  s = s.replace(/^["“][^"”]+["”]\s+(is read as|means)\s+/i, "");
+  s = s.replace(/\s+on a corner lot,.*$/i, "").replace(/,\s*not\s+.*$/i, "");
   s = s.replace(/->/g, "→").replace(/\.\s*$/, "").trim();
   s = s.charAt(0).toUpperCase() + s.slice(1);
-  if(s.length > 92) s = s.slice(0, 90).replace(/\s+\S*$/, "") + "…";
+  if(s.length > 74) s = s.slice(0, 72).replace(/\s+\S*$/, "") + "…";
   return {v: m ? `v${m[1]}` : null, s};
 }
 function mutationOf(l1){

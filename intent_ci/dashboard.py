@@ -240,6 +240,9 @@ class DashboardServer(ThreadingHTTPServer):
                 if " — " in clean_ce:
                     clean_ce = clean_ce.split(" — ", 1)[1].strip()
                     clean_ce = re.sub(r"^[A-Z]+-\d+(?:\.\d+)?:\s*", "", clean_ce)
+                clean_ce = re.sub(r":\s*\{.*$", "", clean_ce).strip()
+                if len(clean_ce) > 115:
+                    clean_ce = clean_ce[:112].rsplit(" ", 1)[0] + "…"
                 entry["counterexample"] = clean_ce
                 entry["counterexample_raw"] = first_ce
             clauses.append(entry)
