@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaizentic Andon 行灯</title>
+<title>Kaizentic</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -268,10 +268,9 @@ code, pre, .mono { font-family: var(--mono); }
 <div class="board">
   <header class="top">
     <div class="brand">
-      <div class="stamp" aria-hidden="true">行灯</div>
       <div>
-        <div class="brand-name">KAIZENTIC <span>ANDON</span></div>
-        <div class="brand-sub">CI for intent · 意図のCI</div>
+        <div class="brand-name">KAIZENTIC</div>
+        <div class="brand-sub">CI for intent: does the code do what the spec says?</div>
       </div>
     </div>
     <dl class="meta">
@@ -283,32 +282,32 @@ code, pre, .mono { font-family: var(--mono); }
   </header>
 
   <section class="strip" id="strip" data-state="nodata" aria-live="polite">
-    <div class="strip-cap"><b>自働化</b><span>Jidoka</span></div>
+    <div class="strip-cap"><span>Jidoka</span></div>
     <div class="strip-text" id="strip-text">NO REPORT YET</div>
     <div id="strip-chip"></div>
   </section>
 
   <main class="main">
     <section class="panel">
-      <h2><span class="kj">型</span>Kata <small id="kata-sub">one lamp per spec clause</small>
+      <h2><span class="kj">Kata</span>Spec clauses <small id="kata-sub">one light per clause</small>
         <span class="legend" id="legend"></span></h2>
       <div class="lamps" id="lamps"></div>
     </section>
     <aside class="side">
       <section class="panel">
-        <h2><span class="kj">意図</span>Intent coverage <small>share of spec mutants each suite notices</small></h2>
+        <h2>Intent coverage <small>how many deliberate misreadings of the spec each test suite catches</small></h2>
         <div class="gauges">
           <div class="gauge" id="g-theirs"></div>
           <div class="gauge" id="g-ours"></div>
         </div>
       </section>
       <section class="panel inbox-panel">
-        <h2><span class="kj">行灯</span>Andon inbox <small>the spec is ambiguous: a human decides</small>
+        <h2><span class="kj">Andon</span>Needs your decision <small>the spec can be read more than one way</small>
           <span class="count" id="inbox-count" hidden></span></h2>
         <div class="inbox" id="inbox"></div>
       </section>
       <section class="panel log-panel">
-        <h2><span class="kj">改善</span>Kaizen log <small>fixes and answers written back, newest first</small></h2>
+        <h2><span class="kj">Kaizen</span>History <small>decisions and fixes, newest first</small></h2>
         <ol class="log" id="log"></ol>
       </section>
     </aside>
@@ -351,7 +350,9 @@ code, pre, .mono { font-family: var(--mono); }
     const timer = setTimeout(() => ctl.abort(), 2500);
     try {
       const r = await fetch("/data/" + name, { cache: "no-store", signal: ctl.signal });
-      if (r.status === 204 || r.status === 404) { missing[name] = true; return true; }   // not written yet
+      if (r.status === 204 || r.status === 404) {   // not written yet, or reset: forget what we showed before
+        delete data[name]; delete mtime[name]; missing[name] = true; return true;
+      }
       if (!r.ok) return false;
       const text = await r.text();
       if (!text.trim()) return true;                     // mid-write: keep the last good state
@@ -375,7 +376,7 @@ code, pre, .mono { font-family: var(--mono); }
 
   // ---------- helpers ----------
   const LAMP = { holds: "holds", violated: "violated", disputed: "andon", broken: "andon" };
-  const LABEL = { holds: ["HOLDS", "正常"], violated: ["VIOLATED", "異常"], andon: ["ANDON", "呼出"], untested: ["UNTESTED", "未試験"] };
+  const LABEL = { holds: "PASS", violated: "FAIL", andon: "DECIDE", untested: "UNTESTED" };
   const lampOf = (v) => LAMP[v.overall] || "untested";
   const num = (k) => parseInt(k, 10);
 
@@ -394,12 +395,12 @@ code, pre, .mono { font-family: var(--mono); }
   function tally(states, lamp) {
     const ran = states.filter((s) => s !== "skipped" && s !== "ignored");
     const aside = states.filter((s) => s === "ignored").length;
-    if (lamp === "andon" && aside) return `${ran.length} trusted · ${aside} set aside for a human`;
-    if (!ran.length) return "no trusted property ran";
+    if (lamp === "andon" && aside) return `${aside} reading${aside > 1 ? "s" : ""} wait${aside > 1 ? "" : "s"} for your decision`;
+    if (!ran.length) return "no valid test ran";
     const failed = ran.filter((s) => s === "failed").length, errs = ran.filter((s) => s === "error").length;
-    if (failed) return `${failed}/${ran.length} variants found a counterexample`;
+    if (failed) return `${failed}/${ran.length} tests fail`;
     if (errs) return `${errs}/${ran.length} variants errored`;
-    return `${ran.length}/${ran.length} variants hold`;
+    return `${ran.length}/${ran.length} tests pass`;
   }
   function votesHTML(v, targets) {
     const sus = v.suspects || {};
@@ -412,7 +413,7 @@ code, pre, .mono { font-family: var(--mono); }
       const states = keys.map((k) => (k in sus ? "ignored" : vars[k]));
       const dots = keys.map((k, i) => {
         const st = states[i];
-        const tip = st === "ignored" ? `v${k} contradicts the reference: not counted` : `v${k} ${vars[k]}`;
+        const tip = st === "ignored" ? `test ${k} disagrees with the reference: not counted` : `test ${k} ${vars[k]}`;
         return `<i class="dot ${esc(st)}" title="${esc(tip)}"></i>`;
       }).join("");
       return `<div class="vrow">${multi || targets.length > 1 ? `<span class="t">${esc(t)}</span>` : ""}${dots}<span class="txt">${esc(tally(states, lampOf(v)))}</span></div>`;
@@ -420,7 +421,7 @@ code, pre, .mono { font-family: var(--mono); }
   }
   function lampHTML(v, targets, decisions) {
     const lamp = lampOf(v);
-    const [label, kanji] = LABEL[lamp];
+    const label = LABEL[lamp];
     let extra = "";
     const ces = v.counterexamples || {};
     if (lamp === "violated") {
@@ -432,18 +433,17 @@ code, pre, .mono { font-family: var(--mono); }
       }
     } else if (lamp === "andon" && !(decisions && decisions[v.clause_id])) {
       const sus = Object.keys(v.suspects || {}).sort((a, b) => num(a) - num(b));
-      const msg = v.overall === "broken" ? "A property is invalid: regenerate or fix it"
-        : sus.length ? `Readings disagree: v${sus.join(", v")} contradict${sus.length === 1 ? "s" : ""} the reference`
-        : "Variants read the clause differently";
-      extra = `<p class="note-line"><span class="tag">Andon</span>${esc(msg)} — see inbox</p>`;
+      const msg = v.overall === "broken" ? "A test is invalid: regenerate it"
+        : "The tests read this clause in different ways";
+      extra = `<p class="note-line"><span class="tag">Ambiguous</span>${esc(msg)}: decide on the right</p>`;
     }
     const d = decisions && decisions[v.clause_id];
     if (d) {
-      extra += `<p class="note-line decided" title="${esc(d.note)}"><span class="tag">Decided · keep v${esc(d.keep_variant)}</span>${esc(d.note)}</p>`;
+      extra += `<p class="note-line decided" title="${esc(d.note)}"><span class="tag">Decided: reading ${esc(d.keep_variant)}</span>${esc(d.note)}</p>`;
     }
     const disagree = v.implementations_disagree ? `<div class="vrow dis">implementations disagree</div>` : "";
     return `<div class="lens"><span class="cid">${esc(v.clause_id)}</span>` +
-      `<span class="lstate"><span>${kanji}</span><b>${label}</b></span></div>` +
+      `<span class="lstate"><b>${label}</b></span></div>` +
       `<div class="lbody"><p class="ctext" title="${esc(v.text)}">${esc(v.text)}</p>${extra}` +
       `<div class="votes">${disagree}${votesHTML(v, targets)}</div></div>`;
   }
@@ -500,8 +500,8 @@ code, pre, .mono { font-family: var(--mono); }
       $("m-targets").textContent = (rep.targets || []).join(", ") || "—";
     }
     $("m-updated").innerHTML = gen ? `${esc(fmtTime(gen))}<small>${esc(ago(gen))}</small>` : "—";
-    const sub = `${rep.clauses_testable ?? (rep.verdicts || []).length} testable of ${rep.clauses_total ?? "?"} clauses · ` +
-      `3 independent property variants each`;
+    const sub = `${rep.clauses_testable ?? (rep.verdicts || []).length} clauses, ` +
+      `each checked by 3 independent tests`;
     if ($("kata-sub").textContent !== sub) $("kata-sub").textContent = sub;
   }
 
@@ -520,14 +520,14 @@ code, pre, .mono { font-family: var(--mono); }
       if (bad.length) {
         st = "stopped";
         const list = bad.length > 6 ? bad.slice(0, 6).join(", ") + ` +${bad.length - 6}` : bad.join(", ");
-        html = `LINE STOPPED <em>— ${esc(list)} violated</em>`;
+        html = `FAILING <em>— ${esc(list)} violated: the agent cannot finish</em>`;
       } else if (vs.length && vs.every((v) => v.overall === "untested")) {
-        st = "nodata"; html = `NOTHING TESTED <em>— no trusted property ran</em>`;
+        st = "nodata"; html = `NOTHING TESTED <em>— no valid test ran</em>`;
       } else {
         st = "running";
-        html = `LINE RUNNING <em>— no clause violated</em>`;
+        html = `PASSING <em>— every clause holds</em>`;
       }
-      if (asks) chip = `<div class="strip-chip"><b>行灯</b>${asks} clause${asks > 1 ? "s" : ""} wait${asks > 1 ? "" : "s"} for a human</div>`;
+      if (asks) chip = `<div class="strip-chip">${asks} clause${asks > 1 ? "s" : ""} need${asks > 1 ? "" : "s"} your decision</div>`;
     }
     if (changed("strip", [st, html, chip])) {
       strip.dataset.state = st;
@@ -578,7 +578,7 @@ code, pre, .mono { font-family: var(--mono); }
     const count = { holds: 0, violated: 0, andon: 0, untested: 0 };
     vs.forEach((v) => count[lampOf(v)]++);
     const colors = { holds: "var(--green)", violated: "var(--red)", andon: "var(--amber)", untested: "var(--grey)" };
-    const names = { holds: "hold", violated: "violated", andon: "andon", untested: "untested" };
+    const names = { holds: "pass", violated: "fail", andon: "decide", untested: "untested" };
     const legend = Object.keys(count).map((k) =>
       `<span><i style="background:${colors[k]}"></i><b>${count[k]}</b>${names[k]}</span>`).join("");
     if (changed("legend", legend)) $("legend").innerHTML = legend;
@@ -612,7 +612,7 @@ code, pre, .mono { font-family: var(--mono); }
     p.innerHTML = pct == null ? "—" : `${esc(Math.round(pct * 10) / 10)}<small>%</small>`;
     if (!d) sub.innerHTML = suite === null ? "no suite configured" : "not measured yet · run <code>kaizentic mutate</code>";
     else if (pct == null) sub.textContent = "no live spec mutants";
-    else sub.innerHTML = `<b>${esc(d.killed)}/${esc(live)}</b> spec mutants caught`;
+    else sub.innerHTML = `catches <b>${esc(d.killed)} of ${esc(live)}</b> misreadings`;
     el.querySelector(".g-more").textContent = more || "";
   }
   function renderGauges(rep) {
@@ -624,7 +624,7 @@ code, pre, .mono { font-family: var(--mono); }
     const more = theirs.slice(1).map((k) => `${k} ${suites[k].coverage_pct ?? "—"}%`).join(" · ");
     setGauge($("g-theirs"), "Their tests", cov ? (theirs[0] || null) : "", cov ? suites[theirs[0]] : null, live,
              more ? "also: " + more : "");
-    setGauge($("g-ours"), "Kaizentic", "intent properties", cov ? suites.intent : null, live, "");
+    setGauge($("g-ours"), "Kaizentic", "generated from the spec", cov ? suites.intent : null, live, "");
   }
 
   function renderInbox(rep) {
@@ -636,7 +636,7 @@ code, pre, .mono { font-family: var(--mono); }
     cnt.hidden = !open;
     cnt.textContent = open ? `${open} open` : "";
     if (!items.length) {
-      $("inbox").innerHTML = `<p class="calm">No open questions. The spec reads one way everywhere it was tested.</p>`;
+      $("inbox").innerHTML = `<p class="calm">Nothing to decide.</p>`;
       return;
     }
     $("inbox").innerHTML = items.map((it) => {
@@ -646,14 +646,14 @@ code, pre, .mono { font-family: var(--mono); }
         const r = it.readings[k] || {}, note = r.note || r.file || "";
         const cmd = `kaizentic decide ${shArg(cid)} --keep ${num(k)} --note ${shq(note)}`;
         const ref = !hasRef ? "" : k in contra
-          ? `<span class="ref bad" title="${esc(contra[k])}">✕ contradicts reference</span>`
+          ? `<span class="ref bad" title="${esc(contra[k])}">✕ disagrees with the reference</span>`
           : `<span class="ref ok">✓ agrees with reference</span>`;
-        return `<li class="reading"><p title="${esc(note)}"><span class="vtag">v${esc(k)}</span>${ref}${esc(note)}</p>
+        return `<li class="reading"><p title="${esc(note)}"><span class="vtag">Reading ${esc(k)}</span>${ref}${esc(note)}</p>
           <div class="cmd"><code title="${esc(cmd)}">${esc(cmd)}</code><button class="copy" type="button" data-cmd="${esc(cmd)}">Copy</button></div></li>`;
       }).join("");
       const head = `<div class="ask-head"><span class="cid">${esc(cid)}</span><p>${esc(it.clause)}</p></div>`;
-      if (d) return `<div class="ask decided">${head}<p class="ask-done">Decided: keep v${esc(d.keep_variant)} · “${esc(clip(d.note, 140))}”` +
-        `<br>Written back to spec.clarifications.md · the next <code>kaizentic check</code> closes this lamp</p></div>`;
+      if (d) return `<div class="ask decided">${head}<p class="ask-done">Decided: reading ${esc(d.keep_variant)} · “${esc(clip(d.note, 140))}”` +
+        `<br>Saved to spec.clarifications.md and kept as a permanent test</p></div>`;
       return `<div class="ask">${head}<p class="ask-q">${esc(it.question)}</p><ol class="readings">${readings}</ol></div>`;
     }).join("");
   }
@@ -671,7 +671,7 @@ code, pre, .mono { font-family: var(--mono); }
       `<span class="more">▸ ${changedLines.length} line${changedLines.length === 1 ? "" : "s"}</span>` +
       `</div></summary><pre class="full">${lines.map(span).join("")}</pre></details>`;
   }
-  const KIND = { fix: "FIX", decision: "DECISION", line_stopped: "LINE STOPPED", line_running: "LINE RUNNING" };
+  const KIND = { fix: "FIX", decision: "DECISION", line_stopped: "FAILING", line_running: "PASSING" };
   function renderLog() {
     const log = data["kaizen.jsonl"] || [], repairs = data["repairs.json"], decisions = data["decisions.json"];
     if (!changed("log", [log, repairs, decisions, mtime["repairs.json"], mtime["decisions.json"]])) return;
@@ -690,7 +690,7 @@ code, pre, .mono { font-family: var(--mono); }
     }
     evs.sort((a, b) => ((b._t && !isNaN(b._t)) ? b._t.getTime() : -Infinity) - ((a._t && !isNaN(a._t)) ? a._t.getTime() : -Infinity));
     if (!evs.length) {
-      $("log").innerHTML = `<li class="calm">Nothing yet. <code>kaizentic repair</code> fixes and <code>kaizentic decide</code> answers appear here.</li>`;
+      $("log").innerHTML = `<li class="calm">No decisions or fixes yet.</li>`;
       return;
     }
     $("log").innerHTML = evs.slice(0, 60).map((e) => `<li class="ev" data-kind="${esc(e.kind)}">

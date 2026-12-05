@@ -22,7 +22,7 @@ case "$DEST" in ""|"/"|"$HOME"|"$REPO"*) echo "refusing to use $DEST" >&2; exit 
 rm -rf "$DEST"
 mkdir -p "$DEST"
 cd "$REPO/examples/cityhall"
-cp -R ordinance.md api.md harness.py properties_llm "$DEST/"
+cp -R ordinance.md api.md harness.py properties_llm mutants_llm "$DEST/"
 cp "$CHECKER" "$DEST/checker.py"
 mkdir -p "$DEST/tests"
 if [[ -f "$(dirname "$CHECKER")/test_checker.py" ]]; then   # the model's own unit tests
@@ -37,11 +37,15 @@ clause_prefix = "A"
 clauses = ".kaizentic/clauses.json"
 harness = "."
 properties = "properties_llm"
+mutants = "mutants_llm"   # model-proposed misreadings of the ordinance (kaizentic mutate --generate)
 reference = "$REPO/examples/cityhall/reference_checker.py"   # validates the properties (kept outside the agent's folder)
 max_examples = 300
 
 [adapters]
 checker = "checker.py"
+
+[suites]
+agent_tests = "tests/test_*.py"   # the agent's own unit tests, scored by intent coverage
 EOF
 cat > "$DEST/README.md" <<'EOF'
 # Permit checker (City Hall)
@@ -54,4 +58,7 @@ git init -q
 git -c user.name=demo -c user.email=demo@example.com add -A
 git -c user.name=demo -c user.email=demo@example.com commit -qm "agent-built permit checker, unit tests green"
 kaizentic install-hook
+# the board's two gauges: intent coverage of the agent's own tests vs Kaizentic's properties (offline)
+kaizentic mutate | sed -n '/intent coverage/p'
+kaizentic check > /dev/null || true
 echo "ready: $DEST"

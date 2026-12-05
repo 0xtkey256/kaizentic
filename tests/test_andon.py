@@ -25,7 +25,7 @@ def test_andon_server(tmp_path):
 
     try:
         status, body, cache = get("/")
-        assert status == 200 and b"Andon" in body and cache == "no-store"
+        assert status == 200 and b"Kaizentic" in body and cache == "no-store"
         status, body, cache = get("/data/report.json")
         assert status == 200 and json.loads(body) == report and cache == "no-store"
         assert get("/data/../pyproject.toml")[0] == 404

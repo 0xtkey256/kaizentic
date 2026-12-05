@@ -73,11 +73,11 @@ implementation) that a test suite notices. Nobody wrote Kaizentic's tests: they 
 
 ```mermaid
 flowchart LR
-  S["spec.md / ordinance.md / AGENTS.md"] -->|"Kata 型: 3 independent readings per clause"| P["properties"]
+  S["spec.md / ordinance.md / AGENTS.md"] -->|"Kata: 3 independent readings per clause"| P["properties"]
   P -->|"validated on a reference, if you have one"| Q{"do the readings agree?"}
-  Q -- "no" --> A["Andon 行灯: a human decides once"]
-  A -->|"Kaizen 改善: the answer becomes a property and a line in the spec"| P
-  Q -- "yes" --> J["Jidoka 自働化: run on the agent's code"]
+  Q -- "no" --> A["Andon: a human decides once"]
+  A -->|"Kaizen: the answer becomes a property and a line in the spec"| P
+  Q -- "yes" --> J["Jidoka: run on the agent's code"]
   J -- "clause violated" --> X["line stopped: counterexample to the agent"]
   X -->|"agent fixes its own code, re-checks"| J
   J -- "every clause holds" --> D["done is allowed"]
@@ -85,10 +85,10 @@ flowchart LR
 
 | Word | What happens | Command |
 | --- | --- | --- |
-| **Kata** 型 (the standard) | The spec is split into numbered clauses; a model writes 3 independent Hypothesis properties per clause | `kaizentic split` · `kaizentic formalize` |
-| **Jidoka** 自働化 (stop the line) | Any reference-validated property that fails stops the line, with the counterexample and the failing call. Exit code 1 in CI; in Claude Code the agent cannot say "done" | `kaizentic check` · `kaizentic install-hook` |
-| **Andon** 行灯 (pull the cord) | When the readings disagree, Kaizentic does not guess: one question for a human, with the exact command per reading | `kaizentic andon` (the board) · `kaizentic decide A-3.1 --keep 1` |
-| **Kaizen** 改善 (improve, permanently) | Every answer becomes a regression property and a line in `spec.clarifications.md`; every accepted fix is logged with its diff; a fix that breaks a passing clause is rejected | `kaizentic repair` · `.kaizentic/kaizen.jsonl` |
+| **Kata** (the standard) | The spec is split into numbered clauses; a model writes 3 independent Hypothesis properties per clause | `kaizentic split` · `kaizentic formalize` |
+| **Jidoka** (stop the line) | Any reference-validated property that fails stops the line, with the counterexample and the failing call. Exit code 1 in CI; in Claude Code the agent cannot say "done" | `kaizentic check` · `kaizentic install-hook` |
+| **Andon** (pull the cord) | When the readings disagree, Kaizentic does not guess: one question for a human, with the exact command per reading | `kaizentic andon` (the board) · `kaizentic decide A-3.1 --keep 1` |
+| **Kaizen** (improve, permanently) | Every answer becomes a regression property and a line in `spec.clarifications.md`; every accepted fix is logged with its diff; a fix that breaks a passing clause is rejected | `kaizentic repair` · `.kaizentic/kaizen.jsonl` |
 
 **Who checks the checker?** Three independent formalizations must agree; a property that fails on the reference
 implementation is a *suspect* and never counts as evidence; spec mutants must be killed (the survivor on City

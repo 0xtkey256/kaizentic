@@ -170,12 +170,14 @@ def inbox(verdicts: list[ClauseVerdict], prop_dir: str | Path) -> list[dict]:
             readings[v] = {"file": str(f), "note": " ".join(comment)}
         if cv.suspects:
             agree = sorted(set(readings) - set(cv.suspects))
-            question = (f"{cv.clause_id} can be read more than one way: variant(s) "
-                        f"{', '.join(map(str, sorted(cv.suspects)))} contradict the reference"
-                        + (f", variant(s) {', '.join(map(str, agree))} agree with it" if agree else "")
-                        + ". Which reading is the intent?")
+            sus = sorted(cv.suspects)
+            question = (f"{cv.clause_id} can be read more than one way"
+                        + (f": reading{'s' if len(agree) > 1 else ''} {', '.join(map(str, agree))} "
+                           f"agree{'' if len(agree) > 1 else 's'} with the reference" if agree else "")
+                        + f", reading{'s' if len(sus) > 1 else ''} {', '.join(map(str, sus))} "
+                          f"do{'' if len(sus) > 1 else 'es'} not. Which one is meant?")
         elif cv.overall == "disputed":
-            question = f"{cv.clause_id} can be read more than one way. Which variant matches the intent?"
+            question = f"{cv.clause_id} can be read more than one way. Which reading is meant?"
         else:
             question = f"A property for {cv.clause_id} is invalid. Regenerate or fix it?"
         items.append({

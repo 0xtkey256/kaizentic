@@ -132,6 +132,15 @@ and are unchanged.
 - Video: **decided by the founder: the real checker** (claude-haiku-5-5 run 1 from green-but-unasked).
   `scripts/agent_demo.sh` now starts from it by default, with its own `test_checker.py` as the unit tests
   (the planted-bug fixture is still available as the second argument).
+- **Andon board in plain English** (founder: "simplified, easier to understand"): verdicts read PASS / FAIL /
+  DECIDE / UNTESTED, the banner says FAILING or PASSING and why, panels are "Spec clauses", "Intent
+  coverage", "Needs your decision", "History". The process words stay as small tags (Kata, Jidoka, Andon,
+  Kaizen: the founder kept them as the method's vocabulary), with no kanji anywhere; the brand is plain
+  "Kaizentic". The board now forgets data that disappears (a reset no longer leaves stale lamps).
+- **Video gauges use real numbers**: `agent_demo.sh` measures intent coverage of the agent's own tests with the
+  recorded spec mutants (92.9% vs 92.9% for the haiku checker), instead of leaving the gauges empty.
+- **No Claude co-author lines** in this repo's commits (founder's request). New commits carry none; removing the
+  existing ones means rewriting `main`, which waits for the founder's yes (Johnny has to reset after it).
 
 ## Open questions / blockers
 
