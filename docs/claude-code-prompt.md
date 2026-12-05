@@ -1,115 +1,133 @@
-# Claude Code prompt — Kaizentic @ c0mpiled-15
+# Claude Code prompt — Kaizentic @ c0mpiled-15 (v2)
 
 > Paste everything below into Claude Code, opened at the root of the repo.
 > Repo: https://github.com/0xtkey256/kaizentic
 
 ---
 
-You are the founding engineer of **Kaizentic**, and today you are building it to win **c0mpiled-15: SanFransokyo #3** (a Transpose Platform hackathon with Y Combinator alumni, Tokyo, Sat Dec 5 2026). Hard deadline: **video + GitHub URL submitted by 20:15 JST** (official close 20:30). The repo is public at `https://github.com/0xtkey256/kaizentic`. Work in small, working commits; never leave `main` broken.
+You are the founding engineer of **Kaizentic**. Today we are trying to win **c0mpiled-15: SanFransokyo #3**, a hackathon in Tokyo run with Y Combinator alumni. Theme: build an AI-agent **Software Factory** and use it on a YC Request for Startups.
 
-## 1. The bet (read this first, it decides every trade-off)
+The judges see exactly two things: a **90-second video** and this **GitHub repo**. So the rule for every decision today is:
 
-Coding agents now write the code **and** the tests, so green CI means nothing. Teams are shipping software from "software factories" (agents + `AGENTS.md` + skills + MCP servers) with no check that the output does what the spec says, and no check that the factory itself is safe.
+> If an hour of work will not show up in the 90-second video or in a judge's first 60 seconds on the README, do not spend it.
 
-**Kaizentic is CI for intent.** It turns a spec into executable properties, checks the code against them, asks a human only when the spec is genuinely ambiguous, fixes violations with a no-regression repair loop, and scores every test suite with a new metric: **intent coverage** (the share of spec mutants a suite catches).
+Deadline: freeze at **18:45 JST**, record at 19:00, submit by **20:15** (hard close 20:30). Commit small, push often, never leave `main` broken.
 
-- Positioning, one line: **"Codecov measured lines. Kaizentic measures intent."**
-- Pitch line: **"Everyone built a software factory. We built the kaizen for all of them."**
-- Vocabulary (use it consistently in CLI output, README, dashboard): **Kata** = the spec as clauses · **Jidoka** = stop the line on a violation · **Andon** = the human decision inbox · **Kaizen** = the repair loop that writes fixes and human answers back.
+## The insight
 
-## 2. Who judges, and what wins
+When an agent writes both the code and the tests, the tests inherit the agent's misunderstanding. Green CI then proves only that the agent agrees with itself. The one independent witness is the **spec**.
 
-- **Sean Grove** (Linzumi, ex-OpenAI Model Spec): the spec is the durable record of intent; code is a lossy projection; human decisions and verification are the new bottleneck. Show spec → property → counterexample → fix, every step traced to a clause ID, and a decision inbox.
-- **Jamison Mercurio** (GBrain, Garry Tan's agent memory): agents that work while you sleep; one-off fixes turned into permanent skills with tests. Show that every human answer and every fix becomes a permanent regression property and a spec clarification, so each run starts smarter.
-- More judges are mostly YC-related. Build for **YC criteria**: make something people want (prove it with real usage **today**), a clear non-obvious insight, a big market with a sharp wedge, distribution built into the product, and founder-market fit.
-- Theme fit: "Software Factory" covers SDLC stages 04 Testing & QA and 05 Code Review & Security, plus 07 Monitoring.
-- YC RFS (Winter 2027): **AI for City Hall** (our showcase product), and **AI for the Air-Gapped Economy** (local-model mode, security accreditation evidence).
+Kaizentic is **CI for intent**: it turns the spec into executable properties, stops the line when code breaks a clause, asks a human only when the spec itself is ambiguous, and scores any test suite with a new number, **intent coverage** (the share of spec mutations the suite notices).
 
-## 3. What already exists (do not rewrite it; extend it)
+- Line for the README: **"Codecov measured lines. Kaizentic measures intent."**
+- Line for the pitch: **"Everyone here built a software factory. We built the kaizen for all of them."**
+- Vocabulary, used everywhere (CLI output, README, dashboard): **Kata** = the spec as numbered clauses · **Jidoka** = stop the line on a violation · **Andon** = the human decision inbox · **Kaizen** = fixes and human answers written back, so every run starts smarter.
 
-Python package `intentci/` (rename to `kaizentic/`, see P0):
+## Who decides
 
-| Module | Does |
+- **Sean Grove** (Linzumi; built Model Spec tooling at OpenAI): the spec is the durable record of intent, code is a lossy projection, and human decision plus verification is the new bottleneck. He should see every result traced to a clause ID, and humans asked only for real decisions.
+- **Jamison Mercurio** (GBrain, the agent-memory company from YC's CEO): agents that work unattended; one-off fixes turned into permanent, tested skills. He should see each human answer become a permanent regression property and a line in the spec.
+- Other judges are mostly YC people. They look for: something people want (shown by usage **today**), a non-obvious insight, a wedge into a big market, and distribution built into the product.
+- YC RFS fit: **AI for City Hall** is the product our factory builds; **AI for the Air-Gapped Economy** is the regulated-buyer story (local models, traceability evidence).
+
+## What exists (extend it, do not rewrite it)
+
+Python package `intentci/`, 9 tests green, two examples. Read `README.md` and `CONTRACT.md` first, then run:
+
+```bash
+pip install -e ".[anthropic,semver-example]" && python -m pytest -q tests
+cd examples/cityhall && ./demo.sh --no-llm
+```
+
+| Piece | State |
 | --- | --- |
-| `split.py` | spec → clauses (rule-based for MUST/SHALL and Japanese 〜なければならない/〜てはならない; LLM for free prose) |
-| `formalize.py` | clause → 3 independent Hypothesis property variants, validated by name/AST |
-| `runner.py`, `pytest_plugin.py` | local runner; `results.json` contract in `CONTRACT.md` (Johnny's Docker runner plugs in here) |
-| `ambiguity.py` | verdicts per clause: holds / violated / disputed / broken / untested; decision inbox; decisions written back to the spec |
-| `mutate.py` | spec mutants → behavioural mutants → equivalence check → intent coverage per suite |
-| `repair.py` | counterexample-guided repair; accept only if the clause holds and nothing regresses |
-| `report.py`, `cli.py` | `report.md` (PR comment), `report.json` (dashboard); `intentci split/formalize/check/mutate/decide/repair/all` |
-| `llm.py` | Anthropic / OpenAI / Ollama with record/replay cache (`INTENTCI_PROVIDER=replay` = offline, deterministic) |
+| `split.py` spec → clauses (English MUST/SHALL and Japanese legal endings) | works |
+| `formalize.py` clause → 3 independent Hypothesis property variants | written, **never run against a real model** |
+| `runner.py` + `pytest_plugin.py` local runner, `results.json` contract | works (Johnny is building a Docker runner to the same contract) |
+| `ambiguity.py` verdicts, Andon inbox, decisions written back to the spec | works |
+| `mutate.py` spec mutants → intent coverage per suite | works on hand-written mutants; generation **never run against a real model** |
+| `repair.py` counterexample-guided repair, rejects regressions | works with a fake model only |
+| `examples/semver` | real finding: two libraries disagree on patch-bumping `1.0.0-alpha` |
+| `examples/cityhall` | fictional zoning ordinance, a permit checker with **planted** bugs (`checker.agent.py`), `reference_checker.py` that passes every property |
 
-Examples: `examples/semver/` (two real libraries; real finding: they disagree on patch-bumping `1.0.0-alpha`) and `examples/cityhall/` (fictional zoning ordinance, agent-style permit checker with planted subtle bugs, `demo.sh`).
-**Important:** properties and mutants in the examples are hand-written seeds marked `fixture`. Never present their numbers as model output.
+Everything in `properties/` and `mutants/` is a hand-written seed marked `fixture`. Its numbers are placeholders, never results.
 
-Run `pip install -e ".[anthropic,semver-example]" && python -m pytest -q tests` first; all tests must stay green.
+## The demo we are building toward
 
-## 4. Priorities (timebox each; if a box runs out, ship what works and move on)
+Work backwards from this. The magic moment is the second row.
 
-### P0 — by 15:30: rename + real model run
-1. Rename package, CLI and env vars to `kaizentic` (`KAIZENTIC_PROVIDER`, `.kaizentic/` output dir). Keep a thin `intentci` alias only if it is free. Update README, CONTRACT, pyproject (`name = "kaizentic"`), tests.
-2. With `ANTHROPIC_API_KEY` set, run `kaizentic formalize` on `examples/cityhall` into a **new** folder `properties_llm/`, and `kaizentic mutate --generate` into `mutants_llm/`. Fix whatever breaks in prompts/validation. Commit the cache so `KAIZENTIC_PROVIDER=replay ./demo.sh` reproduces the run offline.
-3. Run the full City Hall demo end to end including `kaizentic repair`. Acceptance: all clauses hold after repair, diffs saved, no regressions. Record the real numbers (violations found, rounds, intent coverage of unit tests vs Kaizentic).
-
-### P1 — by 17:00: zero-config onboarding (this is the PMF lever)
-Today a user must hand-write `api.md`, `harness.py` and adapters. Nobody at the event will do that. Build **`kaizentic init`**:
-- Reads the repo (README, `AGENTS.md`, `CLAUDE.md`, `docs/`, `spec*.md`, public functions of the main module).
-- Uses the model to draft `api.md`, a `harness.py` with strategies, one adapter that wraps the user's real entry points, and `kaizentic.toml`.
-- Validates by importing the adapter and running one smoke property. Prints exactly what it inferred and what the user should check.
-- Acceptance: `kaizentic init && kaizentic all` works on a fresh clone of a small public Python repo with a README spec, in under 5 minutes, with no hand edits. Pick one and put it in `examples/`.
-
-### P1 — by 17:30: distribution built into the product
-- **GitHub Action** (`action.yml`, composite): runs `kaizentic all`, posts `report.md` as a PR comment, fails the check on a violated clause (jidoka), and uploads `report.json`.
-- **Intent coverage badge**: write `.kaizentic/badge.json` in shields.io endpoint format. A README badge is the viral loop (it worked for Codecov).
-- **MCP server** (`kaizentic mcp`, stdio): tools `check`, `explain_clause`, `decide`, `repair` so Claude Code / Cursor / Codex can verify their own work against the spec before saying "done". Also document a Claude Code **Stop hook** that runs `kaizentic check` and blocks on violations.
-- Use `npx`-free install for now: `pipx install kaizentic` / `uvx kaizentic`. Make the README's first line the install + run command.
-
-### P2 — by 18:30: the Andon board (dashboard for the video)
-One self-contained `dashboard.html` reading `report.json` (no build step): a factory **andon board**, one lamp per clause (green holds, red violated, amber ambiguous), big intent-coverage gauges (unit tests vs Kaizentic), the Andon inbox with Approve buttons that print the `kaizentic decide` command, and the Kaizen log of repair diffs. `kaizentic serve` opens it. Design: clean, Japanese-minimal, readable on a projector.
-
-### P2 — event traction (do this in parallel from 16:00, it is our PMF proof)
-- **Opt-in "intent scan" for other teams**: a `kaizentic scan <git-url>` that clones to a temp dir, runs `init` + `check`, and writes a private report. Only run it on repos whose owners said yes in Discord. Never publish their findings; never commit their code or results to our repo.
-- Keep a `TRACTION.md` table: team (with permission) · repo · clauses · violations found · minutes to first finding · quote. The pitch slide is "N teams, M real violations, in one afternoon".
-
-### P3 — only if everything above is done
-- Air-gapped mode: `KAIZENTIC_PROVIDER=ollama` end to end with a local coder model; print "no network calls made". Ties to the Air-Gapped Economy RFS.
-- `kaizentic rtm`: export a requirements traceability matrix (clause → property → result → fix commit) as CSV/Markdown. In government and defense procurement such matrices are mandatory and still built by hand in spreadsheets; this is the enterprise wedge.
-- Johnny's layer: config-surface scan of `AGENTS.md` / skills / MCP tool descriptions for prompt injection and secrets, with canary tokens. Coordinate through `CONTRACT.md`; don't duplicate his runner.
-
-## 5. The 90-second video (build toward this exact script)
-
-| Time | Screen | Point |
+| Time | On screen | What it proves |
 | --- | --- | --- |
-| 0:00–0:10 | Agent-built permit checker, 8/8 unit tests green | "Agents write the code and the tests. Green means nothing." |
-| 0:10–0:30 | `kaizentic all`: red lamps on the andon board; counterexample "43 units, 14 spaces approved; the ordinance needs 15" | Spec → property → counterexample, traced to Article 8 |
-| 0:30–0:40 | Andon: "increased by 10%: +10 points or ×1.1?" → human clicks | Humans decide intent, once |
-| 0:40–0:55 | `kaizentic repair`: fixes land, regression check, all green; coverage gauge unit tests ~60% vs Kaizentic ~100% (use the real numbers) | Kaizen loop |
-| 0:55–1:10 | `kaizentic init` on a stranger's repo / a team at the event; first finding in minutes | Zero config, works on anyone's code |
-| 1:10–1:30 | PR comment + badge + MCP in Claude Code; "N teams scanned today"; install line | Distribution and traction |
+| 0:00–0:12 | A coding agent builds the permit checker from the ordinance. Its own tests: all green. It says "Done." | The problem: green means nothing |
+| 0:12–0:35 | **Kaizentic stops the line.** The agent is not allowed to finish: "Article 8 violated: 43 units with 14 parking spaces approved; the ordinance requires 15." The agent reads the counterexample and fixes its own code. Lamps on the Andon board go red → green. | Jidoka inside the agent loop; spec → property → counterexample → fix, traced to the clause |
+| 0:35–0:47 | Andon: "'increased by 10%': +10 points or ×1.1?" A human clicks once. The answer lands in the spec and becomes a permanent property. | Humans decide intent, once |
+| 0:47–1:02 | The "Green but Wrong" result: N agent-written checkers, all green on their own tests, K violate the ordinance. Intent coverage: their tests X%, Kaizentic Y%. | A real, measured insight |
+| 1:02–1:18 | A different repo (another team at the event): one command, first finding in minutes. PR comment and README badge. | Works on anyone's code; distribution |
+| 1:18–1:30 | "N teams scanned today, M violations found." Install line. Kaizentic's own CI badge: Kaizentic checks Kaizentic. | Traction, and we trust it on ourselves |
 
-Keep a `scripts/record_demo.sh` that runs this from a clean state with `KAIZENTIC_PROVIDER=replay` so the recording never depends on the network.
+## Build order
 
-## 6. README (judges will open the GitHub link)
+Tracks B and E are independent of the rest: hand them to subagents or a second worktree as soon as step A is green, and keep the main thread on A → C → D.
 
-Order: badge row → one-line positioning → 20-second GIF or screenshot of the andon board → install + run (2 commands) → "Why now" (3 bullets) → how it works (Kata / Jidoka / Andon / Kaizen with one diagram) → results (real numbers, labelled) → GitHub Action / MCP / badge snippets → YC RFS fit → roadmap → honest limits. No marketing fluff; every claim backed by a command the reader can run.
+### A. Truth first (target 15:30)
 
-**Why now** to state: coding agents produce most new code; tests are agent-written too; specs (`AGENTS.md`, RFCs, ordinances) are becoming the real source code; regulated buyers (city halls, defense, finance) must prove code matches requirements.
+1. Rename to `kaizentic` everywhere: package, CLI, env vars (`KAIZENTIC_PROVIDER`…), output dir `.kaizentic/`, docs, tests. Console output adopts the vocabulary ("Line stopped: A-8.1", "Andon: 1 clause needs you").
+2. Run the real thing on City Hall with `ANTHROPIC_API_KEY`: `formalize` into `properties_llm/`, `mutate --generate` into `mutants_llm/`, then `repair` on the planted-bug checker. Fix whatever breaks. This is the step most likely to surprise us, which is why it is first.
+3. Validate generated properties against `reference_checker.py`: a property that fails on the reference is wrong or exposes an ambiguity, and belongs in Andon, not in the results.
+4. Commit the model cache so `KAIZENTIC_PROVIDER=replay` reproduces everything offline. Write down the real numbers in `NOTES.md`.
 
-**Market and GTM** to state briefly: bottom-up open source for every team using coding agents (Action + badge + MCP = built-in distribution, like Codecov/Snyk); top-down wedge in regulated software where traceability is mandatory (government contractors, air-gapped sites). Business model: free OSS core, paid hosted dashboard + RTM/compliance evidence + on-prem for air-gapped.
+### B. The Andon board (subagent; target 17:00)
 
-## 7. Rules
+One self-contained `dashboard.html` reading `report.json`, opened by `kaizentic serve`. A factory andon board: one lamp per clause (green holds, red violated, amber needs a human), two big intent-coverage gauges (their tests vs Kaizentic), the Andon inbox with the exact `kaizentic decide` command per reading, and a Kaizen log of accepted fix diffs. Quiet, Japanese-industrial, legible on a projector and in a 1080p screen recording. It auto-refreshes, so lamps flip live during the recording.
 
-- Honesty over hype: label fixtures, never claim a bug in a public library unless reproduced by a minimal script committed in `findings/`, report real numbers even when lower.
-- No secrets in the repo (check before every push); `.env` stays ignored. No other teams' code or findings in the repo.
-- Don't use work or client information of any team member anywhere (code, prompts, examples, video).
-- Every new feature gets at least one offline test (use the fake-LLM pattern in `tests/test_plumbing.py`).
-- Commit after each working step with a clear message; push at least every 45 minutes.
-- If blocked for more than 15 minutes on one thing, write down the blocker in `NOTES.md`, take the simplest path that keeps the demo working, and move on.
-- At 18:45 stop adding features: freeze, run `scripts/record_demo.sh` from a fresh clone, fix only what breaks, update README numbers.
+### C. Jidoka in the agent loop (target 16:30)
 
-## 8. Ask me (the human) only for
+This is the magic moment, and it is also our distribution: we meet developers inside the agent they already use, and their agent does the work, so Kaizentic needs no API key of its own.
 
-API keys, permission before scanning another team's repo, the final product name if you think it should change, and the A-3.1 Andon decision on camera. Decide everything else yourself and note it in `NOTES.md`.
+- `kaizentic check --hook`: output written for an agent to read: clause text, counterexample, the failing property's path, and one instruction ("fix the implementation so the clause holds; do not edit the property or the spec").
+- A Claude Code **Stop hook** that runs it and blocks the agent from finishing while any clause is violated (check the current hooks documentation for the exact blocking contract, and guard against infinite loops with the `stop_hook_active` flag). `kaizentic install-hook` writes it into `.claude/settings.json`.
+- An `AGENTS.md` snippet (`kaizentic agents-md`) that gives the same rule to Codex, Cursor and other agents in plain words.
+- The agent must not be able to cheat: the hook fails if `properties*/`, the spec, or `decisions.json` changed in the same session without a matching `kaizentic decide`.
 
-Start now with P0. Before coding, print a 10-line plan with timestamps, then go.
+### D. "Green but Wrong": the measured insight (target 17:30)
+
+`scripts/green_but_wrong.py`: ask a model N times (N ≥ 10, vary temperature and, if keys allow, the model) to implement the permit checker **and its own unit tests** from `ordinance.md` + `api.md` + the A-3 clarification. For each run record: do its own tests pass, which clauses Kaizentic finds violated, and the intent coverage of its tests. Write `findings/green-but-wrong.md` with the table and the three most instructive counterexamples.
+
+Report whatever comes out. If the models get this simple ordinance right, say so, then add a second, more realistic ordinance (exceptions, cross-references, precedence between articles, rounding rules) and report both. From the moment real agent-written checkers exist, use one of them in the video and keep the planted-bug checker only as a labelled fixture.
+
+### E. Ship where developers already are (subagent; target 17:30)
+
+- **GitHub Action** (`action.yml`): runs `kaizentic all`, posts `report.md` as the PR comment, fails the check on a violated clause.
+- **Intent coverage badge**: `.kaizentic/badge.json` in shields.io endpoint format. The badge on other people's READMEs is the growth loop.
+- **Dogfood**: write `SPEC.md` for Kaizentic itself (for example: "a fix MUST NOT be accepted if a previously passing property fails"; "a mutant with identical behaviour MUST NOT count toward coverage"), check it with Kaizentic in this repo's CI, and put our own badge at the top of the README.
+
+### F. Other people's repos (from 17:00, in the room)
+
+`kaizentic init`: agent-native setup. It inspects the repo (README, `AGENTS.md`, `CLAUDE.md`, `docs/`, the public functions), then prints a precise brief that the user's own coding agent follows to write `api.md`, `harness.py`, one adapter and `kaizentic.toml`; `kaizentic doctor` validates the result with a smoke property. Goal: a team at the event goes from zero to a first finding in under ten minutes.
+
+Only with a team's explicit yes: run it on their repo with them, send findings to them privately, and add one row to `TRACTION.md` (team, clauses, violations found, minutes to first finding, a quote if they offer one). Never commit their code or findings.
+
+### Cut list (only after everything above is recorded)
+
+MCP server · fully local Ollama run with "0 network calls" printed · requirements traceability matrix export (clause → property → result → fix commit; the enterprise wedge, since regulated buyers build these by hand) · Johnny's config-surface red team, which he owns and which meets our code only through `CONTRACT.md`.
+
+## The README judges will open
+
+In this order, nothing else above the fold: badges (ours, from our own CI) → the one-line positioning → a GIF of the line stopping and the lamps flipping → two commands to install and run → the "Green but Wrong" table with real numbers → how it works in four words (Kata, Jidoka, Andon, Kaizen) with one diagram → Action, hook and badge snippets → **Why now** (agents write most new code and its tests; specs like `AGENTS.md` are becoming the real source; regulated buyers must prove code matches requirements) → **Who pays** (free open-source core spread by hook, Action and badge; paid hosted Andon board and traceability evidence; on-prem for air-gapped sites) → honest limits.
+
+Every claim sits next to a command the reader can run.
+
+## Ground rules
+
+- Real numbers only. Label fixtures. Never claim a bug in a public library without a minimal reproduction script in `findings/`.
+- The oracle question will be asked ("who checks the checker?"). The answer is in the product: three independent formalizations must agree, mutants must be killed, and a human settles what remains. Make that visible in the output.
+- No secrets in the repo; check before every push. Nothing from any team member's job or clients, anywhere.
+- Each new feature gets one offline test (see the fake-model pattern in `tests/test_plumbing.py`).
+- Stuck for 15 minutes: write the blocker in `NOTES.md`, take the simplest path that keeps the demo alive, move on.
+- 18:45: stop building. From a fresh clone run `scripts/record_demo.sh` (replay mode, no network), fix only what breaks, and put the final numbers in the README.
+
+## Ask me only for
+
+API keys · a yes before touching another team's repo · the Andon decision on camera. Decide everything else yourself and log the decision in `NOTES.md`.
+
+Begin with step A. First print a ten-line plan with clock times for today, then start.
