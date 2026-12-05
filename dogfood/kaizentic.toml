@@ -1,0 +1,12 @@
+# Dogfood: Kaizentic checks Kaizentic. Run from this folder: `kaizentic all`
+# The implementation under test is the installed kaizentic package (adapters/kaizentic_self.py).
+spec = "SPEC.md"
+clause_prefix = "K"
+clauses = ".kaizentic/clauses.json"
+harness = "."
+properties = "properties_llm"     # model-generated (kaizentic formalize)
+mutants = "mutants_llm"           # model-generated (kaizentic mutate --generate)
+max_examples = 100
+
+[adapters]
+kaizentic = "adapters/kaizentic_self.py"

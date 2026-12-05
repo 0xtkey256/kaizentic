@@ -1,0 +1,137 @@
+# Kaizentic GitHub Action: CI for intent.
+#
+# Runs `kaizentic all` (properties per spec clause + spec mutation -> intent coverage) in your repo,
+# writes the report to the job summary, keeps ONE up-to-date PR comment, uploads .kaizentic/ as an
+# artifact, and stops the line (fails the step) when a clause is violated.
+#
+# The calling workflow needs these permissions for the PR comment:
+#
+#   permissions:
+#     contents: read
+#     pull-requests: write
+#
+# On pull requests from forks GITHUB_TOKEN is read-only: the comment is skipped with a warning and the
+# verdict still shows in the job summary.
+name: Kaizentic
+description: CI for intent - check code against every clause of its spec and score tests by intent coverage.
+author: Kaizentic
+branding:
+  icon: check-circle
+  color: red
+
+inputs:
+  working-directory:
+    description: Folder that contains the Kaizentic config (kaizentic.toml, api.md, harness.py, properties).
+    required: false
+    default: "."
+  config:
+    description: Path of the Kaizentic config, relative to working-directory.
+    required: false
+    default: kaizentic.toml
+  python-version:
+    description: Python version used to run Kaizentic and the properties.
+    required: false
+    default: "3.12"
+  comment:
+    description: On pull_request events, create or update one PR comment with the report ("true" / "false").
+    required: false
+    default: "true"
+
+outputs:
+  exit-code:
+    description: Exit code of `kaizentic all` (0 = line running, 1 = a clause is violated).
+    value: ${{ steps.run.outputs.exit-code }}
+  report:
+    description: Path of the Markdown report (the PR comment body).
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install Kaizentic
+      shell: bash
+      run: python -m pip install --disable-pip-version-check -q "${{ github.action_path }}"
+
+    - name: Run Kaizentic (check + mutate + report)
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        KAIZENTIC_CONFIG: ${{ inputs.config }}
+      run: |
+        set +e
+        kaizentic -c "$KAIZENTIC_CONFIG" all
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "report=$(pwd)/.kaizentic/report.md" >> "$GITHUB_OUTPUT"
+        echo "Kaizentic exit code: $code"
+
+    - name: Job summary
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [ -f .kaizentic/report.md ]; then
+          cat .kaizentic/report.md >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "Kaizentic produced no report (exit code ${{ steps.run.outputs.exit-code }})." >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: PR comment
+      if: ${{ inputs.comment == 'true' && (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        if [ ! -f .kaizentic/report.md ]; then
+          echo "::warning::No .kaizentic/report.md, skipping the PR comment"
+          exit 0
+        fi
+        marker='<!-- kaizentic -->'
+        body_file="$RUNNER_TEMP/kaizentic-comment.md"
+        { echo "$marker"; cat .kaizentic/report.md; } > "$body_file"
+        api="repos/$GITHUB_REPOSITORY/issues"
+        id=$(gh api --paginate "$api/$PR_NUMBER/comments" \
+               --jq ".[] | select(.body | startswith(\"$marker\")) | .id" 2>/dev/null | head -n 1) || id=""
+        if [ -n "$id" ]; then
+          jq -n --rawfile body "$body_file" '{body: $body}' \
+            | gh api -X PATCH "$api/comments/$id" --input - > /dev/null \
+            && echo "Updated PR comment $id" \
+            || echo "::warning::Could not update the PR comment (does the workflow grant pull-requests: write?)"
+        else
+          jq -n --rawfile body "$body_file" '{body: $body}' \
+            | gh api -X POST "$api/$PR_NUMBER/comments" --input - > /dev/null \
+            && echo "Created PR comment" \
+            || echo "::warning::Could not create the PR comment (does the workflow grant pull-requests: write?)"
+        fi
+
+    - name: Upload .kaizentic/
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: kaizentic
+        path: |
+          ${{ inputs.working-directory }}/.kaizentic/
+          !${{ inputs.working-directory }}/.kaizentic/cache/
+        include-hidden-files: true
+        if-no-files-found: warn
+
+    - name: Jidoka (stop the line on a violated clause)
+      shell: bash
+      run: |
+        code="${{ steps.run.outputs.exit-code }}"
+        if [ "$code" = "1" ]; then
+          echo "::error::Line stopped: a clause is violated (see the Kaizentic report in the job summary)"
+          exit 1
+        elif [ "$code" != "0" ]; then
+          echo "::error::Kaizentic failed to run (exit code $code)"
+          exit "${code:-2}"
+        fi
+        echo "Line running: no clause violated"
