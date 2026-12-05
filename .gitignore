@@ -1,0 +1,5 @@
+__pycache__/
+*.egg-info/
+.intentci/
+.hypothesis/
+.pytest_cache/

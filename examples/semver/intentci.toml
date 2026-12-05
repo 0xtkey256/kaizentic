@@ -1,0 +1,14 @@
+# Intent CI config for the SemVer demo. Run from this folder: `intentci all`
+spec = "spec_paraphrase.md"          # swap for the official SemVer text for the real demo
+clauses = ".intentci/clauses.json"
+harness = "."                        # folder with api.md + harness.py
+properties = "properties"
+mutants = "mutants"
+max_examples = 200
+
+[adapters]                            # implementations under test
+semver_py = "adapters/semver_py.py"
+semantic_version_py = "adapters/semantic_version_py.py"
+
+[suites]                              # existing tests to score against Intent CI
+unit_tests = "baseline_tests/test_*.py"
