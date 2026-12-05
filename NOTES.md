@@ -153,6 +153,12 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **Final video: Johnny 25 s + Taiki 55 s** (team's split): Johnny opens on his page (kaizentic.vercel.app) with
+  how we built it; Taiki shows Kaizentic on the board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes,
+  12 / 12). Taiki's part was cut to 108 words (46–53 s with the clicks). Johnny's text is 99 words, about 35–40 s
+  read normally, so PITCH.md offers a 69-word cut that keeps every claim; his numbers check out against
+  `.intent-ci/factory_eval.json` (6/6 each; 9.43 s vs 23.29 s per task = 2.47×). The one-story version moved to
+  "not used".
 - **More models on the coding-agent menu** (founder: "add other AI models on the drop down"): only the Claude CLI
   is reachable on this machine (no Ollama, Gemini, OpenAI or other keys), so the one model added for real is
   **Claude Fable 5.2**: 4 runs with the study's exact prompt and no clarification

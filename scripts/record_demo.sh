@@ -60,16 +60,14 @@ cat <<EOF
 
 Freeze check passed in $DEST.
 
-Shot list (90 s), the one-story version (PITCH.md has the words and the click-by-click checklist).
-Everything is on the website, https://0xtkey256.github.io/kaizentic/ : no terminal, no model calls on camera.
-  0:00   landing page: "AI coding agents pass their own tests and still build the wrong thing."
-  0:12   the 4 example cards: spec says "increased by 10%" -> the agent built x1.1, its 32 tests green
-         -> Kaizentic asked -> the agent fixed it
-  0:27   Live demo: the board on Haiku 5.5 run 1, "1 question for you"
-  0:40   click "Choose 1" (+10 points): Failing, with the failing example
-  0:52   click "Replay the agent's fix": Passing, the code change shown
-  1:02   landing page numbers: 7/12 on their own -> 12/12 through Kaizentic, 0 regressions
-  1:12   "The factory" (Johnny's dashboard): how we built it, one sentence
-  1:22   GitHub: Claude Code hook + GitHub Action; "Your spec is the source of truth; Kaizentic makes the agent prove it."
+Shot list (under 90 s): Johnny 0:00-0:25, Taiki 0:25-1:15 (PITCH.md has the words and the checklist).
+No terminal, no model calls on camera.
+  0:00   Johnny on https://kaizentic.vercel.app/ : the factory tunes per job; Opus for coding, local Qwen offline;
+         "We built Kaizentic with it."
+  0:25   Taiki on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1 : Haiku's own tests 32/32 green
+  0:34   the open sentence ("MUST be increased by 10%"): three checks disagree, so Kaizentic asks
+  0:52   click "Choose 1" (+10 points): Failing, with the failing example; the agent can't say done
+  1:00   click "Replay the agent's fix": Passing
+  1:05   "12 agents: 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12."
 Between takes: "Start over" on the board. Live on your own code: kaizentic andon (scripts/agent_demo.sh sets up a project).
 EOF
