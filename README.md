@@ -4,18 +4,26 @@
 [![intent coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/0xtkey256/kaizentic/badges/kaizentic.json)](https://github.com/0xtkey256/kaizentic/actions/workflows/kaizentic.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**AI coding agents pass their own tests and still build the wrong thing. Kaizentic checks the code against your
-spec, one sentence at a time.** When a sentence can mean two things, it asks you once instead of letting the agent
-guess. Until every sentence holds, the agent cannot say "done".
+AI coding agents pass their own tests and still build the wrong thing. **Kaizentic checks that code written by AI
+agents does what your spec says.** It tests the code against each sentence of the spec, asks you when a sentence can
+mean two things, and stops the agent from saying "done" until every sentence holds.
+
+| | |
+| --- | --- |
+| **Who it's for** | Teams whose AI coding agents build from a written spec: tickets, requirements, rules. |
+| **Where it runs** | Inside Claude Code, so the agent can't finish (a Stop hook), and on every pull request (a GitHub Action). |
+| **What's new** | It doesn't trust the agent's own tests. It writes 3 independent tests per sentence and asks you when they disagree. |
 
 > **Example.** The city's spec says the corner-lot limit "MUST be increased by 10%". An agent built ×1.1; the city
 > meant +10 points. The agent's own 32 tests were green. Kaizentic asked "+10 points or ×1.1?", the human clicked
 > once, and the agent had to fix the code. Across 12 coding agents: 7 of 12 right on their own, 12 of 12 through
 > Kaizentic, 0 regressions.
 
-**c0mpiled-15 · Software Factory.** Kaizentic is the intent stage of an agent software factory. We used it to build
-a product for YC's RFS **AI for Local Governments**: a zoning-permit checker that follows the city's ordinance
-clause by clause ([bare agents 7 / 12 correct, through Kaizentic 12 / 12](#before--after-the-bare-agent-vs-the-factory)).
+**c0mpiled-15 · Software Factory.** The product is **Kaizentic**. The zoning-permit checker is the demo spec we tested
+it on, a city ordinance for YC's RFS **AI for Local Governments**
+([bare agents 7 / 12 correct, through Kaizentic 12 / 12](#before--after-the-bare-agent-vs-the-factory)). The agent
+software factory (Layer 2 below, [its page](https://0xtkey256.github.io/kaizentic/factory/)) is how we built
+Kaizentic.
 
 **Live demo: [0xtkey256.github.io/kaizentic](https://0xtkey256.github.io/kaizentic/)**: pick any of the 16 recorded coding
 agent runs on the board (the study's 12 from Claude Haiku / Sonnet / Opus 5.5, plus 4 from Claude Fable 5.2 added

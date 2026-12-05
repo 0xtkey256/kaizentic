@@ -64,6 +64,11 @@ h1 .q { color: var(--indigo); }
 .exl { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
 .exc.bad .exl { color: var(--fail-fg); } .exc.ask .exl { color: var(--ask-fg); } .exc.ok .exl { color: var(--pass-fg); }
 .exa { align-self: center; color: var(--faint); font-size: 20px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 980px; margin: -10px 0 26px; }
+.facts div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; color: var(--ink-2); }
+.facts span { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--indigo); margin-bottom: 4px; }
+.exh { font-size: 13px; font-weight: 600; color: var(--mute); letter-spacing: .02em; margin: 0 0 8px; }
+@media (max-width: 900px) { .facts { grid-template-columns: 1fr; } }
 .exr { font-size: 15.5px; color: var(--ink-2); margin: 0 0 26px; }
 @media (max-width: 900px) { .ex { grid-template-columns: 1fr; } .exa { display: none; } }
 .shot { margin-top: 48px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--card);
@@ -156,7 +161,7 @@ footer a { color: var(--ink-2); }
       <a class="hide-s" href="#what">What it is</a>
       <a class="hide-s" href="#different">How it's different</a>
       <a class="hide-s" href="#results">Results</a>
-      <a class="hide-s" href="factory/">The factory</a>
+      <a class="hide-s" href="factory/">How we built it</a>
       <a href="https://github.com/0xtkey256/kaizentic">GitHub</a>
       <a class="btn primary sm" href="board/">Live demo <span class="arr">→</span></a>
     </div>
@@ -167,12 +172,19 @@ footer a { color: var(--ink-2); }
   <div class="wrap">
     <div class="eyebrow reveal">
       <span class="chip"><b>c0mpiled-15</b> · Software Factory</span>
-      <span class="chip">YC RFS · <b>AI for Local Governments</b></span>
+      <span class="chip">Demo spec · <b>a city zoning ordinance</b></span>
       <span class="chip">Open source · MIT</span>
     </div>
     <h1 class="reveal" style="--d:.05s">AI coding agents pass their own tests <span class="q">and still build the wrong thing.</span></h1>
-    <p class="lead reveal" style="--d:.1s"><b>Kaizentic checks the code against your spec, one sentence at a time.</b> When a sentence
-      can mean two things, it asks you once instead of letting the agent guess. Until every sentence holds, the agent cannot say "done".</p>
+    <p class="lead reveal" style="--d:.1s"><b>Kaizentic checks that code written by AI agents does what your spec says.</b> It tests the
+      code against each sentence of the spec, asks you when a sentence can mean two things, and stops the agent from saying "done"
+      until every sentence holds.</p>
+    <div class="facts reveal" style="--d:.11s">
+      <div><span>Who it's for</span>Teams whose AI coding agents build from a written spec: tickets, requirements, rules.</div>
+      <div><span>Where it runs</span>Inside Claude Code, so the agent can't finish, and on every pull request as a GitHub Action.</div>
+      <div><span>What's new</span>It doesn't trust the agent's own tests. It writes 3 independent tests per sentence and asks you when they disagree.</div>
+    </div>
+    <p class="exh reveal" style="--d:.115s">Example: our demo spec is a city's zoning ordinance (YC RFS · AI for Local Governments).</p>
     <div class="ex reveal" style="--d:.12s">
       <div class="exc"><span class="exl">1 · The spec says</span><q>On a corner lot, the coverage limit MUST be increased by 10%.</q></div>
       <span class="exa">→</span>
@@ -260,9 +272,9 @@ footer a { color: var(--ink-2); }
   <div class="wrap">
     <div class="kicker reveal">Where it sits in the factory</div>
     <h2 class="reveal">6 of the 8 lifecycle stages.</h2>
-    <p class="sub reveal">An agent software factory needs a stage that knows what the code is for. That is Kaizentic.
-      The factory we built it with, which refits an agent setup to each model, has its own page:
-      <a href="factory/">the factory dashboard</a>.</p>
+    <p class="sub reveal">An agent software factory needs a stage that knows what the code is for. That is Kaizentic, the
+      product. We built it with our own agent factory, which tests each model on each job and rewrites its setup to fit:
+      <a href="factory/">how we built it</a>.</p>
     <div class="stages">
       <div class="stage reveal"><b>01</b><span>Specification</span><small>Clauses, ambiguity found, one human answer</small></div>
       <div class="stage off reveal"><b>02</b><span>Architecture</span><small>Not covered</small></div>
@@ -307,7 +319,7 @@ kaizentic andon          <span class="c"># the board</span></pre>
     <span><b>Kaizentic</b> · agentic code, kaizen discipline</span>
     <a href="https://github.com/0xtkey256/kaizentic">GitHub</a>
     <a href="board/">Live demo</a>
-    <a href="factory/">The factory</a>
+    <a href="factory/">How we built it</a>
     <a href="https://github.com/0xtkey256/kaizentic/blob/main/LICENSE">MIT license</a>
     <span>Built at c0mpiled-15, Tokyo</span>
   </div>

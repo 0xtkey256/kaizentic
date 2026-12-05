@@ -5,14 +5,20 @@
 Team decision: Johnny opens with how we built it (the factory, on his page); Taiki shows what we built (Kaizentic,
 on the board). One example, numbers last. Target: under 90 s with a few seconds spare.
 
+**What the product is, in one sentence** (Sean's feedback: our product was unclear; he took the factory for it).
+Johnny ends on "our product, Kaizentic"; Taiki's first words say what it is:
+
+> *Kaizentic checks that code written by AI agents does what your spec says.* The factory is how we built it; the
+> zoning ordinance is the example.
+
 ### Johnny, 0:00–0:25, on https://kaizentic.vercel.app/
 
 > "Most teams tune their whole setup to one model. Our factory tunes it per job. Four AI subagents run coding,
 > hacking and trick-ticket tests on VMs. GBrain keeps the general rule from every mistake. Each job goes to the best
 > model, its setup rewritten to fit. Coding: Opus, same score as Neon, two and a half times faster. Offline: our
-> local Qwen, zero dollars. We built Kaizentic with it."
+> local Qwen, zero dollars. We built our product, Kaizentic, with it."
 
-69 words, 25–28 s. With Taiki's 46–53 s the video runs about 71–81 s.
+71 words, 25–28 s. With Taiki's 48–55 s the video runs about 73–83 s.
 
 The team chose this cut over Johnny's first draft (99 words, 35–40 s, which put the video at 85–90 s). The cut keeps
 every claim. The first draft, for reference:
@@ -28,16 +34,16 @@ average time per task in Round 1 is 9.43 s vs 23.29 s (2.47×, "two and a half t
 
 ### Taiki, 0:25–1:15, on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1
 
-108 words, 43–50 s of speech plus about 3 s waiting for the board, so 46–53 s.
+113 words, 45–52 s of speech plus about 3 s waiting for the board, so 48–55 s.
 
 | Time | On screen / click | Say |
 | --- | --- | --- |
-| 0:25 | The board on *Haiku 5.5 · run 1 · own tests 32/32*. Point at the menu, then the green **Passing**. | "Coding agents write the code and their own tests. Here Claude Haiku wrote a city's permit checker: 32 of 32 tests green." |
-| 0:34 | Point at the open sentence card (A-3.1, "MUST be increased by 10%") and its three checks. | "But the ordinance says the corner-lot limit MUST be increased by 10 percent. Plus ten points, or times one point one? Kaizentic checks the code against every sentence, with three independent tests each. Here they disagree, so it doesn't guess. It asks me." |
-| 0:52 | Click **Choose 1** (+10 points). About 1 s later the banner turns red: **Failing**, with the failing example. | "Plus ten points. Now the code fails, here's the example, and the agent can't say done." |
-| 1:00 | Click **Replay the agent's fix →**. About 1.5 s later: **Passing**, all 4 steps done, the code change shown. | "The agent fixes it. Every sentence holds." |
-| 1:05 | Hold on the green board. | "We gave this spec to 12 agents. 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12." |
-| ~1:13 | End. If there are seconds left: "Zero regressions." | |
+| 0:25 | The board on *Haiku 5.5 · run 1 · own tests 32/32*. Point at the menu, then the green **Passing**. | "Our product is Kaizentic. It checks that code written by AI agents does what your spec says. Here Claude Haiku wrote a city's permit checker. Its own tests: 32 of 32 green." |
+| 0:37 | Point at the open sentence card (A-3.1, "MUST be increased by 10%") and its three checks. | "But the ordinance says the corner-lot limit MUST be increased by 10 percent. Plus ten points, or times one point one? Kaizentic wrote three independent tests for that sentence. They disagree, so it doesn't guess. It asks me." |
+| 0:53 | Click **Choose 1** (+10 points). About 1 s later the banner turns red: **Failing**, with the failing example. | "Plus ten points. Now the code fails, here's the example, and the agent can't say done." |
+| 1:01 | Click **Replay the agent's fix →**. About 1.5 s later: **Passing**, all 4 steps done, the code change shown. | "The agent fixes it. Every sentence holds." |
+| 1:06 | Hold on the green board. | "We gave this spec to 12 agents. 5 guessed wrong, 4 with every test green. Through Kaizentic: 12 of 12." |
+| ~1:15 | End. If there are seconds left: "Zero regressions." | |
 
 Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent coverage, mutants. Say "sentence",
 "asks me", "can't say done".
@@ -56,6 +62,11 @@ Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent cov
 ---
 
 ## Tough judge Q&A (one-sentence answers)
+
+- **"So what is the product: the factory or Kaizentic?"**
+  > "Kaizentic is the product: it checks that code written by AI agents does what your spec says. The factory is how we built it, and the zoning ordinance is the example spec."
+- **"What would you add next?"** (Sean's suggestion, for the factory side)
+  > "A view for the CEO: cost and time per task across model generations, so you see whether things are getting better, what you are trading off, and where the bottleneck is. Today we record time per task (Opus 9.43 s vs Neon 23.29 s); cost per task is next."
 
 - **"How is this different from the agent's tests?"**
   > "The agent's tests check what the agent understood; ours are written separately from the spec, three per sentence, and checked against a reference, so a wrong guess shows up even when the agent's tests are green."

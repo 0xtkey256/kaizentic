@@ -153,6 +153,15 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **What the product is, said plainly** (Sean's feedback: the product was unclear; he asked "factory side?" about
+  our product). Three things looked like the product: the factory, Kaizentic, and the zoning checker the README
+  called "a product". Now one sentence is used everywhere: "Kaizentic checks that code written by AI agents does what
+  your spec says." The landing page and README open with it plus who it's for / where it runs / what's new; the
+  zoning ordinance is labelled "the demo spec"; the factory link reads "How we built it". In the video Johnny ends
+  on "our product, Kaizentic" and Taiki's first words are the sentence (113 words, 48–55 s).
+- **Next feature, from Sean** (factory side): a CEO view of cost and time per task across model generations, to see
+  whether things get better or worse, the trade-offs, and the bottleneck to buy for. We record time per task today
+  (`avg_latency_s` in `.intent-ci/factory_eval.json`); cost per task is not recorded yet. Not built today.
 - **Final video: Johnny 25 s + Taiki 55 s** (team's split): Johnny opens on his page (kaizentic.vercel.app) with
   how we built it; Taiki shows Kaizentic on the board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes,
   12 / 12). Taiki's part was cut to 108 words (46–53 s with the clicks). Johnny's text is 99 words, about 35–40 s
