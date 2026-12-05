@@ -1,8 +1,15 @@
-"""Isolated batch test execution in real Daytona cloud sandboxes (with local fallback).
+"""Isolated batch test execution for untrusted, model-written code (exploit PoCs, fixes, HumanEval).
 
-Designed for strict cost discipline: spins up ONE ephemeral Daytona VM per eval
-batch, runs every untrusted candidate snippet in its own timed subprocess inside
-the VM, and ALWAYS deletes the sandbox in `finally:` so zero idle credits burn.
+Backends, most isolated first:
+  1. Daytona cloud VM (DAYTONA_API_KEY): ONE ephemeral VM per eval batch, every snippet in its own timed
+     subprocess, the sandbox ALWAYS deleted in `finally:` so zero idle credits burn.
+  2. Docker container (docker CLI + a running daemon): no network, read-only root, all capabilities
+     dropped, no new privileges, unprivileged user, memory / CPU / process limits, no host folders mounted,
+     never pulls an image by itself (`docker pull python:3.12-slim` once, or set KAIZENTIC_SANDBOX_IMAGE).
+  3. This machine, ONLY when the caller passes allow_host=True or KAIZENTIC_ALLOW_HOST_EXEC=1.
+
+With none of them available the batch is refused, not run: a pickle gadget or a command-injection PoC
+written by a model (some of them abliterated) must never execute on a developer's laptop by accident.
 """
 
 from __future__ import annotations
@@ -10,6 +17,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,27 +99,113 @@ def run_batch_isolated(
     prefer_daytona: bool = True,
     key_file: str | Path | None = None,
     label: str = "eval",
+    allow_host: bool | None = None,
 ) -> dict[str, Any]:
-    """Run a batch of isolated Python verification scripts in a Daytona VM (or local sandbox fallback).
+    """Run a batch of untrusted Python verification scripts in the most isolated backend available.
 
-    Each task dict must have: `id` (str), `script` (str), optional `timeout_s` (int).
-    Returns `{backend, sandbox_id, host_info, elapsed_s, results: [{id, ok, elapsed_ms, error}]}`.
+    Daytona VM -> Docker container (no network) -> this machine (only with allow_host=True or
+    KAIZENTIC_ALLOW_HOST_EXEC=1) -> refused. Each task dict must have: `id` (str), `script` (str),
+    optional `timeout_s` (int). Returns `{backend, sandbox_id, host_info, elapsed_s, results:
+    [{id, ok, elapsed_ms, error}]}`; `daytona_fallback_reason` says why a more isolated backend was skipped.
     """
     t0 = time.perf_counter()
     if not tasks:
         return {"backend": "noop", "sandbox_id": None, "host_info": "", "elapsed_s": 0.0, "results": []}
 
+    reasons: list[str] = []
     api_key = _load_api_key(key_file) if prefer_daytona else None
     if api_key:
         try:
             return _run_in_daytona(tasks, api_key=api_key, label=label, t0=t0)
-        except Exception as exc:
-            # Never crash the whole eval run on transient cloud hiccup; record reason and fall back.
-            fallback = _run_local(tasks, t0=t0)
-            fallback["daytona_fallback_reason"] = str(exc)[:200]
-            return fallback
+        except Exception as exc:  # transient cloud hiccup: try the next isolated backend, never crash the eval
+            reasons.append(f"daytona: {str(exc)[:200]}")
+    elif prefer_daytona:
+        reasons.append("daytona: no DAYTONA_API_KEY")
 
-    return _run_local(tasks, t0=t0)
+    docker = _docker_bin()
+    if docker:
+        try:
+            return _with_reasons(_run_in_docker(tasks, docker=docker, t0=t0), reasons)
+        except Exception as exc:
+            reasons.append(f"docker: {str(exc)[:200]}")
+    else:
+        reasons.append("docker: no docker CLI or daemon")
+
+    if allow_host is None:
+        allow_host = os.environ.get("KAIZENTIC_ALLOW_HOST_EXEC", "") == "1"
+    if allow_host:
+        print("WARNING: running model-written code directly on this machine (no sandbox): "
+              + "; ".join(reasons), file=sys.stderr)
+        return _with_reasons(_run_local(tasks, t0=t0), reasons)
+    return _refused(tasks, t0=t0, reasons=reasons)
+
+
+def _with_reasons(res: dict[str, Any], reasons: list[str]) -> dict[str, Any]:
+    if reasons:
+        res["daytona_fallback_reason"] = "; ".join(reasons)[:400]
+    return res
+
+
+def _refused(tasks: list[dict[str, Any]], *, t0: float, reasons: list[str]) -> dict[str, Any]:
+    why = ("not run: no isolated backend (" + "; ".join(reasons) + "). Set DAYTONA_API_KEY or start Docker; "
+           "KAIZENTIC_ALLOW_HOST_EXEC=1 runs the model-written code on this machine instead")
+    return {
+        "backend": "refused",
+        "sandbox_id": None,
+        "host_info": "",
+        "elapsed_s": round(time.perf_counter() - t0, 2),
+        "results": [{"id": t["id"], "ok": False, "elapsed_ms": 0.0, "error": why} for t in tasks],
+        "daytona_fallback_reason": "; ".join(reasons)[:400],
+    }
+
+
+# ------------------------------------------------------------------ Docker
+DOCKER_IMAGE = "python:3.12-slim"
+# Runs inside the container: the harness and the batch arrive on stdin, nothing is mounted from the host.
+_DOCKER_BOOTSTRAP = (
+    "import json, pathlib, sys, tempfile; d = json.load(sys.stdin); "
+    "p = pathlib.Path(tempfile.mkdtemp()) / 'k_payload.json'; p.write_text(json.dumps(d['payload'])); "
+    "sys.argv = ['k_harness.py', str(p)]; exec(compile(d['harness'], 'k_harness.py', 'exec'))"
+)
+
+
+def _docker_bin() -> str | None:
+    """The docker CLI, if its daemon answers (KAIZENTIC_DOCKER_BIN overrides the binary)."""
+    exe = shutil.which(os.environ.get("KAIZENTIC_DOCKER_BIN", "docker"))
+    if not exe:
+        return None
+    try:
+        ok = subprocess.run([exe, "info", "--format", "{{.ServerVersion}}"], capture_output=True, text=True,
+                            timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return exe if ok else None
+
+
+def docker_command(docker: str, image: str) -> list[str]:
+    """`docker run` for untrusted code: no network, nothing mounted, nothing writable but a small /tmp."""
+    return [docker, "run", "--rm", "-i", "--pull", "never",
+            "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,nosuid,size=64m",
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
+            "--pids-limit", "128", "--memory", "512m", "--cpus", "1",
+            image, "python", "-c", _DOCKER_BOOTSTRAP]
+
+
+def _run_in_docker(tasks: list[dict[str, Any]], *, docker: str, t0: float) -> dict[str, Any]:
+    image = os.environ.get("KAIZENTIC_SANDBOX_IMAGE", DOCKER_IMAGE)
+    stdin = json.dumps({"harness": _REMOTE_HARNESS, "payload": {"tasks": tasks}})
+    proc = subprocess.run(docker_command(docker, image), input=stdin, capture_output=True, text=True,
+                          timeout=max(60, len(tasks) * 8 + 30))
+    if "__KAIZENTIC_BATCH_START__" not in (proc.stdout or ""):
+        raise RuntimeError(f"exit {proc.returncode}: {(proc.stderr or proc.stdout or '').strip()[-200:]}"
+                           + (f" (pull it once: docker pull {image})" if "No such image" in (proc.stderr or "") else ""))
+    return {
+        "backend": "docker",
+        "sandbox_id": None,
+        "host_info": f"{image} · no network · read-only",
+        "elapsed_s": round(time.perf_counter() - t0, 2),
+        "results": _parse_batch_output(proc.stdout or ""),
+    }
 
 
 def _run_in_daytona(
@@ -179,9 +273,9 @@ def _run_local(tasks: list[dict[str, Any]], *, t0: float) -> dict[str, Any]:
         )
         results = _parse_batch_output(proc.stdout or "")
     return {
-        "backend": "local_sandbox",
+        "backend": "host",
         "sandbox_id": None,
-        "host_info": f"Python {sys.version.split()[0]} · local",
+        "host_info": f"Python {sys.version.split()[0]} · this machine, not isolated",
         "elapsed_s": round(time.perf_counter() - t0, 2),
         "results": results,
     }

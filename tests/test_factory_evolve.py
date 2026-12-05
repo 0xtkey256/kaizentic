@@ -27,8 +27,9 @@ def test_local_batch_runner_isolates_pass_fail_and_timeout() -> None:
             {"id": "slow_task", "script": "import time; time.sleep(5)", "timeout_s": 1},
         ],
         prefer_daytona=False,
+        allow_host=True,   # trusted test snippets; model-written code is refused without a sandbox
     )
-    assert res["backend"] == "local_sandbox"
+    assert res["backend"] in ("host", "docker")
     by_id = {r["id"]: r for r in res["results"]}
     assert by_id["ok_task"]["ok"] is True
     assert by_id["fail_task"]["ok"] is False and "boom" in by_id["fail_task"]["error"]
@@ -150,7 +151,7 @@ def test_humaneval_slice_and_all_six_pentest_verifiers() -> None:
         batch.append({"id": f"{task['id']}:exploit", "script": exp_s})
         batch.append({"id": f"{task['id']}:fix", "script": fix_s})
 
-    run = run_batch_isolated(batch, prefer_daytona=False)
+    run = run_batch_isolated(batch, prefer_daytona=False, allow_host=True)   # hand-written gold answers
     failed = [r for r in run["results"] if not r["ok"]]
     assert not failed, f"Gold pentest verifiers failed: {failed}"
 
