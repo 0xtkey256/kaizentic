@@ -1,5 +1,9 @@
+.venv/
 __pycache__/
+*.pyc
 *.egg-info/
 .intentci/
+.intent-ci/trace*.jsonl
 .hypothesis/
 .pytest_cache/
+bench/results.json
