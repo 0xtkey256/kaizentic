@@ -147,6 +147,9 @@ and are unchanged.
   camera); the page never contains it, so an agent that fetches the page cannot decide. The Stop hook also flags
   an agent that calls `/api/decide`, like it flags `kaizentic decide`. Inputs are validated, no shell, one job at
   a time, localhost only, Host and Origin checked.
+- **README names the hackathon frame** (checked against the c0mpiled-15 rules): the Software Factory theme, the RFS
+  (AI for Local Governments; AI for Air-Gapped Environments as supported, not measured) and the 6 of 8 lifecycle
+  stages Kaizentic covers, with the 2 it does not.
 - **Video gauges use real numbers**: `agent_demo.sh` measures intent coverage of the agent's own tests with the
   recorded spec mutants (92.9% vs 92.9% for the haiku checker), instead of leaving the gauges empty.
 - **No Claude co-author lines** in this repo's commits (founder's request). New commits carry none. With the

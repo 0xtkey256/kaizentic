@@ -8,6 +8,10 @@
 the spec the code was written from, stops the line when a clause is violated, and asks a human only when the
 spec itself can be read two ways.
 
+**c0mpiled-15 · Software Factory.** Kaizentic is the intent stage of an agent software factory. We used it to build
+a product for YC's RFS **AI for Local Governments**: a zoning-permit checker that follows the city's ordinance
+clause by clause ([bare agents 7 / 12 correct, through Kaizentic 12 / 12](#before--after-the-bare-agent-vs-the-factory)).
+
 ![Andon board: the line stops on violated clauses, a human answers the ambiguous one, each fix flips a lamp green](docs/andon.gif)
 
 <sub>`kaizentic andon`: click a clause to see its checks, the failing example and the fix; pick the meaning of an ambiguous sentence with one click (the link it prints carries a key, so only the human who started the board can decide). Recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): `scripts/make_readme_gif.sh`.</sub>
@@ -18,6 +22,23 @@ cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh    # offline: replay
 ```
 
 <sub>Python 3.11+ (the macOS system `python3` is 3.9). No API key needed: replay serves the recorded model output.</sub>
+
+## Where it sits in the factory
+
+| Software lifecycle stage | What Kaizentic does | Command |
+| --- | --- | --- |
+| 01 Specification & requirements | Splits the spec into numbered clauses and finds the sentences that can be read two ways; a human answers once | `kaizentic split` · the board or `kaizentic decide` |
+| 03 Code generation & AI agents | Claude Code Stop hook: the agent cannot say "done" while a clause is violated, and it gets the failing example | `kaizentic install-hook` |
+| 04 Testing & QA | 3 independent property tests per clause, validated on a reference; intent coverage measured with spec mutants | `kaizentic formalize` · `check` · `mutate` |
+| 05 Code review & security | GitHub Action: one verdict per clause in the PR comment, fails on a violated clause. The factory shield scans the agent / MCP / CI surface and pins MCP tool schemas | `uses: 0xtkey256/kaizentic@main` · `kaizentic scan` · `pin` |
+| 07 Operations & monitoring | Live, clickable Andon board and the Kaizen log of every decision and fix | `kaizentic andon` |
+| 08 Maintenance | Every human answer becomes a permanent regression test and a line in `spec.clarifications.md`; a repair is kept only if nothing regresses | `kaizentic repair` |
+
+Not covered: 02 architecture & design, 06 deployment.
+
+**Air-gapped sites** (RFS: AI for Air-Gapped Environments): Kaizentic can use a local model
+(`KAIZENTIC_PROVIDER=ollama`), CI never calls a model, and the board needs no network. Supported, not yet
+measured: every number in this README comes from Claude models.
 
 ## Green but Wrong: what we measured
 
