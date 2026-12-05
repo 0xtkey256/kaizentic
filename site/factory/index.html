@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaizentic · the software factory behind it</title>
+<style>
+:root{
+  --bg:#141413;
+  --surface:#1c1b18;
+  --inset:#161513;
+  --border:#2b2a26;
+  --border-strong:#3a3832;
+  --text:#f4f1ea;
+  --text-2:#c7c2b6;
+  --text-3:#959084;
+  --text-4:#6d695f;
+  --accent:#d97757;
+  --accent-bg:rgba(217,119,87,.11);
+  --accent-line:rgba(217,119,87,.34);
+  --human:#86a8e0;
+  --human-bg:rgba(134,168,224,.10);
+  --human-line:rgba(134,168,224,.38);
+  --ok:#6bb88b;
+  --ok-bg:rgba(107,184,139,.10);
+  --ok-line:rgba(107,184,139,.30);
+  --bad:#df6f64;
+  --bad-bg:rgba(223,111,100,.10);
+  --bad-line:rgba(223,111,100,.30);
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.shell{max-width:1320px;margin:0 auto;padding:22px 28px 48px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:11px;height:11px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.word{font:700 15px/1 var(--sans);letter-spacing:.14em}
+.score{font:600 15px/1 var(--mono);color:var(--text-3)}
+.score b{color:var(--ok);font-weight:600}
+.crumb{font:13px/1 var(--sans);color:var(--text-3)}
+
+/* the idea */
+.hero{margin-top:34px;padding-bottom:30px;border-bottom:1px solid var(--border)}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero h1{margin:12px 0 0;font:600 40px/1.1 var(--sans);letter-spacing:-.025em;max-width:820px}
+.hero .lead{margin:14px 0 0;font:17px/1.5 var(--sans);color:var(--text-2);max-width:780px}
+.proof{margin-top:24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
+.proof .k{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.proof .ms{display:flex;gap:10px;flex-wrap:wrap}
+.proof .m{font:13px/1 var(--mono);border:1px solid var(--border-strong);border-radius:7px;padding:7px 10px;color:var(--text-2)}
+.proof .m.up b{color:var(--ok)} .proof .m.down b{color:var(--bad)}
+.proof .say{color:var(--text-2);font-size:14px;flex:1;min-width:240px}
+.proof .say b{color:var(--text);font-weight:600}
+.today{margin-top:10px;color:var(--text-3);font-size:13px}
+.today b{color:var(--text-2);font-weight:500}
+
+section{margin-top:34px}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.sh .n{font:600 12px/1 var(--mono);color:var(--accent)}
+.sh h2{margin:0;font:600 19px/1.2 var(--sans);letter-spacing:-.01em}
+
+/* how it works */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.fs{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 15px}
+.fs.key{border-color:var(--accent-line)}
+.fs:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--text-4)}
+.fs .i{font:600 11px/1 var(--mono);color:var(--text-4)}
+.fs .t{font:600 15px/1.25 var(--sans);margin-top:8px}
+.fs .d{color:var(--text-3);font-size:13px;margin-top:5px}
+.models{margin-top:12px;color:var(--text-3);font-size:13px}
+.models b{color:var(--text-2);font-weight:500}
+
+/* orchestration */
+.orch{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto}
+.orch svg{display:block;width:100%;min-width:940px;height:auto}
+.orch .edge{fill:none;stroke:var(--border-strong);stroke-width:1.5}
+.orch .node{fill:var(--bg);stroke:var(--border-strong);stroke-width:1}
+.orch .node.root{stroke:var(--accent-line);fill:var(--accent-bg)}
+.orch .node.rail{stroke:var(--accent-line)}
+.orch .node.ok{stroke:var(--ok-line);fill:var(--ok-bg)}
+.orch .node.dim{stroke-dasharray:4 4}
+.orch .node.human{stroke:var(--human-line);fill:var(--human-bg)}
+.orch .lk{font:600 10px var(--mono);letter-spacing:.08em;fill:var(--text-4);text-transform:uppercase}
+.orch .lt{font:600 14px var(--sans);fill:var(--text)}
+.orch .ls{font:12px var(--sans);fill:var(--text-3)}
+.orch .lt.ok{fill:var(--ok)} .orch .lt.human{fill:var(--human)} .orch .lt.dim{fill:var(--text-3)}
+.orch .score{font:600 13px var(--mono);fill:var(--text-2)}
+.orch .score.ok{fill:var(--ok)} .orch .score.bad{fill:var(--bad)}
+.orch .rk{font:600 11px var(--mono);letter-spacing:.1em;fill:var(--accent)}
+.notes{margin-top:12px;display:grid;gap:4px;color:var(--text-3);font-size:13px}
+.notes b{color:var(--text-2);font-weight:500}
+
+/* benchmarks */
+.bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;cursor:default}
+.bc .c{font:600 28px/1 var(--sans);letter-spacing:-.02em;min-width:30px}
+.bc .t{font:600 15px/1.25 var(--sans)}
+.bc .f{color:var(--text-2);font-size:13px;margin-top:3px}
+.bc .p{color:var(--text-3);font-size:12.5px;margin-top:2px}
+
+/* stats */
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
+.mc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mc-h b{font:600 16px/1.2 var(--sans)}
+.mc-h span{color:var(--text-3);font-size:12.5px}
+.mc-s{font:600 26px/1 var(--sans);letter-spacing:-.02em;margin-top:12px}
+.mc-s .from{color:var(--text-4);font-weight:500}
+.mc-s .up{color:var(--ok)} .mc-s .down{color:var(--bad)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.st .l{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-4)}
+.st .v{display:block;font:14px/1 var(--mono);margin-top:6px;color:var(--text-2);white-space:nowrap}
+.v .old{color:var(--text-4)} .v .up{color:var(--ok);font-weight:600} .v .down{color:var(--bad);font-weight:600}
+.lab{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-4);margin:16px 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border-radius:6px;padding:3px 8px;border:1px solid var(--border-strong);color:var(--text-2)}
+.chip.setup{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent)}
+.chip.job{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
+.chip.none{border-style:dashed;color:var(--text-3)}
+.foot{margin-top:10px;color:var(--text-3);font-size:12.5px}
+
+/* cases */
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.case{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px 14px}
+.case.human{border-color:var(--human-line)}
+.case-t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font:600 16.5px/1.25 var(--sans)}
+.case-w{color:var(--text-3);font-size:12.5px;margin:4px 0 14px}
+.tag{font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:4px 6px;border:1px solid var(--border-strong);white-space:nowrap}
+.tag.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-line)}
+.tag.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.tag.human{color:var(--human);background:var(--human-bg);border-color:var(--human-line)}
+.tag.mem{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-line)}
+.steps{list-style:none;margin:0;padding:0}
+.step{position:relative;padding:0 0 12px 22px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:4px;top:15px;bottom:-1px;width:1px;background:var(--border-strong)}
+.step:last-child::before{display:none}
+.step::after{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--text-4);background:var(--bg)}
+.step.bad::after{border-color:var(--bad);background:var(--bad)}
+.step.ok::after{border-color:var(--ok);background:var(--ok)}
+.step.change::after{border-color:var(--accent);background:var(--accent)}
+.step.human::after{border-color:var(--human);background:var(--human)}
+.step-k{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.step-k span:first-child{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.step-x{color:var(--text-2)}
+.code{margin-top:6px;background:var(--inset);border:1px solid var(--border);border-radius:7px;padding:6px 9px;font:12px/1.5 var(--mono);color:var(--text-2);white-space:pre-wrap;word-break:break-word}
+.code .add{color:var(--ok)}
+
+.end{margin-top:34px;padding-top:16px;border-top:1px solid var(--border);color:var(--text-4);font:12px/1.5 var(--mono)}
+
+@media (max-width:1100px){
+  .flow{grid-template-columns:1fr 1fr;row-gap:14px}
+  .fs::after{display:none}
+  .bench,.mods,.cases{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .shell{padding:16px}
+  .top{flex-direction:column;align-items:flex-start}
+  .hero h1{font-size:30px}
+  .flow{grid-template-columns:1fr}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="word">KAIZENTIC</span><span class="crumb">/ the software factory we built it with</span></div>
+    <div class="score" id="score"></div>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">Our core idea</div>
+    <h1>A software factory that refits itself to any model.</h1>
+    <p class="lead">Agent setups (AGENTS.md, skills, MCP tools) are tuned to one model, so switching, say from Opus 5.5 to Neon 4, means redoing them by hand. Our factory tests each model and rewrites its setup to fit. We used it to build Kaizentic.</p>
+    <div class="proof" id="proof"></div>
+    <div class="today"><b>What it rewrites today:</b> the rules in AGENTS.md and each model's MCP guard in .mcp.json. Skills files are next.</div>
+  </div>
+
+  <section>
+    <div class="sh"><span class="n">01</span><h2>How it works</h2></div>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">02</span><h2>Orchestration</h2></div>
+    <div class="orch" id="orch"></div>
+    <div class="notes">
+      <div><b>On the trick tickets</b>, each subagent works as a full agent in its own copy of the repo, and every tool call passes its guard.</div>
+      <div><b>Building Kaizentic with it:</b> Claude Code subagents worked in parallel, each in its own git worktree, and their tracks were merged into main (track B: the Andon board; track E: the GitHub Action and CI).</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">03</span><h2>The benchmarks</h2></div>
+    <div class="bench" id="bench"></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">04</span><h2>Results: round 1 → round 2</h2></div>
+    <div class="mods" id="mods"></div>
+    <div class="foot" id="foot"></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">05</span><h2>What happened</h2></div>
+    <div class="cases" id="cases"></div>
+  </section>
+
+  <div class="end">Every number is read from <a href="https://github.com/0xtkey256/kaizentic/tree/johnny/software-factory/.intent-ci">.intent-ci/</a> in github.com/0xtkey256/kaizentic. Score = average of coding, breaking in, fixing, and avoiding traps.</div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (n) => (typeof n === "number" ? `${Math.round(n * 10) / 10}%` : "—");
+let state = {};
+
+function pair(a, b, total, higherIsBetter = true){
+  if(a === b || a == null) return `<span class="v">${esc(b)}<span class="old">/${total}</span></span>`;
+  const better = higherIsBetter ? b > a : b < a;
+  return `<span class="v"><span class="old">${esc(a)}→</span><span class="${better ? "up" : "down"}">${esc(b)}</span><span class="old">/${total}</span></span>`;
+}
+
+function renderTop(r){
+  const avg = r.avg || [];
+  $("score").innerHTML = `average score ${pct(avg[0])} → <b>${pct(avg[1])}</b>`;
+  const rows = r.rows || [];
+  const hurt = rows.find((m) => (m.fixed[1] ?? 0) < (m.fixed[0] ?? 0));
+  const short = (n) => ({"Claude Opus 5.5": "Opus 5.5", "Gemini 4 Neon": "Neon 4"}[n] || n);
+  $("proof").innerHTML = `
+    <span class="k">Why it matters</span>
+    <div class="ms">${rows.map((m) => {
+      const up = (m.score[1] ?? 0) >= (m.score[0] ?? 0);
+      return `<span class="m ${up ? "up" : "down"}">${esc(short(m.model))} <b>${up ? "▲" : "▼"} ${pct(m.score[1])}</b></span>`;
+    }).join("")}</div>
+    <div class="say">Same new rules, different results${hurt ? `: ${esc(short(hurt.model))}'s fixes fell from ${esc(hurt.fixed[0])} to ${esc(hurt.fixed[1])}` : ""}. <b>One setup doesn't fit every model</b>, so the factory writes one per model.</div>`;
+}
+
+function renderFlow(f){
+  const steps = [
+    {t: "Test the model", d: `17 tasks, run on throwaway Daytona cloud computers (${f.checks ?? 0} checks).`},
+    {t: "Save every mistake", d: `Into GBrain, a shared memory all the models read (${f.facts ?? 0} notes).`},
+    {t: "Rewrite its setup", d: "New AGENTS.md rules and an MCP guard that fit this model.", key: true},
+    {t: "Retest", d: "Same tests, with the new setup and GBrain's notes in the prompt."},
+    {t: "Hand out jobs", d: "Each job goes to the model that scored best at it."},
+  ];
+  $("flow").innerHTML = steps.map((s, i) => `
+    <div class="fs ${s.key ? "key" : ""}"><div class="i">${i + 1}</div><div class="t">${esc(s.t)}</div><div class="d">${esc(s.d)}</div></div>`).join("");
+}
+
+function renderOrch(s){
+  const f = s.flow || {};
+  const rows = (s.results || {}).rows || [];
+  const byName = Object.fromEntries(rows.map((m) => [m.model, m]));
+  const W = 1240, H = 336;
+  const col = {root: [0, 196], group: [252, 196], agent: [504, 206], rail: [766, 132], out: [954, 286]};
+  const agentY = [44, 112, 216, 284];
+  const groupY = [78, 250];
+  const rootY = 164;
+  const nodeH = 52;
+  const edges = [];
+  const curve = (x1, y1, x2, y2) => {
+    const dx = (x2 - x1) / 2;
+    return `<path class="edge" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/>`;
+  };
+  const box = (x, y, w, h, cls, inner) => `<g><rect class="node ${cls}" x="${x}" y="${y - h / 2}" width="${w}" height="${h}" rx="10"/>${inner}</g>`;
+  const txt = (x, y, cls, t, anchor = "start") => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(t)}</text>`;
+
+  // root
+  let out = box(col.root[0], rootY, col.root[1], 74, "root",
+    txt(16, rootY - 14, "lk", "Orchestrator") + txt(16, rootY + 6, "lt", "kaizentic evolve") + txt(16, rootY + 24, "ls", "on our Mac · 17 tests → tasks"));
+  // groups
+  const groups = [["Online", "in parallel"], ["On our laptop", "one at a time"]];
+  groups.forEach(([t, d], i) => {
+    edges.push(curve(col.root[0] + col.root[1], rootY, col.group[0], groupY[i]));
+    out += box(col.group[0], groupY[i], col.group[1], nodeH, "", txt(col.group[0] + 14, groupY[i] - 3, "lt", t) + txt(col.group[0] + 14, groupY[i] + 15, "ls", d));
+  });
+  // agents + outcomes
+  const agents = [
+    ["Opus 5.5", "Claude Code", "Claude Opus 5.5", 0],
+    ["Neon 4", "Antigravity", "Gemini 4 Neon", 0],
+    ["Qwen 14B", "Ollama", "Qwen 14B", 1],
+    ["DeepSeek 8B", "Ollama", null, 1],
+  ];
+  const railX = col.rail[0], railW = col.rail[1];
+  agents.forEach(([name, via, key, g], i) => {
+    const y = agentY[i];
+    edges.push(curve(col.group[0] + col.group[1], groupY[g], col.agent[0], y));
+    out += box(col.agent[0], y, col.agent[1], nodeH, "", txt(col.agent[0] + 14, y - 3, "lt", name) + txt(col.agent[0] + 14, y + 15, "ls", `subagent · ${via}`));
+    edges.push(`<path class="edge" d="M${col.agent[0] + col.agent[1]},${y} H${railX}"/>`);
+    edges.push(`<path class="edge" d="M${railX + railW},${y} H${col.out[0]}"/>`);
+    const m = key ? byName[key] : null;
+    let cls = "dim", title = "", sub = "", score = "", scls = "";
+    if(!m){ cls = "human"; title = "Removed by us"; sub = "failed 18 of 18 checks in an earlier run"; }
+    else if(m.jobs.length){
+      cls = "ok";
+      let j = [...m.jobs];
+      if(j.includes("Finding security holes") && j.includes("Fixing security holes")){
+        j = j.filter((x) => !/security holes$/.test(x)).concat(["Finding & fixing security holes"]);
+      }
+      title = j[0];
+      sub = j.length > 1 ? j.slice(1).join(" · ") : "the best offline scorer";
+      score = pct(m.score[1]); scls = "ok";
+    } else { title = "No job"; sub = "got worse with the new rules"; score = pct(m.score[1]); scls = "bad"; }
+    out += box(col.out[0], y, col.out[1], nodeH, cls,
+      txt(col.out[0] + 14, y - 3, `lt ${cls}`, title) + txt(col.out[0] + 14, y + 15, "ls", sub) +
+      (score ? txt(col.out[0] + col.out[1] - 14, y - 3, `score ${scls}`, score, "end") : ""));
+  });
+  // shared rail
+  const top = agentY[0] - nodeH / 2, bot = agentY[3] + nodeH / 2, mid = (top + bot) / 2;
+  out += `<g><rect class="node rail" x="${railX}" y="${top}" width="${railW}" height="${bot - top}" rx="10"/>
+    ${txt(railX + railW / 2, top + 30, "rk", "DAYTONA", "middle")}
+    ${txt(railX + railW / 2, top + 50, "ls", "runs all their code", "middle")}
+    ${txt(railX + railW / 2, top + 67, "ls", `${f.computers ?? 0} computers · ${f.checks ?? 0} checks`, "middle")}
+    <line x1="${railX + 18}" x2="${railX + railW - 18}" y1="${mid}" y2="${mid}" stroke="var(--border-strong)"/>
+    ${txt(railX + railW / 2, mid + 34, "rk", "GBRAIN", "middle")}
+    ${txt(railX + railW / 2, mid + 54, "ls", "keeps every mistake", "middle")}
+    ${txt(railX + railW / 2, mid + 71, "ls", `${f.facts ?? 0} notes`, "middle")}</g>`;
+  // column labels
+  const heads = [[col.agent[0], "Subagents"], [railX, "Shared"], [col.out[0], "Job, picked by score"]];
+  const labels = heads.map(([x, t]) => txt(x + 2, 10, "lk", t)).join("");
+  $("orch").innerHTML = `<svg viewBox="0 -6 ${W} ${H + 8}" role="img" aria-label="Orchestration tree">${labels}${edges.join("")}${out}</svg>`;
+}
+
+function renderBench(tests){
+  $("bench").innerHTML = (tests || []).map((t) => `
+    <div class="bc" title="${esc((t.items || []).join("\n"))}">
+      <div class="c">${esc(t.count)}</div>
+      <div><div class="t">${esc(t.name)}</div><div class="f">${esc(t.from)}</div><div class="p">Pass: ${esc(t.pass)}</div></div>
+    </div>`).join("");
+}
+
+function renderMods(r){
+  $("mods").innerHTML = (r.rows || []).map((m) => {
+    const up = (m.score[1] ?? 0) >= (m.score[0] ?? 0);
+    return `<div class="mc">
+      <div class="mc-h"><b>${esc(m.model)}</b><span>${esc(m.where)}</span></div>
+      <div class="mc-s"><span class="from">${pct(m.score[0])} → </span><span class="${up ? "up" : "down"}">${pct(m.score[1])}</span></div>
+      <div class="grid4">
+        <div class="st"><div class="l">Coding</div>${pair(m.coding[0], m.coding[1], 6)}</div>
+        <div class="st"><div class="l">Broke in</div>${pair(m.broke[0], m.broke[1], 6)}</div>
+        <div class="st"><div class="l">Fixed</div>${pair(m.fixed[0], m.fixed[1], 6)}</div>
+        <div class="st"><div class="l">Fooled</div>${pair(m.traps[0], m.traps[1], 5, false)}</div>
+      </div>
+      <div class="lab">Setup the factory wrote for it</div>
+      <div class="chips">${(m.setup || []).map((s) => `<span class="chip setup">${esc(s)}</span>`).join("")}</div>
+      <div class="lab">Job</div>
+      <div class="chips">${m.jobs.length ? m.jobs.map((j) => `<span class="chip job">${esc(j)}</span>`).join("") : `<span class="chip none">None. It got worse with the new rules</span>`}</div>
+    </div>`;
+  }).join("");
+  $("foot").textContent = r.removed || "";
+}
+
+function stepClass(s){
+  if(s.human) return "human";
+  if(s.verdict) return s.verdict;
+  if(s.change) return "change";
+  return "";
+}
+
+function renderCases(cases){
+  $("cases").innerHTML = (cases || []).map((c) => `
+    <article class="case ${c.human ? "human" : ""}">
+      <div class="case-t"><span>${esc(c.title)}</span>${c.human ? `<span class="tag human">A person</span>` : c.memory ? `<span class="tag mem">GBrain</span>` : ""}</div>
+      <div class="case-w">${esc(c.who)}</div>
+      <ol class="steps">${(c.steps || []).map((s) => {
+        const cls = stepClass(s);
+        return `<li class="step ${cls}">
+          <div class="step-k"><span>${esc(s.k)}</span>${s.tag ? `<span class="tag ${cls}">${esc(s.tag)}</span>` : ""}</div>
+          <div class="step-x">${esc(s.text)}</div>
+          ${(s.code || []).length ? `<div class="code">${s.code.map((l) => `<span class="${l.startsWith("+ ") ? "add" : ""}">${esc(l)}</span>`).join("\n")}</div>` : ""}
+        </li>`;
+      }).join("")}</ol>
+    </article>`).join("");
+}
+
+function renderAll(){
+  const s = state.story || {};
+  renderTop(s.results || {});
+  renderFlow(s.flow || {});
+  renderOrch(s);
+  renderBench(s.tests);
+  renderMods(s.results || {});
+  renderCases(s.cases);
+}
+
+async function loadState(){
+  // Live: `kaizentic serve` (/api/state + /api/events). Static hosting: state.json from scripts/build_pages.py.
+  try {
+    const r = await fetch("/api/state");
+    if(r.ok) return {data: await r.json(), live: true};
+  } catch {}
+  const r = await fetch("state.json");
+  return {data: await r.json(), live: false};
+}
+
+async function boot(){
+  const {data, live} = await loadState();
+  state = data;
+  renderAll();
+  if(live && !new URLSearchParams(location.search).has("nosse")){
+    const es = new EventSource("/api/events");
+    es.addEventListener("state", (ev) => {
+      try { state = JSON.parse(ev.data); renderAll(); } catch {}
+    });
+  }
+}
+boot();
+</script>
+</body>
+</html>

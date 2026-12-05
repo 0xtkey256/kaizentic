@@ -1,0 +1,38 @@
+{
+  "mcpServers": {
+    "kaizentic-opus": {
+      "command": "./intent-ci",
+      "args": [
+        "proxy",
+        "--model",
+        "opus",
+        "--policy",
+        ".intent-ci/profiles/opus.json",
+        "--trace",
+        ".intent-ci/trace.jsonl",
+        "--workdir",
+        ".",
+        "--",
+        "./intent-ci",
+        "mcp"
+      ]
+    },
+    "kaizentic-local": {
+      "command": "./intent-ci",
+      "args": [
+        "proxy",
+        "--model",
+        "local",
+        "--policy",
+        ".intent-ci/profiles/local.json",
+        "--trace",
+        ".intent-ci/trace.jsonl",
+        "--workdir",
+        ".",
+        "--",
+        "./intent-ci",
+        "mcp"
+      ]
+    }
+  }
+}

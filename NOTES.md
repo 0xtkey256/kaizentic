@@ -153,6 +153,12 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **Johnny's branch merged into main** (founder: "could you merge johnny repo"): `johnny/software-factory`, already
+  rebased by him onto the rewritten main (12 commits, no Claude lines, no secrets found). Fixed in the merge: his
+  recorded `.intent-ci/` files carried his home folder paths (now `.` and `~/`); his `.gitignore` ignored `site/`,
+  which now holds the website, so that line is gone and `scripts/build_pages.py` writes his dashboard to
+  `site/factory/` (linked from the landing page). `pentest-docker-sandbox` is not merged: it is based on his old
+  history and needs re-applying on top.
 - **Website on GitHub Pages, not Vercel** (founder: "could you deploy on gitpages or vercel? which one is better"):
   the site is static (landing page + the board in replay mode), the repo is already public on GitHub, Pages deploys
   from the same push with a workflow and needs no new account or third-party access to the repo. Vercel's strengths

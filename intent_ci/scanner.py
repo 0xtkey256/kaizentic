@@ -179,7 +179,8 @@ def _scan_mcp_json(rel: str, text: str, findings: list[Finding]) -> list[str]:
                     )
                 )
 
-        if "intent_ci" not in joined and "mcp_proxy" not in joined:
+        wrapped = "intent_ci" in joined or "mcp_proxy" in joined or (" proxy " in f" {joined} " and ("intent-ci" in joined or "kaizentic" in joined))
+        if not wrapped:
             findings.append(
                 Finding(
                     severity="LOW",

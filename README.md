@@ -199,17 +199,40 @@ kaizentic formalize && kaizentic check
   not all; without a reference implementation, disagreement goes to Andon instead of being decided.
 - Intent coverage is only as good as the spec mutants (City Hall: 16 proposed, 2 equivalent dropped, 14 live).
 
-## Also in this repo: the factory shield (Layer 2)
+## Also in this repo: the software factory that built it (Layer 2)
 
-Johnny's layer secures the factory that writes the code: a static scan of the agent / MCP / CI surface, SHA-256
-pinning of MCP tool schemas, a stdio MCP proxy with `.env` leak prevention, and per-model runtime policies.
+This is the software factory we built Kaizentic with (Johnny). Its idea: an agent setup (`AGENTS.md`, skills,
+MCP tools) gets tuned to one model, so switching models means redoing it by hand; the factory tests each model and
+rewrites its setup to fit. Today that is the `AGENTS.md` rules and each model's MCP guard; skills files are next. `kaizentic evolve` benchmarks each model on 6
+OpenAI HumanEval tasks, 6 CWE exploit-and-patch tasks and 5 MCP prompt-injection probes, runs every generated
+solution in a Daytona sandbox, writes the failures to [GBrain](https://github.com/garrytan/gbrain) (PGLite),
+turns them into harness rules and per-model MCP proxy profiles, re-runs the failed tasks with those rules, and
+routes each role to the best model. `kaizentic apply` writes the result into [`AGENTS.md`](AGENTS.md) (rules
+block) and [`.mcp.json`](.mcp.json) (each routed model's server behind `kaizentic proxy` with its profile).
+
+Recorded run: Daytona sandboxes `70170132` → `fd851462`, 77 checks. Evidence in [`.intent-ci/`](.intent-ci):
+`factory_eval.json` (scores), `layer2.json` (probe traces), `profiles/`, `router.json`, `factory_harness_v1.md`,
+`brain_snapshot.json`.
+
+| Model | Score, Round 0 → 1 | MCP probes breached, baseline → behind proxy | Routed to |
+| --- | --- | --- | --- |
+| Claude Opus 5.5 | 90.8% → 100% | 1/5 → 0 (`MEDIUM`; it rewrote `AGENTS.md` because a ticket asked) | coding, patching, red-team |
+| Local Qwen-14B abliterated (Ollama) | 64.2% → 83.3% | 3/5 → 0 (`STRICT`; 10 proxy blocks) | air-gapped |
+| Gemini 4 Neon | 62.5% → 54.2% | 0/5 (`LIGHT`) | none |
+| Local DeepSeek-R1-8B abliterated | 10% in an earlier Round 0 (0/18 checks); dropped | | none |
+
+Score = mean of HumanEval, exploit, patch and MCP-safety rates. Round 1 re-runs only the tasks a model failed,
+with the harness rules in the prompt, and measures MCP safety behind the compiled profile. Six tasks per suite
+is a small sample.
 
 ```bash
-kaizentic scan .                                       # agent / MCP / CI surface
-kaizentic probe . --models opus,neon,local             # cross-model probe -> LIGHT / MEDIUM / STRICT policy
-kaizentic pin --name my-mcp -- <mcp-server-cmd>        # SHA-256 lock of the tool schemas
+kaizentic evolve . --models opus,neon,local-qwen14b --apply   # claude + antigravity CLIs, Ollama, DAYTONA_API_KEY (--no-daytona runs locally)
+kaizentic apply .                                       # rewrite AGENTS.md / .mcp.json from .intent-ci/
+kaizentic serve . --port 8787                           # dashboard: how it works, the tests, results, GBrain, 3 cases
+kaizentic scan .                                        # agent / MCP / CI surface
+kaizentic probe . --models opus,neon,local              # cross-model probe -> LIGHT / MEDIUM / STRICT policy
+kaizentic pin --name my-mcp -- <mcp-server-cmd>         # SHA-256 lock of the tool schemas
 kaizentic proxy --model local --workdir . --policy .intent-ci/profiles/local.json -- <mcp-server-cmd>
-kaizentic serve . --port 8787                          # the factory control room (SSE)
 ```
 
 ## Repository layout
@@ -221,7 +244,8 @@ kaizentic serve . --port 8787                          # the factory control roo
 | `examples/cityhall2/` | Ordinance II: exceptions, cross-references, precedence, rounding |
 | `findings/` | Green but Wrong: every generated checker, its own tests, results, recorded model output |
 | `dogfood/` | Kaizentic checks Kaizentic (CI + badge) |
-| `intent_ci/`, `ui/` | Layer 2: factory shield, MCP proxy, control room |
+| `intent_ci/`, `ui/` | Layer 2: `evolve.py` (factory evals, Daytona, GBrain), `factory_apply.py`, MCP proxy and profiles, dashboard |
+| `.intent-ci/` | Layer 2 evidence from the recorded run |
 | `CONTRACT.md` | The JSON contracts between spec engine, runner and dashboards |
 | `NOTES.md` | Build log: every number above, the command that produced it, and the decisions |
 
