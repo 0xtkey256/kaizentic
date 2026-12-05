@@ -153,6 +153,13 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **One story, plain words** (judge feedback, Sean: "it is not clear what we are doing"): the site, the README and
+  the pitch now open with the same sentence and the same example (spec says "increased by 10%", the agent built
+  ×1.1 with 32 green tests, Kaizentic asked, the agent fixed it; 7/12 → 12/12). The board drops the process words
+  (Jidoka, Andon, Kata, Kaizen) and says "sentence" instead of "clause" in its headings. PITCH.md gets a one-story
+  script on top (Johnny's two-part version kept below); which one to record is the team's call.
+- **Docker sandbox for the pentest runner merged** (founder: "Yes, apply it"): re-applied on top of Johnny's merged
+  code; 59 tests pass.
 - **Johnny's branch merged into main** (founder: "could you merge johnny repo"): `johnny/software-factory`, already
   rebased by him onto the rewritten main (12 commits, no Claude lines, no secrets found). Fixed in the merge: his
   recorded `.intent-ci/` files carried his home folder paths (now `.` and `~/`); his `.gitignore` ignored `site/`,

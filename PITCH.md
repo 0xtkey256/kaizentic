@@ -1,5 +1,31 @@
 # Kaizentic — 90-Second Demo Script & Judge Q&A (`c0mpiled-15`)
 
+## One-story version (after Sean's feedback: "it is not clear what you are doing")
+
+One product, one example, numbers last. The factory is one sentence about how we built it.
+
+**The sentence to say first (and to put on screen):** *AI coding agents pass their own tests and still build the
+wrong thing. Kaizentic checks the code against your spec, one sentence at a time, and asks you when a sentence can
+mean two things.*
+
+| Time | On screen | Say |
+| --- | --- | --- |
+| 0:00 | landing page hero | "AI coding agents write the code and their own tests. The tests pass. The code can still be wrong, because the agent guessed what the spec meant." |
+| 0:12 | the 4 example cards | "A city ordinance says the corner-lot limit 'MUST be increased by 10%'. Plus 10 points, or times 1.1? We gave it to 12 agents. 5 guessed wrong, and 4 of those had every one of their own tests green." |
+| 0:27 | the board, Haiku run 1 | "Kaizentic checks the code against the spec, sentence by sentence, with three independent tests each. Here they disagree on what the sentence means, so it does not guess. It asks me." |
+| 0:40 | click Choose 1 | "I answer once: plus 10 points. Now the agent's code fails that sentence; here is the failing example, and the agent cannot say done." |
+| 0:52 | Replay the agent's fix | "The agent fixes it. Every sentence holds." |
+| 1:02 | the 12/12 numbers | "Across 12 agents: 7 of 12 right on their own, 12 of 12 through Kaizentic, zero regressions." |
+| 1:12 | factory page (Johnny) | "We built it with our own agent factory, which tests each model and refits its setup to it." |
+| 1:22 | GitHub / install line | "It runs as a Claude Code hook and a GitHub Action. Your spec is the source of truth; Kaizentic makes the agent prove it." |
+
+Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent coverage, mutants. Say "sentence",
+"asks you", "cannot say done", "would the tests notice a misreading".
+
+---
+
+## Earlier two-part version
+
 > **Two-Part Split (matches the exact judging rubric: *How you built it* + *What you built*):**
 > - **Part 1 — How we built it: our software factory (Johnny).** It refits itself to any model: it tests each model (HumanEval, 6 break-and-fix security tasks, 5 trick tickets) on **Daytona** VMs, saves every mistake in **GBrain**, rewrites that model's setup (AGENTS.md rules, MCP guard), retests, and gives each job to the best model.
 > - **Part 2 — What we built with it: Kaizentic (Taiki).** CI for intent: it checks agent-written code against the spec it was written from, stops the line when a clause is violated, and asks a human only when the spec can be read two ways.

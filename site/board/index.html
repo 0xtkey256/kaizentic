@@ -328,7 +328,7 @@ code, pre, .mono { font-family: var(--mono); }
         <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/></svg></div>
         <div class="title">Kaizentic</div>
       </a>
-      <span class="tag">Does the code do what the spec says?</span>
+      <span class="tag">Does the code do what your spec says?</span>
     </div>
     <div class="flow" id="flow"></div>
     <div class="updated" id="updated"></div>
@@ -336,7 +336,6 @@ code, pre, .mono { font-family: var(--mono); }
   </header>
 
   <section class="status" id="status" data-state="nodata" aria-live="polite">
-    <span class="ptag">Jidoka</span>
     <span class="s-icon" id="s-icon"></span>
     <span class="s-word" id="s-word">No report</span>
     <div class="s-text" id="s-text"></div>
@@ -346,34 +345,34 @@ code, pre, .mono { font-family: var(--mono); }
   <main class="main">
     <section class="side card" aria-label="Your decisions">
       <div class="sec" id="agent-sec" hidden>
-        <div class="label"><span class="ptag">Model</span>Coding agent<small class="r" id="agent-count"></small></div>
+        <div class="label">Which coding agent wrote the code<small class="r" id="agent-count"></small></div>
         <div class="select">
           <select id="agent" aria-label="Coding agent whose code is checked"></select>
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </div>
         <p class="agent-say" id="agent-say"></p>
         <ol class="steps" id="steps" hidden>
-          <li>Agent says done</li><li>You answer</li><li>Agent fixes</li><li>Every clause holds</li>
+          <li>Agent says done</li><li>You answer</li><li>Agent fixes</li><li>Every sentence holds</li>
         </ol>
       </div>
       <div class="sec" id="ask-sec">
-        <div class="label"><span class="ptag">Andon</span><span id="ask-title">Needs your decision</span><span class="count" id="ask-count" hidden></span></div>
+        <div class="label"><span id="ask-title">Needs your decision</span><span class="count" id="ask-count" hidden></span></div>
         <div id="ask"></div>
       </div>
       <button class="primary" id="check-now" type="button" hidden>Check now</button>
       <div class="sec">
-        <div class="label">Intent coverage</div>
+        <div class="label">Would the tests notice a misreading?</div>
         <p class="hint" id="cov-say">If someone misread the spec, would the tests notice?</p>
         <div class="bars" id="bars"></div>
       </div>
       <div class="sec grow">
-        <div class="label"><span class="ptag">Kaizen</span>History<small>newest first · click to open</small></div>
+        <div class="label">What happened<small>newest first · click to open</small></div>
         <ol class="log" id="log"></ol>
       </div>
     </section>
 
     <section class="out" aria-label="Spec clauses">
-      <div class="out-head"><span class="ptag">Kata</span><h1>Spec clauses</h1><span class="summary" id="summary"></span></div>
+      <div class="out-head"><h1>The spec, sentence by sentence</h1><span class="summary" id="summary"></span></div>
       <div class="grid" id="grid"></div>
     </section>
   </main>
@@ -684,8 +683,8 @@ code, pre, .mono { font-family: var(--mono); }
     const flow = [rep.spec, vs.length, nChecks, (rep.targets || []).join(", ")];
     if (!changed("flow", flow)) return;
     const node = (b, s) => `<div class="node"><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
-    $("flow").innerHTML = [node(rep.spec || "spec", "the spec"), node(vs.length, "clauses"),
-      node(nChecks, "independent checks"), node(flow[3] || "—", "the code")].join(`<span class="arrow">→</span>`);
+    $("flow").innerHTML = [node(rep.spec || "spec", "the spec"), node(vs.length, "sentences"),
+      node(nChecks, "independent tests"), node(flow[3] || "—", "the code")].join(`<span class="arrow">→</span>`);
   }
 
   // ---------- agent picker ----------
@@ -768,7 +767,7 @@ code, pre, .mono { font-family: var(--mono); }
         const list = bad.length > 4 ? bad.slice(0, 4).join(", ") + ` +${bad.length - 4}` : bad.join(", ");
         const why = !isLive() && !fixStage() && curRun()
           ? "This answer is not the one the city gave, so no repair was recorded for it."
-          : "The agent gets a failing example for each and cannot finish until every clause holds.";
+          : "The agent gets a failing example for each and cannot finish until every sentence holds.";
         text = `The code breaks ${esc(list)}.<small>${why}</small>`;
         if (fixStage()) chip = `<button class="s-chip go" type="button" data-replay-fix>Replay the agent's fix <span class="arr">→</span></button>`;
       } else if (vs.length && vs.every((v) => v.overall === "untested")) {
@@ -785,7 +784,7 @@ code, pre, .mono { font-family: var(--mono); }
       } else {
         st = "running"; word = "Passing";
         icon = `<svg class="ok" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg>`;
-        text = `The code does what every clause says.<small>The agent may finish.</small>`;
+        text = `The code does what every sentence of the spec says.<small>The agent may finish.</small>`;
       }
       if (asks.length && !chip) chip = `<button class="s-chip" type="button" data-pick="${esc(asks[0].clause_id)}">` +
         `${asks.length === 1 ? "1 question" : asks.length + " questions"} for you <span class="arr">→</span></button>`;
