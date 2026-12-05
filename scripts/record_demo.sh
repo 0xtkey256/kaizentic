@@ -17,7 +17,10 @@ fail() { printf "\033[1;31mFAIL: %s\033[0m\n" "$*"; exit 1; }
 step "fresh clone -> $DEST"
 git clone -q --depth 1 "$REPO" "$DEST"
 cd "$DEST"
-python3 -m venv .venv
+PY="${PYTHON:-$(command -v python3.13 || command -v python3.12 || command -v python3.11 || echo python3)}"
+"$PY" -c 'import sys; assert sys.version_info >= (3, 11), sys.version' || fail "needs Python 3.11+ (set PYTHON=...)"
+"$PY" -m venv .venv
+.venv/bin/pip install -q -U pip >/dev/null
 .venv/bin/pip install -q -e . >/dev/null
 # shellcheck disable=SC1091
 . .venv/bin/activate

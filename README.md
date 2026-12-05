@@ -13,9 +13,11 @@ spec itself can be read two ways.
 <sub>Recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): `scripts/make_readme_gif.sh`.</sub>
 
 ```bash
-git clone https://github.com/0xtkey256/kaizentic && cd kaizentic && python3 -m venv .venv && .venv/bin/pip install -e . && . .venv/bin/activate
+git clone https://github.com/0xtkey256/kaizentic && cd kaizentic && python3.12 -m venv .venv && . .venv/bin/activate && pip install -U pip -e .
 cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh    # offline: replays the recorded model calls, ~2 min
 ```
+
+<sub>Python 3.11+ (the macOS system `python3` is 3.9). No API key needed: replay serves the recorded model output.</sub>
 
 ## Green but Wrong: what we measured
 
