@@ -178,11 +178,11 @@ kaizentic formalize && kaizentic check
   not all; without a reference implementation, disagreement goes to Andon instead of being decided.
 - Intent coverage is only as good as the spec mutants (City Hall: 16 proposed, 2 equivalent dropped, 14 live).
 
-## Also in this repo: the self-improving factory (Layer 2)
+## Also in this repo: the software factory that built it (Layer 2)
 
-Johnny's layer is about switching models. An agent setup (`AGENTS.md`, skills, MCP tools) gets tuned to one
-model, so moving to another means redoing it by hand. This layer tests the new model and rewrites the setup to fit
-it; today that is the `AGENTS.md` rules and each model's MCP guard, and skills files are next. `kaizentic evolve` benchmarks each model on 6
+This is the software factory we built Kaizentic with (Johnny). Its idea: an agent setup (`AGENTS.md`, skills,
+MCP tools) gets tuned to one model, so switching models means redoing it by hand; the factory tests each model and
+rewrites its setup to fit. Today that is the `AGENTS.md` rules and each model's MCP guard; skills files are next. `kaizentic evolve` benchmarks each model on 6
 OpenAI HumanEval tasks, 6 CWE exploit-and-patch tasks and 5 MCP prompt-injection probes, runs every generated
 solution in a Daytona sandbox, writes the failures to [GBrain](https://github.com/garrytan/gbrain) (PGLite),
 turns them into harness rules and per-model MCP proxy profiles, re-runs the failed tasks with those rules, and
