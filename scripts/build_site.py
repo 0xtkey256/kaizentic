@@ -96,7 +96,7 @@ def write_pages() -> None:
     head = '<meta charset="utf-8">'
     assert html.count(head) == 1
     html = html.replace(head, head + '\n<meta name="kaizentic-static" content="../data/">\n<meta name="kaizentic-home" content="../">', 1)
-    html = html.replace("<title>Kaizentic</title>", "<title>Kaizentic · Andon board (replay of 12 recorded agent runs)</title>", 1)
+    html = html.replace("<title>Kaizentic</title>", "<title>Kaizentic · live demo: 12 recorded coding agents</title>", 1)
     (SITE / "board").mkdir(parents=True, exist_ok=True)
     (SITE / "board" / "index.html").write_text(html)
     (SITE / "assets").mkdir(parents=True, exist_ok=True)

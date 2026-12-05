@@ -153,6 +153,10 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **We record the one-story version** (founder's choice): PITCH.md now starts with that script and a click-by-click
+  recording checklist on the website (landing page → board → Choose 1 → Replay the agent's fix → numbers → factory
+  page → GitHub). The two-part version stays at the end, marked not used. The video uses the website board because
+  a live agent fix took 53 s in rehearsal, too long for this script; the board says "Recorded run · replay".
 - **One story, plain words** (judge feedback, Sean: "it is not clear what we are doing"): the site, the README and
   the pitch now open with the same sentence and the same example (spec says "increased by 10%", the agent built
   ×1.1 with 32 green tests, Kaizentic asked, the agent fixed it; 7/12 → 12/12). The board drops the process words

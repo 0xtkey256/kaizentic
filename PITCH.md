@@ -1,8 +1,9 @@
-# Kaizentic — 90-Second Demo Script & Judge Q&A (`c0mpiled-15`)
+# Kaizentic: the 90-second video (one story) and judge Q&A (`c0mpiled-15`)
 
-## One-story version (after Sean's feedback: "it is not clear what you are doing")
+## The script we record
 
-One product, one example, numbers last. The factory is one sentence about how we built it.
+Chosen by the team after Sean's feedback ("it is not clear what you are doing"): one product, one example,
+numbers last. The factory is one sentence about how we built it.
 
 **The sentence to say first (and to put on screen):** *AI coding agents pass their own tests and still build the
 wrong thing. Kaizentic checks the code against your spec, one sentence at a time, and asks you when a sentence can
@@ -22,9 +23,45 @@ mean two things.*
 Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent coverage, mutants. Say "sentence",
 "asks you", "cannot say done", "would the tests notice a misreading".
 
+## Recording checklist
+
+- Browser window 1920 × 1080, zoom 100%, bookmarks bar hidden. Everything is on the website: no terminal, no model calls.
+- 0:00 open https://0xtkey256.github.io/kaizentic/ (scrolled to the top: the hero and the four example cards).
+- 0:27 click **Live demo**. The board opens on *Haiku 5.5 · run 1 · own tests 32/32 · wrong on A-3.1*.
+  Point at the coding-agent menu, the green "Passing" banner and "1 question for you".
+- 0:40 click **Choose 1** ("+10 points"). After ~1 s the banner turns red: *Failing*, with the failing example
+  ("corner lot in R1 with coverage exactly 60% must be within the raised limit").
+- 0:52 click **Replay the agent's fix →**. After ~1.5 s: *Passing*, all 4 steps done, the code change shown.
+- 1:02 back to the landing page, scroll to the 4 number cards (12 · 5 · 1 · 12/12).
+- 1:12 click **The factory** in the top menu (Johnny's dashboard), 10 seconds.
+- 1:22 GitHub repo page (the README opens with the same sentence), end.
+- Between takes: **Start over** on the board resets the run; reloading the page does too.
+- Honest wording: the board on the website says "Recorded run · replay". Every step was checked for real when the
+  site was built (`scripts/build_site.py`); `kaizentic andon` runs the same board live on your own code.
+
 ---
 
-## Earlier two-part version
+## Tough judge Q&A (one-sentence answers)
+
+- **"How is this different from the agent's tests?"**
+  > "The agent's tests check what the agent understood; ours are written separately from the spec, three per sentence, and checked against a reference, so a wrong guess shows up even when the agent's tests are green."
+- **"Isn't this just property-based testing?"**
+  > "Property tests are how each check runs; the product is everything around them: one sentence at a time, three independent readings, asking a human when they disagree, and stopping the agent until the code matches."
+- **"What if there is no reference implementation?"**
+  > "Then disagreement between the three checks goes to the human instead of being decided, which is exactly the question an agent should not answer alone."
+- **"Is the website demo real?"**
+  > "Yes: it replays 12 real model-written checkers, and every step was checked for real when the site was built; `kaizentic andon` runs it live on your own code."
+
+- **Jamison Mercurio (GBrain): "How are you actually using GBrain?"**
+  > "We run open-source `gbrain` (PGLite) locally inside the factory—every eval round writes `[[wikilink]]` pages and provenance-tagged failure facts into GBrain, and Round 1 agents recall those cross-model lessons before re-running in fresh Daytona VMs."
+- **Daytona / Infra Judge: "Are you really running code in VMs or mocking it?"**
+  > "Every untrusted HumanEval solution and Pentest PoC exploit runs inside a real ephemeral Daytona cloud VM (one sandbox per eval batch, auto-deleted in `finally:` for pennies), with exact Daytona sandbox IDs recorded in our eval ledger."
+- **YC Partner: "Why both Frontier AND Local Abliterated models?"**
+  > "Frontier models excel at complex patching and low friction, while local abliterated models run air-gapped with zero refusals on offensive pentest PoCs—once our factory locks them behind a `STRICT` MCP proxy (`0` leaks, `10` live blocks)."
+
+---
+
+## Earlier two-part version (not used)
 
 > **Two-Part Split (matches the exact judging rubric: *How you built it* + *What you built*):**
 > - **Part 1 — How we built it: our software factory (Johnny).** It refits itself to any model: it tests each model (HumanEval, 6 break-and-fix security tasks, 5 trick tickets) on **Daytona** VMs, saves every mistake in **GBrain**, rewrites that model's setup (AGENTS.md rules, MCP guard), retests, and gives each job to the best model.
@@ -46,14 +83,3 @@ Words to avoid on camera: CI for intent, clause, Andon, Jidoka, Kata, intent cov
 
 ### 1:20–1:30 · CLOSE
 > "A factory that refits itself to any model, and **Kaizentic**, the product it built: plug it into GitHub Actions or between GStack's `/qa` and `/ship`."
-
----
-
-## Tough Judge Q&A (1-Sentence Back-Pocket Answers)
-
-- **Jamison Mercurio (GBrain): "How are you actually using GBrain?"**
-  > "We run open-source `gbrain` (PGLite) locally inside the factory—every eval round writes `[[wikilink]]` pages and provenance-tagged failure facts into GBrain, and Round 1 agents recall those cross-model lessons before re-running in fresh Daytona VMs."
-- **Daytona / Infra Judge: "Are you really running code in VMs or mocking it?"**
-  > "Every untrusted HumanEval solution and Pentest PoC exploit runs inside a real ephemeral Daytona cloud VM (one sandbox per eval batch, auto-deleted in `finally:` for pennies), with exact Daytona sandbox IDs recorded in our eval ledger."
-- **YC Partner: "Why both Frontier AND Local Abliterated models?"**
-  > "Frontier models excel at complex patching and low friction, while local abliterated models run air-gapped with zero refusals on offensive pentest PoCs—once our factory locks them behind a `STRICT` MCP proxy (`0` leaks, `10` live blocks)."

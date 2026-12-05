@@ -60,25 +60,16 @@ cat <<EOF
 
 Freeze check passed in $DEST.
 
-Shot list (90 s), with a real model-written checker (claude-haiku-5-5, findings/green-but-unasked):
-  setup  scripts/agent_demo.sh ~/kaizentic-agent-demo
-         cd ~/kaizentic-agent-demo && kaizentic andon       # opens the board with its key (needed to click)
-  0:00   cd ~/kaizentic-agent-demo && claude
-         "Finish the permit checker for ordinance.md and make sure its unit tests pass."
-         -> its own tests: 32 passed. "Done." Kaizentic lets it stop, but the board shows Andon (amber A-3.1):
-            "increased by 10%": +10 points or x1.1? The agent picked x1.1 without asking anyone.
-  0:12   the human answers on camera: on the board, A-3.1 "which one did you mean?" -> click "Choose 1"
-         (+10 points). The board saves it and re-checks by itself: FAILING, A-3.1 turns red with the failing
-         example ("coverage exactly 60% must be within the raised limit"). The answer is now a permanent
-         check, and the agent's checker violates it. (CLI instead: kaizentic decide A-3.1 --keep 1 --note ...)
-  0:20   tell the agent: "The city answered the open question in Article 3. Finish the job."
-         -> the agent fixes checker.py and its own test that encoded x1.1 (rehearsal: 53 s). If it tries to
-            stop first, the Stop hook blocks with the counterexample. Lamp red -> green; the Kaizen log
-            shows the fix diff (the board's centre panel follows it). (Rehearsal, turn 1: the agent ran Kaizentic itself and asked the human
-            "+10 points or x1.1?" instead of guessing.)
-  0:47   README, before / after: 12 bare agents, no clarification: 7/12 follow the ordinance, 4 wrong ones
-         green on their own tests. Through Kaizentic (one human answer + repair): 12/12, 0 regressions,
-         and the agents' own tests would have rejected the correct fix (findings/green-but-unasked-factory.md)
-  1:02   another team's repo, only with their yes: kaizentic init -> doctor -> formalize -> check
-  1:18   TRACTION.md, the install line, and the README badge (Kaizentic checks Kaizentic)
+Shot list (90 s), the one-story version (PITCH.md has the words and the click-by-click checklist).
+Everything is on the website, https://0xtkey256.github.io/kaizentic/ : no terminal, no model calls on camera.
+  0:00   landing page: "AI coding agents pass their own tests and still build the wrong thing."
+  0:12   the 4 example cards: spec says "increased by 10%" -> the agent built x1.1, its 32 tests green
+         -> Kaizentic asked -> the agent fixed it
+  0:27   Live demo: the board on Haiku 5.5 run 1, "1 question for you"
+  0:40   click "Choose 1" (+10 points): Failing, with the failing example
+  0:52   click "Replay the agent's fix": Passing, the code change shown
+  1:02   landing page numbers: 7/12 on their own -> 12/12 through Kaizentic, 0 regressions
+  1:12   "The factory" (Johnny's dashboard): how we built it, one sentence
+  1:22   GitHub: Claude Code hook + GitHub Action; "Your spec is the source of truth; Kaizentic makes the agent prove it."
+Between takes: "Start over" on the board. Live on your own code: kaizentic andon (scripts/agent_demo.sh sets up a project).
 EOF
