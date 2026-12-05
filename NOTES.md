@@ -107,5 +107,10 @@ and are unchanged.
   with its commands. His fixture numbers (60% / 100%, 5/5 mutants) were removed because they are seed
   placeholders. His PITCH.md script quotes "14.3% of real legal bugs": that number is the planted-bug fixture's
   baseline tests, and model-written tests measured ~93%. Needs a team decision before recording.
-- Video: the brief says to use a real model-written checker once one exists. Candidates: haiku-5-5-1 from
-  green-but-unasked (green, reads A-3.1 as ×1.1) or haiku-5-5-1 from green-but-wrong (float edge on A-6.1).
+- Video: the brief says to use a real model-written checker once one exists. Checked offline with
+  `scripts/agent_demo.sh DEST findings/green-but-unasked/runs/haiku-5-5-1/checker.py`: before the human
+  decides, the Stop hook lets the agent stop with "Andon: A-3.1 still needs a human decision"; after
+  `kaizentic decide A-3.1 --keep 1` it blocks with "LINE STOPPED … corner lot in R1 with coverage exactly 60%
+  must be within the raised limit, got {'A-2'}". So with the real checker the Andon decision comes before the
+  line stop (the brief's 0:12 and 0:35 rows swap). The planted-bug fixture keeps the brief's order (three red
+  lamps first). Recommendation: the real checker.
