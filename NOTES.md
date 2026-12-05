@@ -147,6 +147,12 @@ and are unchanged.
   camera); the page never contains it, so an agent that fetches the page cannot decide. The Stop hook also flags
   an agent that calls `/api/decide`, like it flags `kaizentic decide`. Inputs are validated, no shell, one job at
   a time, localhost only, Host and Origin checked.
+- **The board uses the light "Model Playground" look** (founder: "Restyle board like it"): white cards on a grey
+  page, one card per clause with a green / red / amber top edge and a PASS / FAIL / DECIDE pill; the selected
+  card spans the row and holds the failing example, the decision and the fix diff; the question for the human is
+  in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
+  (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
+  screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
 - **README names the hackathon frame** (checked against the c0mpiled-15 rules): the Software Factory theme, the RFS
   (AI for Local Governments; AI for Air-Gapped Environments as supported, not measured) and the 6 of 8 lifecycle
   stages Kaizentic covers, with the 2 it does not.

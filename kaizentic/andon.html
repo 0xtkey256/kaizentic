@@ -7,288 +7,283 @@
 <link rel="icon" href="data:,">
 <style>
 :root {
-  --bg: #0e0f11;
-  --panel: #16181b;
-  --panel-2: #1c1e22;
-  --line: #2a2d32;
-  --ink: #ebe8e1;
-  --ink-2: #bdbab2;
-  --mute: #8a8e95;
-  --dim: #5d6168;
-  --green: #2fae5f;
-  --red: #e5383b;
-  --amber: #f2a516;
-  --grey: #3a3e44;
-  --lens-ink: #141210;
-  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
-          "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", "Liberation Mono", monospace;
+  --bg: #F4F5F7;
+  --card: #FFFFFF;
+  --line: #E3E5EA;
+  --line-2: #D5D8DF;
+  --soft: #EEF0F3;
+  --field: #FBFBFC;
+  --ink: #16181D;
+  --ink-2: #3A3F4B;
+  --mute: #5B6170;
+  --faint: #8A90A0;
+  --indigo: #4F46E5;
+  --indigo-d: #3730A3;
+  --indigo-soft: #EEF2FF;
+  --pass: #12A150;  --pass-bg: #E8F7EF; --pass-fg: #05603A;
+  --fail: #DC2626;  --fail-bg: #FDECEC; --fail-fg: #B42318;
+  --ask: #F59E0B;   --ask-bg: #FFF4E5;  --ask-fg: #8A4B00;
+  --none: #C9CDD6;  --none-bg: #EEF0F3; --none-fg: #4B5260;
+  --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 /* 1rem = 1/100 of the viewport width (19.2 px on a 1920 x 1080 recording); the whole board scales with the window. */
 html { font-size: clamp(9px, min(1vw, 1.8vh), 30px); }
 html, body { height: 100%; margin: 0; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--sans);
-  font-size: .9rem; line-height: 1.4; font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased; overflow: hidden;
-}
-button { font: inherit; color: inherit; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: .8rem; line-height: 1.45;
+       font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
 code, pre, .mono { font-family: var(--mono); }
-.board { height: 100vh; display: flex; flex-direction: column; gap: .7rem; padding: .9rem 1.2rem 1rem; }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.app { height: 100vh; display: flex; flex-direction: column; }
 
 /* ---------- header ---------- */
-.top { display: flex; align-items: center; gap: 1.6rem; flex: none; }
-.brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: .22em; }
-.brand-sub { font-size: .72rem; color: var(--ink-2); margin-top: .1rem; }
-.flow { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .55rem;
-        font-size: .76rem; color: var(--mute); white-space: nowrap; }
-.flow .node { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.flow .node b { font-family: var(--mono); color: var(--ink); font-size: .9rem; font-weight: 600; }
-.flow .node span { font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; }
-.flow .arrow { color: var(--dim); font-size: 1rem; }
-.updated { font-size: .72rem; color: var(--mute); text-align: right; white-space: nowrap; line-height: 1.25; }
-.updated b { display: block; font-family: var(--mono); color: var(--ink); font-size: .9rem; font-weight: 600; }
-.btn { flex: none; cursor: pointer; border-radius: 4px; border: 1px solid #454a52; background: #24272c;
-       padding: .45rem .9rem; font-size: .8rem; font-weight: 600; letter-spacing: .02em; }
-.btn:hover:not(:disabled) { background: #2f3339; border-color: #5a5f68; }
-.btn:disabled { cursor: default; opacity: .55; }
-.btn:focus-visible, .row:focus-visible, .choice button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.live { display: flex; align-items: center; gap: .45rem; font-size: .66rem; color: var(--mute);
-        letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.live i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--dim); }
-.live[data-state=ok] i { background: var(--green); }
+.top { flex: none; display: flex; align-items: center; gap: 1.6rem; padding: .7rem 1.25rem; background: var(--card);
+       border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .55rem; }
+.logo { width: 1.7rem; height: 1.7rem; border-radius: .42rem; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.logo svg { width: 1rem; height: 1rem; }
+.title { font-weight: 700; font-size: .95rem; }
+.tag { font-size: .62rem; color: var(--mute); padding: .12rem .45rem; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.flow { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; }
+.flow .node { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.flow .node b { font-family: var(--mono); font-size: .76rem; font-weight: 500; }
+.flow .node span { font-size: .56rem; color: var(--mute); }
+.flow .arrow { color: var(--faint); }
+.updated { font-size: .62rem; color: var(--mute); text-align: right; line-height: 1.3; white-space: nowrap; }
+.updated b { display: block; font-family: var(--mono); font-weight: 500; font-size: .76rem; color: var(--ink); }
+.live { display: flex; align-items: center; gap: .35rem; font-size: .62rem; color: var(--mute); white-space: nowrap; }
+.live i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--faint); }
+.live[data-state=ok] i { background: var(--pass); }
 .live[data-state=ok].beat i { animation: beat .9s ease-out; }
-.live[data-state=stale] { color: var(--amber); }
-.live[data-state=stale] i { background: var(--amber); }
-.live[data-state=down] { color: var(--red); }
-.live[data-state=down] i { background: var(--red); }
-@keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(47,174,95,.7); } 100% { box-shadow: 0 0 0 .5rem rgba(47,174,95,0); } }
+.live[data-state=stale] i { background: var(--ask); }
+.live[data-state=down] { color: var(--fail-fg); }
+.live[data-state=down] i { background: var(--fail); }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(18,161,80,.55); } 100% { box-shadow: 0 0 0 .45rem rgba(18,161,80,0); } }
 
-/* ---------- status strip ---------- */
-.strip {
-  flex: none; display: flex; align-items: center; gap: 1.3rem; min-height: 4.8rem;
-  padding: .55rem 1.3rem; border-radius: 5px; color: var(--lens-ink);
-  background: linear-gradient(180deg, #4a4e55, #3a3e44); transform-origin: 50% 0;
-}
-.strip[data-state=stopped] { background: linear-gradient(180deg, #ff5b54 0%, #e5383b 50%, #cc2c2e 100%);
-  box-shadow: 0 0 2.2rem rgba(229,56,59,.28), inset 0 1px 0 rgba(255,255,255,.35); }
-.strip[data-state=running] { background: linear-gradient(180deg, #4fcc7f 0%, #2fae5f 50%, #279651 100%);
-  box-shadow: 0 0 2.2rem rgba(47,174,95,.22), inset 0 1px 0 rgba(255,255,255,.35); }
-.strip[data-state=nodata] { color: #c9c6bf; }
-.strip-word { flex: none; font-size: 2.3rem; font-weight: 800; letter-spacing: .03em; line-height: 1; }
-.strip-text { flex: 1; min-width: 0; font-size: 1.12rem; font-weight: 600; line-height: 1.3; }
-.strip-text small { display: block; font-size: .78rem; font-weight: 500; opacity: .78; }
-.strip-chip { flex: none; display: flex; align-items: center; gap: .6rem; cursor: pointer; border: 0;
-              background: rgba(16,15,14,.88); color: var(--amber); border-radius: 4px; padding: .6rem 1rem;
-              font-size: .92rem; font-weight: 700; }
-.strip-chip:hover { background: #000; }
-.strip-chip i { font-style: normal; font-size: 1.1rem; }
-.strip.flip { animation: flipStrip .6s cubic-bezier(.2,.7,.3,1) both; }
-@keyframes flipStrip { 0% { transform: perspective(60rem) rotateX(-80deg); filter: brightness(1.6); }
-                       60% { transform: perspective(60rem) rotateX(6deg); } 100% { transform: none; filter: none; } }
+/* ---------- status ---------- */
+.status { flex: none; margin: 1rem 1.25rem 0; display: flex; align-items: center; gap: 1.1rem; padding: .85rem 1.1rem;
+          border-radius: .75rem; border: 1px solid var(--line); background: var(--card); transform-origin: 50% 0; }
+.status[data-state=stopped] { background: #FEF3F2; border-color: #FECDCA; }
+.status[data-state=running] { background: #ECFDF3; border-color: #ABEFC6; }
+.s-word { flex: none; font-size: 1.75rem; font-weight: 700; letter-spacing: -.01em; line-height: 1; color: var(--mute); }
+.status[data-state=stopped] .s-word { color: var(--fail-fg); }
+.status[data-state=running] .s-word { color: var(--pass-fg); }
+.s-text { flex: 1; min-width: 0; font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.s-text small { display: block; font-size: .72rem; font-weight: 400; color: var(--mute); }
+.s-chip { flex: none; display: flex; align-items: center; gap: .45rem; border: 1px solid #FEDF89; background: var(--ask-bg);
+          color: var(--ask-fg); border-radius: 999px; padding: .45rem .9rem; font-size: .76rem; font-weight: 600; }
+.s-chip:hover { background: #FFEBC7; }
+.status.flip { animation: flipStatus .55s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes flipStatus { 0% { transform: perspective(60rem) rotateX(-70deg); opacity: .4; } 100% { transform: none; opacity: 1; } }
 
-/* ---------- panels ---------- */
-.main { flex: 1; min-height: 0; display: grid; grid-template-columns: 30rem minmax(0, 1fr) 26rem; gap: .9rem; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: .75rem .9rem .8rem;
-         display: flex; flex-direction: column; min-height: 0; }
-.panel h2 { flex: none; display: flex; align-items: baseline; gap: .55rem; margin: 0 0 .6rem; font-size: .78rem;
-            font-weight: 700; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
-.panel h2 small { font-size: .68rem; font-weight: 500; letter-spacing: .02em; text-transform: none; color: var(--mute);
-                  overflow: hidden; text-overflow: ellipsis; }
-.kj { font-size: .66rem; letter-spacing: .06em; font-weight: 600; color: var(--mute); border: 1px solid #44484f;
-      border-radius: 2px; padding: .02rem .3rem; text-transform: none; align-self: center; }
-.side { display: flex; flex-direction: column; gap: .9rem; min-height: 0; }
-.empty, .calm { color: var(--mute); font-size: .85rem; margin: 0; line-height: 1.6; }
-.empty { margin: auto; text-align: center; font-size: .95rem; }
-.empty code, .calm code { color: var(--ink-2); background: #23262a; padding: .08rem .35rem; border-radius: 3px; }
+/* ---------- layout ---------- */
+.main { flex: 1; min-height: 0; display: flex; gap: 1rem; padding: 1rem 1.25rem 1.1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; }
+.side { flex: 0 0 30rem; min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+.out { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: .6rem; }
+.label { display: flex; align-items: center; gap: .45rem; font-size: .72rem; font-weight: 600; margin: 0 0 .5rem; }
+.label small { font-weight: 400; color: var(--mute); font-size: .64rem; }
+.ptag { font-size: .58rem; font-weight: 500; color: var(--mute); padding: .06rem .4rem; border: 1px solid var(--line); border-radius: 999px; }
+.count { margin-left: auto; font-size: .6rem; font-weight: 600; color: var(--ask-fg); background: var(--ask-bg); border-radius: 999px; padding: .1rem .5rem; }
+.sec { min-height: 0; }
+.sec.grow { flex: 1; display: flex; flex-direction: column; }
+.hint { margin: -.2rem 0 .55rem; font-size: .68rem; color: var(--mute); line-height: 1.45; }
+.calm { margin: 0; font-size: .74rem; color: var(--mute); line-height: 1.5; }
+.calm code, .hint code { font-size: .66rem; color: var(--ink-2); background: var(--soft); padding: .05rem .3rem; border-radius: .25rem; }
+.out-head { flex: none; display: flex; align-items: baseline; gap: .6rem; }
+.out-head h1 { margin: 0; font-size: .95rem; font-weight: 700; }
+.summary { margin-left: auto; font-size: .72rem; color: var(--mute); }
+.summary b { font-weight: 600; }
+.summary .c-holds { color: var(--pass-fg); } .summary .c-violated { color: var(--fail-fg); } .summary .c-andon { color: var(--ask-fg); }
 
-/* ---------- pills and dots ---------- */
-.pill { display: inline-flex; align-items: center; justify-content: center; min-width: 4.6rem; padding: .16rem .45rem;
-        border-radius: 3px; font-size: .66rem; font-weight: 800; letter-spacing: .12em; color: var(--lens-ink);
-        background: var(--grey); }
-[data-state=holds] .pill, .pill[data-state=holds] { background: var(--green); }
-[data-state=violated] .pill, .pill[data-state=violated] { background: var(--red); }
-[data-state=andon] .pill, .pill[data-state=andon] { background: var(--amber); }
-[data-state=untested] .pill, .pill[data-state=untested] { background: var(--grey); color: var(--ink-2); }
-.dot { width: .62rem; height: .62rem; border-radius: 50%; flex: none; display: inline-block; border: 1px solid transparent; }
-.dot.passed { background: var(--green); }
-.dot.failed { background: var(--red); }
-.dot.error { background: var(--amber); }
-.dot.skipped { border-color: var(--dim); }
-.dot.ignored { border: 1px dashed var(--mute); }
+/* ---------- pills ---------- */
+.pill { display: inline-flex; align-items: center; font-size: .58rem; font-weight: 600; padding: .14rem .45rem; border-radius: 999px;
+        background: var(--none-bg); color: var(--none-fg); white-space: nowrap; letter-spacing: .02em; }
+[data-state=holds] > .cc-top .pill, .pill.holds { background: var(--pass-bg); color: var(--pass-fg); }
+[data-state=violated] > .cc-top .pill, .pill.violated { background: var(--fail-bg); color: var(--fail-fg); }
+[data-state=andon] > .cc-top .pill, .pill.andon { background: var(--ask-bg); color: var(--ask-fg); }
+.dot { width: .5rem; height: .5rem; border-radius: 50%; flex: none; display: inline-block; border: 1px solid transparent; vertical-align: .02rem; }
+.dot.passed { background: var(--pass); } .dot.failed { background: var(--fail); } .dot.error { background: var(--ask); }
+.dot.skipped { border-color: var(--faint); } .dot.ignored { border: 1px dashed var(--faint); }
 
-/* ---------- clause list ---------- */
-.legend { margin-left: auto; display: flex; gap: .8rem; font-size: .7rem; letter-spacing: .02em;
-          text-transform: none; font-weight: 500; color: var(--ink-2); }
-.legend b { color: var(--ink); font-size: .84rem; margin-right: .18rem; }
-.legend .c-holds b { color: #5fd38d; } .legend .c-violated b { color: #ff7a75; } .legend .c-andon b { color: #ffc14d; }
-.rows { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; display: flex;
-        flex-direction: column; gap: .4rem; }
-.rows li { flex: 1 1 0; min-height: 3.6rem; max-height: 6rem; display: flex; }
-.row { flex: 1; display: grid; grid-template-columns: .3rem 5rem minmax(0, 1fr); grid-template-rows: auto 1fr;
-       column-gap: .7rem; align-items: start; text-align: left; cursor: pointer; padding: .5rem .7rem .5rem 0;
-       border-radius: 4px; border: 1px solid var(--line); background: var(--panel-2); overflow: hidden; }
-.row:hover { border-color: #444850; background: #212328; }
-.row .bar { grid-row: 1 / 3; align-self: stretch; margin: -.5rem 0; background: var(--grey); }
-.row[data-state=holds] .bar { background: var(--green); }
-.row[data-state=violated] { border-color: rgba(229,56,59,.55); background: #2a1a1b; }
-.row[data-state=violated] .bar { background: var(--red); }
-.row[data-state=andon] { border-color: rgba(242,165,22,.5); background: #2a2216; }
-.row[data-state=andon] .bar { background: var(--amber); }
-.row[aria-current=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.row .rid { font-family: var(--mono); font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
-.row .pill { grid-column: 2; grid-row: 2; align-self: start; margin-top: .3rem; min-width: 0; width: 4.6rem; }
-.row .rtext { grid-column: 3; grid-row: 1; font-size: .8rem; line-height: 1.38; color: var(--ink-2);
-              display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.row .rnote { grid-column: 3; grid-row: 2; align-self: end; margin-top: .25rem; font-size: .7rem; color: var(--mute);
-              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .rnote .dot { margin-right: .18rem; vertical-align: -.05rem; }
-.row[data-state=violated] .rnote { color: #ff9a95; }
-.row[data-state=andon] .rnote { color: #f7c56b; }
-.row.flip { animation: ring 1.4s ease-out; }
-.row.flip .pill { animation: flipPill .6s cubic-bezier(.2,.7,.3,1) both; }
-@keyframes flipPill { 0% { transform: perspective(20rem) rotateX(-95deg); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
-@keyframes ring { 0% { box-shadow: 0 0 0 .22rem var(--ink); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+/* ---------- clause cards ---------- */
+.grid { flex: 1; min-height: 0; overflow: auto; display: grid; gap: .75rem; align-content: start; padding: 1px; }
+.cc { --edge: var(--none); position: relative; min-width: 0; display: flex; flex-direction: column; background: var(--card);
+      border: 1px solid var(--line); border-top: 3px solid var(--edge); border-radius: .65rem; cursor: pointer; text-align: left; }
+.cc:hover { border-color: var(--line-2); border-top-color: var(--edge); box-shadow: 0 .3rem 1rem rgba(22,24,29,.06); }
+.cc[data-state=holds] { --edge: var(--pass); }
+.cc[data-state=violated] { --edge: var(--fail); }
+.cc[data-state=andon] { --edge: var(--ask); }
+.cc[aria-current=true] { grid-column: 1 / -1; order: -1; cursor: default; box-shadow: 0 .5rem 1.6rem rgba(22,24,29,.08); }
+.cc-top { display: flex; align-items: center; gap: .45rem; padding: .55rem .75rem; border-bottom: 1px solid var(--soft); }
+.cc-top .cid { font-family: var(--mono); font-weight: 600; font-size: .82rem; white-space: nowrap; flex: none; }
+.cc-top .pill { flex: none; }
+.cc-top .meta { margin-left: auto; min-width: 0; font-size: .6rem; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-top .meta .dot { margin-right: .1rem; }
+.cc-text { margin: .5rem .75rem .6rem; padding: 0; font-size: .7rem; line-height: 1.45; max-height: 2.9em; color: var(--ink-2);
+           display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cc[aria-current=true] .cc-top { padding: .7rem 1rem; }
+.cc[aria-current=true] .cc-top .cid { font-size: 1.15rem; }
+.cc[aria-current=true] .cc-top .pill { font-size: .7rem; padding: .2rem .6rem; }
+.cc[aria-current=true] .cc-top .meta { font-size: .68rem; }
+.cc.flip { animation: ring 1.3s ease-out; }
+.cc.flip .cc-top .pill { animation: pop .5s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes ring { 0% { box-shadow: 0 0 0 .25rem var(--edge); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: none; opacity: 1; } }
 
-/* ---------- focus ---------- */
-.focus { padding: 0; overflow: hidden; }
-.focus[data-state=violated] { border-color: rgba(229,56,59,.55); }
-.focus[data-state=andon] { border-color: rgba(242,165,22,.55); }
-.f-scroll { flex: 1; min-height: 0; overflow: auto; padding: 1rem 1.2rem 1.1rem; display: flex; flex-direction: column; gap: .85rem; }
-.f-head { display: flex; align-items: center; gap: .8rem; }
-.f-id { font-family: var(--mono); font-weight: 700; font-size: 2rem; line-height: 1; }
-.f-head .pill { font-size: .86rem; padding: .3rem .7rem; min-width: 0; }
-.f-head .hint { margin-left: auto; font-size: .66rem; color: var(--dim); }
-.f-quote { margin: 0; font-size: 1.3rem; line-height: 1.38; color: var(--ink); border-left: 3px solid #4a4e55;
-           padding: .1rem 0 .1rem .9rem; }
-.f-say { margin: 0; font-size: .98rem; line-height: 1.45; color: var(--ink-2); }
-.f-say b { color: var(--ink); }
-.f-h { margin: .2rem 0 -.35rem; font-size: .66rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
-.example { border-radius: 4px; background: #2a1718; border: 1px solid rgba(229,56,59,.45); padding: .7rem .9rem; }
-.example .lbl { font-size: .62rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #ff7a75; }
-.example p { margin: .3rem 0 0; font-size: .98rem; line-height: 1.45; color: #ffe1de; }
-.example small { display: block; margin-top: .4rem; font-size: .74rem; color: #d6a7a3; }
-.decided { border-radius: 4px; background: #182a1f; border: 1px solid rgba(47,174,95,.45); padding: .65rem .9rem; font-size: .86rem; line-height: 1.45; }
-.decided .lbl { font-size: .62rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #5fd38d; margin-right: .4rem; }
-.decided small { display: block; color: var(--mute); font-size: .72rem; margin-top: .2rem; }
-.choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
-.choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .9rem; align-items: center;
-          border-radius: 4px; border: 1px solid #3d3527; background: #221d15; padding: .65rem .8rem .65rem .9rem; }
-.choice.ref-ok { border-color: rgba(47,174,95,.45); }
-.choice .ctitle { display: flex; align-items: baseline; gap: .55rem; font-size: .88rem; font-weight: 700; }
-.choice .ref { font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.choice .ref.ok { color: #5fd38d; } .choice .ref.bad { color: #ff8a85; }
-.choice p { margin: .25rem 0 0; font-size: .8rem; line-height: 1.42; color: var(--ink-2); display: -webkit-box;
-            -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.choice button { cursor: pointer; border-radius: 4px; border: 0; background: var(--amber); color: var(--lens-ink);
-                 font-weight: 800; font-size: .84rem; padding: .6rem 1rem; white-space: nowrap; }
-.choice button:hover:not(:disabled) { background: #ffbe3d; }
-.choice button.copy { background: #2c2f35; color: var(--ink); border: 1px solid #454a52; font-weight: 700; font-size: .74rem; }
-.choice button.copy.done { background: var(--green); color: var(--lens-ink); }
-.choice button:disabled { opacity: .5; cursor: default; }
-.choice.working { border-color: var(--amber); }
-.viewonly { font-size: .72rem; color: var(--mute); margin: -.2rem 0 0; }
-.viewonly code { color: var(--ink-2); }
-.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
-.checks li { display: flex; align-items: baseline; gap: .55rem; font-size: .82rem; color: var(--ink-2); }
+/* expanded (selected) card */
+.cc-body { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: .7rem; cursor: auto; }
+.quote { margin: 0; font-size: 1.05rem; line-height: 1.42; color: var(--ink); }
+.say { margin: 0; font-size: .78rem; line-height: 1.5; color: var(--ink-2); }
+.say b { color: var(--ink); font-weight: 600; }
+.box { border-radius: .55rem; padding: .6rem .8rem; font-size: .76rem; line-height: 1.5; }
+.box .lbl { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .15rem; }
+.box small { display: block; font-size: .64rem; margin-top: .25rem; opacity: .85; }
+.box.example { background: #FEF3F2; border: 1px solid #FECDCA; color: #7A271A; }
+.box.example .lbl { color: var(--fail-fg); }
+.box.decided { background: #ECFDF3; border: 1px solid #ABEFC6; color: #054F31; }
+.box.decided .lbl { color: var(--pass-fg); }
+.box.asking { background: var(--ask-bg); border: 1px solid #FEDF89; color: #6A3A00; }
+.box.asking .lbl { color: var(--ask-fg); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+.sub { font-size: .6rem; font-weight: 600; color: var(--mute); margin: 0 0 .3rem; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.checks li { display: flex; align-items: baseline; gap: .45rem; font-size: .7rem; color: var(--ink-2); min-width: 0; }
 .checks li .dot { align-self: center; }
-.checks li b { color: var(--ink); font-weight: 600; min-width: 4.4rem; }
+.checks li b { font-weight: 600; color: var(--ink); flex: none; }
 .checks li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.spin { display: inline-block; width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent;
-        border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -.1rem; margin-right: .35rem; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.focus.flip .f-head .pill { animation: flipPill .6s cubic-bezier(.2,.7,.3,1) both; }
-
-/* ---------- diff ---------- */
-.diff { margin: 0; font-size: .7rem; line-height: 1.45; background: #0f1012; border: 1px solid #24272b;
-        border-radius: 4px; padding: .4rem .6rem; overflow: auto; max-height: 13rem; }
+.diff { margin: 0; font-size: .62rem; line-height: 1.5; background: var(--field); border: 1px solid var(--line); border-radius: .5rem;
+        padding: .4rem .55rem; overflow: auto; max-height: 10rem; }
 .diff span { display: block; white-space: pre; color: var(--mute); }
-.diff .add { color: #7fd8a0; background: rgba(47,174,95,.08); }
-.diff .del { color: #ff9a95; background: rgba(229,56,59,.08); }
-.diff .hunk { color: #7f9cc9; }
+.diff .add { color: #067647; background: #ECFDF3; }
+.diff .del { color: var(--fail-fg); background: #FEF3F2; }
+.diff .hunk { color: var(--indigo-d); }
+
+/* ---------- decision panel ---------- */
+.ask-clause { margin: 0 0 .15rem; font-size: .66rem; color: var(--mute); }
+.ask-clause b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.ask-quote { margin: 0 0 .5rem; font-size: .8rem; line-height: 1.42; font-weight: 500; }
+.ask-q { margin: 0 0 .5rem; font-size: .72rem; color: var(--ink-2); }
+.options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .55rem .6rem .55rem .7rem;
+       border: 1px solid var(--line); border-radius: .6rem; background: var(--field); }
+.opt.ok { border-color: #ABEFC6; background: #F6FEF9; }
+.opt .t { display: flex; align-items: baseline; gap: .4rem; font-size: .72rem; font-weight: 600; }
+.opt .ref { font-size: .56rem; font-weight: 600; }
+.opt .ref.ok { color: var(--pass-fg); } .opt .ref.bad { color: var(--fail-fg); }
+.opt p { margin: .15rem 0 0; font-size: .64rem; line-height: 1.42; color: var(--mute); display: -webkit-box; -webkit-box-orient: vertical;
+         -webkit-line-clamp: 3; overflow: hidden; }
+.opt button { border: 0; border-radius: .5rem; background: var(--indigo); color: #fff; font-weight: 600; font-size: .7rem;
+              min-height: 2rem; padding: 0 .8rem; white-space: nowrap; }
+.opt button:hover:not(:disabled) { background: var(--indigo-d); }
+.opt button:disabled { background: var(--line); color: var(--mute); }
+.opt button.copy { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.opt button.copy.done { background: var(--pass-bg); color: var(--pass-fg); border-color: #ABEFC6; }
+.opt.working { border-color: var(--indigo); }
+.viewonly { margin: .45rem 0 0; font-size: .6rem; color: var(--mute); }
+.decided-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.decided-list li { font-size: .7rem; color: var(--ink-2); line-height: 1.45; padding-left: 1.1rem; position: relative; }
+.decided-list li::before { content: "✓"; position: absolute; left: 0; color: var(--pass); font-weight: 700; }
+.decided-list b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.primary { flex: none; width: 100%; min-height: 2.5rem; border: 0; border-radius: .55rem; background: var(--indigo); color: #fff;
+           font-size: .8rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.primary:hover:not(:disabled) { background: var(--indigo-d); }
+.primary:disabled { background: var(--line); color: var(--mute); }
+.spin { display: inline-block; width: .75rem; height: .75rem; border: 2px solid currentColor; border-right-color: transparent;
+        border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -.1rem; margin-right: .3rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- coverage ---------- */
-.cov-say { margin: -.2rem 0 .7rem; font-size: .76rem; color: var(--ink-2); line-height: 1.45; }
-.bars { display: flex; flex-direction: column; gap: .7rem; }
-.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: .25rem; }
-.bar-row .name { font-size: .8rem; font-weight: 600; }
-.bar-row .name small { color: var(--mute); font-weight: 500; font-family: var(--mono); font-size: .66rem; margin-left: .35rem; }
-.bar-row .val { font-size: 1.15rem; font-weight: 700; text-align: right; line-height: 1; }
-.bar-row .val small { font-size: .7rem; color: var(--mute); font-weight: 500; margin-left: .3rem; }
-.bar-row .track { grid-column: 1 / 3; height: .7rem; border-radius: .35rem; background: #2c2f35; overflow: hidden; }
-.bar-row .track i { display: block; height: 100%; width: 0; background: var(--gc, var(--grey)); border-radius: .35rem;
+.bars { display: flex; flex-direction: column; gap: .55rem; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: .22rem; }
+.bar-row .name { font-size: .68rem; font-weight: 500; }
+.bar-row .name small { color: var(--mute); font-family: var(--mono); font-size: .56rem; margin-left: .3rem; }
+.bar-row .val { font-size: .82rem; font-weight: 700; text-align: right; line-height: 1; }
+.bar-row .val small { font-size: .58rem; color: var(--mute); font-weight: 400; margin-left: .25rem; }
+.bar-row .track { grid-column: 1 / 3; height: .45rem; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.bar-row .track i { display: block; height: 100%; width: 0; background: var(--gc, var(--none)); border-radius: 999px;
                     transition: width .9s cubic-bezier(.3,.7,.3,1); }
 
 /* ---------- history ---------- */
-.log-panel { flex: 1; min-height: 0; }
-.log { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: .15rem; }
-.ev { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: .5rem; align-items: baseline;
-      padding: .35rem .3rem; border-radius: 3px; cursor: default; font-size: .76rem; }
-.ev[data-cid] { cursor: pointer; }
-.ev[data-cid]:hover { background: #202227; }
-.ev time { font-family: var(--mono); color: var(--mute); font-size: .68rem; }
-.kind { font-size: .56rem; font-weight: 800; letter-spacing: .1em; padding: .06rem .35rem; border-radius: 2px;
-        color: var(--lens-ink); background: var(--grey); text-align: center; }
-.ev[data-kind=fix] .kind, .ev[data-kind=line_running] .kind { background: var(--green); }
-.ev[data-kind=decision] .kind { background: var(--amber); }
-.ev[data-kind=line_stopped] .kind { background: var(--red); }
+.log { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: .1rem; }
+.ev { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: .45rem; align-items: baseline;
+      padding: .3rem .35rem; border-radius: .4rem; font-size: .66rem; }
+.ev[data-pick] { cursor: pointer; }
+.ev[data-pick]:hover { background: var(--soft); }
+.ev time { font-family: var(--mono); color: var(--mute); font-size: .6rem; }
+.kind { font-size: .52rem; font-weight: 600; padding: .05rem .4rem; border-radius: 999px; background: var(--none-bg); color: var(--none-fg); text-align: center; }
+.ev[data-kind=fix] .kind, .ev[data-kind=line_running] .kind { background: var(--pass-bg); color: var(--pass-fg); }
+.ev[data-kind=decision] .kind { background: var(--ask-bg); color: var(--ask-fg); }
+.ev[data-kind=line_stopped] .kind { background: var(--fail-bg); color: var(--fail-fg); }
 .ev .sum { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ev .sum b { font-family: var(--mono); color: var(--ink); margin-right: .3rem; }
+.ev .sum b { font-family: var(--mono); color: var(--ink); font-weight: 600; margin-right: .25rem; }
 
-/* ---------- toast ---------- */
-.toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); background: #24272c; color: var(--ink);
-         border: 1px solid #454a52; border-radius: 5px; padding: .6rem 1rem; font-size: .85rem; max-width: 60rem;
-         box-shadow: 0 .6rem 2rem rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+/* ---------- empty + toast ---------- */
+.empty { margin: 2rem auto; max-width: 28rem; border: 1.5px dashed #C9CDD6; border-radius: .75rem; padding: 2.4rem 1.4rem; text-align: center;
+         background: var(--card); grid-column: 1 / -1; }
+.empty b { display: block; font-size: .85rem; margin-bottom: .3rem; }
+.empty span { font-size: .72rem; color: var(--mute); }
+.empty code { font-size: .68rem; background: var(--soft); padding: .05rem .3rem; border-radius: .25rem; }
+.toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: .55rem;
+         padding: .55rem .95rem; font-size: .74rem; max-width: 60rem; box-shadow: 0 .6rem 2rem rgba(22,24,29,.25); opacity: 0;
+         pointer-events: none; transition: opacity .25s; }
 .toast.show { opacity: 1; }
-.toast.bad { border-color: var(--red); }
-
+.toast.bad { background: var(--fail-fg); }
 @media (prefers-reduced-motion: reduce) {
-  .row.flip, .row.flip .pill, .strip.flip, .focus.flip .f-head .pill { animation: fade .3s ease-out; }
+  .cc.flip, .cc.flip .cc-top .pill, .status.flip { animation: none; }
   .bar-row .track i { transition: none; }
 }
-@keyframes fade { from { opacity: .4; } to { opacity: 1; } }
-::-webkit-scrollbar { width: .45rem; height: .45rem; }
-::-webkit-scrollbar-thumb { background: #33363c; border-radius: .3rem; }
+::-webkit-scrollbar { width: .4rem; height: .4rem; }
+::-webkit-scrollbar-thumb { background: #D5D8DF; border-radius: .3rem; }
 ::-webkit-scrollbar-track { background: transparent; }
 </style>
 </head>
 <body>
-<div class="board">
+<div class="app">
   <header class="top">
     <div class="brand">
-      <div class="brand-name">KAIZENTIC</div>
-      <div class="brand-sub">Does the code do what the spec says?</div>
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/></svg></div>
+      <div class="title">Kaizentic</div>
+      <span class="tag">Does the code do what the spec says?</span>
     </div>
-    <div class="flow" id="flow" title="Kaizentic splits the spec into clauses, writes independent checks for each, and runs them on the code"></div>
+    <div class="flow" id="flow"></div>
     <div class="updated" id="updated"></div>
-    <button class="btn" id="check-now" type="button" title="Run kaizentic check now">Check now</button>
     <div class="live" id="live" data-state="down"><i></i><span id="live-text">connecting</span></div>
   </header>
 
-  <section class="strip" id="strip" data-state="nodata" aria-live="polite">
-    <div class="strip-word" id="strip-word">NO REPORT</div>
-    <div class="strip-text" id="strip-text"></div>
-    <div id="strip-chip"></div>
+  <section class="status" id="status" data-state="nodata" aria-live="polite">
+    <span class="ptag">Jidoka</span>
+    <span class="s-word" id="s-word">No report</span>
+    <div class="s-text" id="s-text"></div>
+    <div id="s-chip"></div>
   </section>
 
   <main class="main">
-    <section class="panel">
-      <h2><span class="kj">Kata</span>Spec clauses <span class="legend" id="legend"></span></h2>
-      <ul class="rows" id="rows"></ul>
-    </section>
-    <section class="panel focus" id="focus" aria-live="polite"><div class="f-scroll" id="focus-body"></div></section>
-    <aside class="side">
-      <section class="panel">
-        <h2>Intent coverage</h2>
-        <p class="cov-say" id="cov-say">If someone misread the spec, would the tests notice?</p>
+    <section class="side card" aria-label="Your decisions">
+      <div class="sec" id="ask-sec">
+        <div class="label"><span class="ptag">Andon</span><span id="ask-title">Needs your decision</span><span class="count" id="ask-count" hidden></span></div>
+        <div id="ask"></div>
+      </div>
+      <button class="primary" id="check-now" type="button" hidden>Check now</button>
+      <div class="sec">
+        <div class="label">Intent coverage</div>
+        <p class="hint" id="cov-say">If someone misread the spec, would the tests notice?</p>
         <div class="bars" id="bars"></div>
-      </section>
-      <section class="panel log-panel">
-        <h2><span class="kj">Kaizen</span>History <small>newest first · click to open</small></h2>
+      </div>
+      <div class="sec grow">
+        <div class="label"><span class="ptag">Kaizen</span>History<small>newest first · click to open</small></div>
         <ol class="log" id="log"></ol>
-      </section>
-    </aside>
+      </div>
+    </section>
+
+    <section class="out" aria-label="Spec clauses">
+      <div class="out-head"><span class="ptag">Kata</span><h1>Spec clauses</h1><span class="summary" id="summary"></span></div>
+      <div class="grid" id="grid"></div>
+    </section>
   </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -298,9 +293,7 @@ code, pre, .mono { font-family: var(--mono); }
 (() => {
   const FILES = ["report.json", "coverage.json", "decisions.json", "repairs.json", "kaizen.jsonl"];
   const POLL_MS = 1000;
-  const data = {};      // last good parsed content per file
-  const mtime = {};     // Last-Modified per file (Date)
-  const missing = {};   // file currently answers 204/404
+  const data = {}, mtime = {}, missing = {};
   let lastOk = 0, firstPoll = true;
   let job = { busy: false, last: null };   // the board's own action (decide / check), from /api/status
   let pending = null;                      // {clause, keep} while a decision runs
@@ -309,8 +302,8 @@ code, pre, .mono { font-family: var(--mono); }
   // The board key comes in the link `kaizentic andon` printed (#key=...). Keep it for this tab and take it out
   // of the address bar, so it never shows on screen. Without it the board is view-only.
   let KEY = sessionStorage.getItem("kaizentic-key") || "";
-  const m = location.hash.match(/key=([\w-]+)/);
-  if (m) { KEY = m[1]; sessionStorage.setItem("kaizentic-key", KEY); history.replaceState(null, "", location.pathname); }
+  const km = location.hash.match(/key=([\w-]+)/);
+  if (km) { KEY = km[1]; sessionStorage.setItem("kaizentic-key", KEY); history.replaceState(null, "", location.pathname); }
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
@@ -324,7 +317,6 @@ code, pre, .mono { font-family: var(--mono); }
   const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
   const reRestart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const num = (k) => parseInt(k, 10);
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
 
   // ---------- data ----------
   function parseJsonl(text) {
@@ -340,9 +332,7 @@ code, pre, .mono { font-family: var(--mono); }
     const timer = setTimeout(() => ctl.abort(), 2500);
     try {
       const r = await fetch("/data/" + name, { cache: "no-store", signal: ctl.signal });
-      if (r.status === 204 || r.status === 404) {   // not written yet, or reset: forget what we showed before
-        delete data[name]; delete mtime[name]; missing[name] = true; return true;
-      }
+      if (r.status === 204 || r.status === 404) { delete data[name]; delete mtime[name]; missing[name] = true; return true; }
       if (!r.ok) return false;
       const text = await r.text();
       if (!text.trim()) return true;                     // mid-write: keep the last good state
@@ -353,14 +343,14 @@ code, pre, .mono { font-family: var(--mono); }
       mtime[name] = lm ? new Date(lm) : null;
       return true;
     } catch (e) {
-      return !(e instanceof TypeError || e.name === "AbortError");  // torn JSON: server fine, keep last good
+      return !(e instanceof TypeError || e.name === "AbortError");
     } finally { clearTimeout(timer); }
   }
   async function fetchStatus() {
-    try {
-      const r = await fetch("/api/status", { cache: "no-store" });
-      if (r.ok) job = await r.json();
-    } catch (e) { /* older server or offline */ }
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    try { const r = await fetch("/api/status", { cache: "no-store", signal: ctl.signal }); if (r.ok) job = await r.json(); }
+    catch (e) { /* older server or offline */ } finally { clearTimeout(timer); }
   }
   async function poll() {
     const ok = await Promise.all([...FILES.map(fetchOne), fetchStatus().then(() => false)]);
@@ -383,63 +373,50 @@ code, pre, .mono { font-family: var(--mono); }
   // ---------- model ----------
   const LAMP = { holds: "holds", violated: "violated", disputed: "andon", broken: "andon" };
   const LABEL = { holds: "PASS", violated: "FAIL", andon: "DECIDE", untested: "UNTESTED" };
-  const stateOf = (v, decisions) => {
-    const s = LAMP[v.overall] || "untested";
-    return s;
-  };
+  const stateOf = (v) => LAMP[v.overall] || "untested";
   function shortCE(s, clauseId) {
     let t = String(s || "");
     const vm = t.match(/^v(\d+):\s*/);
     const variant = vm ? vm[1] : null;
     if (vm) t = t.slice(vm[0].length);
     const i = t.indexOf(" — ");
-    if (i >= 0) t = t.slice(i + 3);
-    else t = t.replace(/^test_\w+/, "");
+    if (i >= 0) t = t.slice(i + 3); else t = t.replace(/^test_\w+/, "");
     if (clauseId && t.startsWith(clauseId + ":")) t = t.slice(clauseId.length + 1);
-    t = t.replace(/^AssertionError:\s*/, "").trim();
-    return { variant, text: t };
+    return { variant, text: t.replace(/^AssertionError:\s*/, "").trim() };
   }
   function checksOf(v) {
-    // [{target, k, status}] with suspects marked "ignored"
     const sus = v.suspects || {}, out = [];
     for (const [t, vars] of Object.entries(v.variants || {})) {
-      for (const k of Object.keys(vars || {}).sort((a, b) => num(a) - num(b))) {
-        out.push({ target: t, k, status: k in sus ? "ignored" : vars[k] });
-      }
+      for (const k of Object.keys(vars || {}).sort((a, b) => num(a) - num(b))) out.push({ target: t, k, status: k in sus ? "ignored" : vars[k] });
     }
     return out;
   }
-  function rowNote(v, st, decisions) {
+  function metaOf(v, st, decisions) {
     const cs = checksOf(v);
     const ran = cs.filter((c) => c.status !== "skipped" && c.status !== "ignored");
     const failed = ran.filter((c) => c.status === "failed").length;
-    const dots = cs.map((c) => `<i class="dot ${esc(c.status)}"></i>`).join("");
     let txt;
-    if (st === "andon") txt = v.overall === "broken" ? "a check is invalid: regenerate it" : "checks disagree on the meaning: your call";
+    if (st === "andon") txt = v.overall === "broken" ? "a check is invalid" : "checks disagree: your call";
     else if (st === "violated") txt = ran.length === 1 ? "1 check fails" : `${failed} of ${ran.length} checks fail`;
     else if (!ran.length) txt = "no valid check ran";
     else txt = ran.length === 1 ? "1 check passes" : `${ran.length} of ${ran.length} checks pass`;
-    if (decisions[v.clause_id]) txt += ` · decided: reading ${decisions[v.clause_id].keep_variant}`;
-    return `${dots} ${esc(txt)}`;
-  }
-  function eventsFor(cid) {
-    return (data["kaizen.jsonl"] || []).filter((e) => e.clause_id === cid);
+    if (decisions[v.clause_id]) txt += " · decided";
+    return cs.map((c) => `<i class="dot ${esc(c.status)}"></i>`).join("") + " " + esc(txt);
   }
   function lastFix(cid) {
-    const evs = eventsFor(cid).filter((e) => e.kind === "fix" && e.diff);
+    const evs = (data["kaizen.jsonl"] || []).filter((e) => e.clause_id === cid && e.kind === "fix" && e.diff);
     if (evs.length) return evs[evs.length - 1];
     const reps = data["repairs.json"];
     if (Array.isArray(reps)) { const r = reps.filter((x) => x && x.fixed && x.diff && x.clause_id === cid).pop();
-      if (r) return { kind: "fix", clause_id: cid, target: r.target, diff: r.diff, ts: null, summary: "Repair accepted" }; }
+      if (r) return { kind: "fix", clause_id: cid, target: r.target, diff: r.diff, ts: null }; }
     return null;
   }
 
   // ---------- helpers ----------
   function fmtTime(d) {
     if (!d || isNaN(d)) return "—";
-    const now = new Date();
     const hms = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-    if (d.toDateString() === now.toDateString()) return hms;
+    if (d.toDateString() === new Date().toDateString()) return hms;
     return d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + hms.slice(0, 5);
   }
   function ago(d) {
@@ -469,16 +446,16 @@ code, pre, .mono { font-family: var(--mono); }
   }
 
   // ---------- selection ----------
-  // The focus follows what matters most (a failing clause, then an open question, then the latest fix),
-  // until someone clicks a clause. A new failure or question takes the focus back.
+  // The open card follows what matters most (a failing clause, then an open question, then the latest fix),
+  // until someone clicks a card. A new failure or question takes the focus back.
   let picked = null, urgentSig = null;
   function autoPick(vs, decisions) {
     const bad = vs.find((v) => stateOf(v) === "violated");
     if (bad) return bad.clause_id;
     const ask = vs.find((v) => stateOf(v) === "andon" && !decisions[v.clause_id]);
     if (ask) return ask.clause_id;
-    const fixes = (data["kaizen.jsonl"] || []).filter((e) => (e.kind === "fix" || e.kind === "decision") && e.clause_id);
-    if (fixes.length && vs.some((v) => v.clause_id === fixes[fixes.length - 1].clause_id)) return fixes[fixes.length - 1].clause_id;
+    const evs = (data["kaizen.jsonl"] || []).filter((e) => (e.kind === "fix" || e.kind === "decision") && e.clause_id);
+    if (evs.length && vs.some((v) => v.clause_id === evs[evs.length - 1].clause_id)) return evs[evs.length - 1].clause_id;
     return vs.length ? vs[0].clause_id : null;
   }
   function selectedId(vs, decisions) {
@@ -489,7 +466,7 @@ code, pre, .mono { font-family: var(--mono); }
     if (picked && vs.some((v) => v.clause_id === picked)) return picked;
     return autoPick(vs, decisions);
   }
-  function pick(cid) { picked = cid; render(); }
+  function pick(cid) { picked = cid; render(); const el = cardEls.get(cid); if (el) el.scrollIntoView({ block: "nearest" }); }
 
   // ---------- render ----------
   function render() {
@@ -499,9 +476,9 @@ code, pre, .mono { font-family: var(--mono); }
     const sel = rep ? selectedId(vs, decisions) : null;
     renderLive(rep);
     renderHeader(rep);
-    renderStrip(rep, decisions);
-    renderRows(rep, vs, decisions, sel);
-    renderFocus(rep, vs, decisions, sel);
+    renderStatus(rep, decisions);
+    renderAsk(rep, decisions);
+    renderCards(rep, vs, decisions, sel);
     renderBars(rep);
     renderLog();
   }
@@ -511,15 +488,15 @@ code, pre, .mono { font-family: var(--mono); }
     let st, label;
     if (Date.now() - lastOk > 3500) { st = "down"; label = firstPoll ? "connecting" : "board server offline"; }
     else if (rep && missing["report.json"]) { st = "stale"; label = "report missing"; }
-    else { st = "ok"; label = KEY ? "live" : "live · view only"; }
+    else { st = "ok"; label = KEY ? "Live" : "Live · view only"; }
     el.dataset.state = st;
     if (txt.textContent !== label) txt.textContent = label;
     if (st === "ok") reRestart(el, "beat");
     const btn = $("check-now");
     btn.hidden = !KEY;
     btn.disabled = !!job.busy;
-    const bl = job.busy ? (job.action === "decide" ? "Saving…" : "Checking…") : "Check now";
-    if (btn.textContent !== bl) btn.innerHTML = job.busy ? `<span class="spin"></span>${bl}` : bl;
+    const bl = job.busy ? (job.action === "decide" ? "Saving your answer…" : "Checking…") : "Check now";
+    if (btn.textContent !== bl) btn.innerHTML = job.busy ? `<span class="spin"></span>${esc(bl)}` : bl;
   }
 
   function renderHeader(rep) {
@@ -530,164 +507,71 @@ code, pre, .mono { font-family: var(--mono); }
     const nChecks = vs.reduce((n, v) => n + checksOf(v).length, 0);
     const flow = [rep.spec, vs.length, nChecks, (rep.targets || []).join(", ")];
     if (!changed("flow", flow)) return;
-    $("flow").innerHTML =
-      `<div class="node"><b>${esc(rep.spec || "spec")}</b><span>the spec</span></div><span class="arrow">→</span>` +
-      `<div class="node"><b>${esc(vs.length)}</b><span>clauses</span></div><span class="arrow">→</span>` +
-      `<div class="node"><b>${esc(nChecks)}</b><span>independent checks</span></div><span class="arrow">→</span>` +
-      `<div class="node"><b>${esc(flow[3] || "—")}</b><span>the code</span></div>`;
+    const node = (b, s) => `<div class="node"><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
+    $("flow").innerHTML = [node(rep.spec || "spec", "the spec"), node(vs.length, "clauses"),
+      node(nChecks, "independent checks"), node(flow[3] || "—", "the code")].join(`<span class="arrow">→</span>`);
   }
 
   let lineState = null;
-  function renderStrip(rep, decisions) {
-    const strip = $("strip");
+  function renderStatus(rep, decisions) {
+    const box = $("status");
     let st, word, text, chip = "";
     if (job.busy) {
-      st = "nodata"; word = job.action === "decide" ? "SAVING…" : "CHECKING…";
-      text = job.action === "decide" ? `Saving your answer, then checking the code against it.`
-                                     : `Running every clause's checks on the code.`;
+      st = "nodata"; word = job.action === "decide" ? "Saving…" : "Checking…";
+      text = job.action === "decide" ? "Saving your answer, then checking the code against it." : "Running every clause's checks on the code.";
     } else if (!rep) {
-      st = "nodata"; word = "NO REPORT";
-      text = `Run <code>kaizentic check</code> in this folder and the board lights up.`;
+      st = "nodata"; word = "No report";
+      text = `Run <code>kaizentic check</code> in this folder and the board fills in.`;
     } else {
       const vs = rep.verdicts || [];
       const bad = vs.filter((v) => v.overall === "violated").map((v) => v.clause_id);
       const asks = (rep.inbox || []).filter((it) => !decisions[it.clause_id]);
       if (bad.length) {
-        st = "stopped"; word = "FAILING";
+        st = "stopped"; word = "Failing";
         const list = bad.length > 4 ? bad.slice(0, 4).join(", ") + ` +${bad.length - 4}` : bad.join(", ");
         text = `The code breaks ${esc(list)}.<small>The agent gets a failing example for each and cannot finish until every clause holds.</small>`;
       } else if (vs.length && vs.every((v) => v.overall === "untested")) {
-        st = "nodata"; word = "NOT TESTED"; text = "No valid check ran.";
+        st = "nodata"; word = "Not tested"; text = "No valid check ran.";
       } else if (asks.length) {
-        st = "running"; word = "PASSING";
+        st = "running"; word = "Passing";
         text = `…but ${asks.length === 1 ? "one sentence" : asks.length + " sentences"} of the spec can be read two ways.` +
                `<small>The code picked a meaning without asking anyone. Kaizentic asks you instead.</small>`;
       } else {
-        st = "running"; word = "PASSING";
+        st = "running"; word = "Passing";
         text = `The code does what every clause says.<small>The agent may finish.</small>`;
       }
-      if (asks.length) chip = `<button class="strip-chip" type="button" data-pick="${esc(asks[0].clause_id)}">` +
-        `${asks.length === 1 ? "1 question" : asks.length + " questions"} for you <i>→</i></button>`;
+      if (asks.length) chip = `<button class="s-chip" type="button" data-pick="${esc(asks[0].clause_id)}">` +
+        `${asks.length === 1 ? "1 question" : asks.length + " questions"} for you →</button>`;
     }
-    if (changed("strip", [st, word, text, chip])) {
-      strip.dataset.state = st;
-      $("strip-word").textContent = word;
-      $("strip-text").innerHTML = text;
-      $("strip-chip").innerHTML = chip;
-      if (lineState && lineState !== st) reRestart(strip, "flip");
+    if (changed("status", [st, word, text, chip])) {
+      box.dataset.state = st;
+      $("s-word").textContent = word;
+      $("s-text").innerHTML = text;
+      $("s-chip").innerHTML = chip;
+      if (lineState && lineState !== st) reRestart(box, "flip");
       lineState = st;
     }
   }
 
-  const rowEls = new Map(), rowPrev = new Map();
-  function renderRows(rep, vs, decisions, sel) {
-    const box = $("rows");
-    if (!rep || !vs.length) {
-      if (changed("rows-empty", !!rep)) {
-        box.innerHTML = `<p class="empty">${rep ? "The report has no clauses yet." : "Waiting for <code>.kaizentic/report.json</code>"}</p>`;
-        rowEls.clear();
-      }
-      $("legend").innerHTML = "";
+  function renderAsk(rep, decisions) {
+    const items = (rep && rep.inbox) || [];
+    const open = items.filter((it) => !decisions[it.clause_id]);
+    if (!changed("ask", [items, decisions, pending, job.busy, KEY ? 1 : 0])) return;
+    const cnt = $("ask-count");
+    cnt.hidden = !open.length;
+    cnt.textContent = open.length ? `${open.length} open` : "";
+    $("ask-title").textContent = open.length || !Object.keys(decisions).length ? "Needs your decision" : "Your decisions";
+    if (!open.length) {
+      const done = Object.entries(decisions);
+      $("ask").innerHTML = done.length
+        ? `<ul class="decided-list">${done.map(([cid, d]) => `<li><b>${esc(cid)}</b> you chose reading ${esc(d.keep_variant)}: ${esc(clip(d.note, 110))}</li>`).join("")}</ul>`
+        : `<p class="calm">Nothing to decide. Kaizentic asks only when a sentence of the spec can be read two ways.</p>`;
       return;
     }
-    sigs["rows-empty"] = null;
-    const empty = box.querySelector(".empty"); if (empty) empty.remove();
-    const seen = new Set();
-    vs.forEach((v, i) => {
-      const id = v.clause_id; seen.add(id);
-      let li = rowEls.get(id);
-      if (!li) {
-        li = document.createElement("li");
-        li.innerHTML = `<button class="row" type="button" data-pick="${esc(id)}"></button>`;
-        rowEls.set(id, li);
-        li.firstChild.addEventListener("animationend", (e) => { if (e.animationName === "ring") li.firstChild.classList.remove("flip"); });
-      }
-      if (box.children[i] !== li) box.insertBefore(li, box.children[i] || null);
-      const btn = li.firstChild, st = stateOf(v);
-      const html = `<span class="bar"></span><span class="rid">${esc(id)}</span><span class="pill">${LABEL[st]}</span>` +
-        `<span class="rtext">${esc(v.text)}</span><span class="rnote">${rowNote(v, st, decisions)}</span>`;
-      if (btn._html !== html) { btn.innerHTML = html; btn._html = html; }
-      btn.dataset.state = st;
-      btn.setAttribute("aria-current", id === sel ? "true" : "false");
-      const prev = rowPrev.get(id);
-      if (prev && prev !== st) reRestart(btn, "flip");
-      rowPrev.set(id, st);
-    });
-    for (const [id, li] of rowEls) if (!seen.has(id)) { li.remove(); rowEls.delete(id); rowPrev.delete(id); }
-    const count = { holds: 0, violated: 0, andon: 0, untested: 0 };
-    vs.forEach((v) => count[stateOf(v)]++);
-    const names = { holds: "pass", violated: "fail", andon: "decide", untested: "untested" };
-    const legend = Object.keys(count).filter((k) => count[k] || k !== "untested")
-      .map((k) => `<span class="c-${k}"><b>${count[k]}</b>${names[k]}</span>`).join("");
-    if (changed("legend", legend)) $("legend").innerHTML = legend;
-  }
-
-  let focusPrev = { id: null, st: null };
-  function renderFocus(rep, vs, decisions, sel) {
-    const panel = $("focus"), body = $("focus-body");
-    const v = vs.find((x) => x.clause_id === sel);
-    const inbox = ((rep && rep.inbox) || []).find((it) => it.clause_id === sel);
-    const fix = v ? lastFix(sel) : null;
-    const sig = [sel, v, inbox, decisions[sel], fix && fix.diff, pending, job.busy, KEY ? 1 : 0, rep && rep.targets];
-    if (!changed("focus", sig)) return;
-    if (!v) {
-      panel.dataset.state = "";
-      body.innerHTML = `<p class="empty">${rep ? "Pick a clause on the left." : "Nothing checked yet."}</p>`;
-      return;
-    }
-    const st = stateOf(v), d = decisions[sel];
-    const targets = (rep.targets || []).join(", ") || "the code";
-    const cs = checksOf(v);
-    const ran = cs.filter((c) => c.status !== "skipped" && c.status !== "ignored");
-    const failed = ran.filter((c) => c.status === "failed");
-    let html = `<div class="f-head"><span class="f-id">${esc(sel)}</span><span class="pill" data-state="${st}">${LABEL[st]}</span>` +
-      `<span class="hint">↑ ↓ to move between clauses</span></div>` +
-      `<blockquote class="f-quote">${esc(v.text)}</blockquote>`;
-
-    if (st === "andon" && !d && inbox && v.overall !== "broken") {
-      html += `<p class="f-say">Kaizentic wrote <b>${plural(Object.keys(inbox.readings || {}).length, "independent check")}</b> for this sentence, ` +
-        `and they <b>disagree about what it means</b>. The code picked one meaning without asking. Kaizentic does not guess: <b>which one did you mean?</b></p>`;
-      html += choicesHTML(inbox);
-      html += KEY ? `<p class="viewonly">Your answer becomes a permanent check and a line in <code>spec.clarifications.md</code>; then Kaizentic re-checks the code.</p>`
-                  : `<p class="viewonly">View-only link: open the link <code>kaizentic andon</code> printed to choose here, or run the copied command.</p>`;
-    } else if (st === "andon" && d) {
-      html += `<p class="f-say"><span class="spin"></span>You answered. Kaizentic is checking the code against your answer.</p>`;
-    } else if (st === "andon") {
-      html += `<p class="f-say">One check for this clause fails even on the reference implementation, so it is not trusted. ` +
-        `Regenerate the checks with <code>kaizentic formalize</code>.</p>`;
-    } else if (st === "violated") {
-      const ces = v.counterexamples || {};
-      const t = Object.keys(ces).find((k) => (ces[k] || []).length);
-      const ce = t ? shortCE(ces[t][0], sel) : null;
-      html += `<p class="f-say"><b>The code breaks this clause:</b> ${ran.length === 1 ? "its check fails" : `${failed.length} of ${ran.length} independent checks fail`} on <b>${esc(targets)}</b>.</p>`;
-      if (ce) html += `<div class="example"><div class="lbl">Failing example${ce.variant ? " · check " + esc(ce.variant) : ""}</div>` +
-        `<p>${esc(clip(ce.text, 320))}</p><small>The agent receives this example and cannot finish until the clause holds.</small></div>`;
-    } else if (st === "holds") {
-      html += `<p class="f-say"><b>The code does what this clause says:</b> ${ran.length === 1 ? "the check passes" : `all ${ran.length} independent checks pass`} on <b>${esc(targets)}</b>.</p>`;
-    } else {
-      html += `<p class="f-say">No valid check ran for this clause.</p>`;
-    }
-    if (d) html += `<div class="decided"><span class="lbl">You decided · reading ${esc(d.keep_variant)}</span>${esc(d.note)}` +
-      `<small>Kept as a permanent check and written into spec.clarifications.md.</small></div>`;
-    if (fix && st !== "violated") {
-      html += `<div class="f-h">Fixed${fix.ts ? " at " + esc(fmtTime(new Date(fix.ts))) : ""}${fix.target ? " in " + esc(fix.target) : ""}: the change</div>${diffHTML(fix.diff)}`;
-    }
-    if (!(st === "andon" && !d && inbox)) {
-      const reading = (k) => inbox && inbox.readings && inbox.readings[k] ? inbox.readings[k].note : "";
-      html += `<div class="f-h">The checks</div><ul class="checks">` + cs.map((c) => {
-        const what = { passed: "passes", failed: "fails", error: "errored", skipped: "did not run", ignored: "not counted: disagrees with the reference" }[c.status] || c.status;
-        return `<li><i class="dot ${esc(c.status)}"></i><b>Check ${esc(c.k)}</b><span>${esc(what)}${cs.length > 3 ? " · " + esc(c.target) : ""}${reading(c.k) ? " · " + esc(clip(reading(c.k), 120)) : ""}</span></li>`;
-      }).join("") + `</ul>`;
-    }
-    panel.dataset.state = st;
-    body.innerHTML = html;
-    if (focusPrev.id === sel && focusPrev.st && focusPrev.st !== st) reRestart(panel, "flip");
-    focusPrev = { id: sel, st };
-  }
-  function choicesHTML(it) {
+    const it = open[0];
     const cid = it.clause_id, contra = it.reference_contradicts || {}, hasRef = Object.keys(contra).length > 0;
     const keys = Object.keys(it.readings || {}).sort((a, b) => num(a) - num(b));
-    return `<ol class="choices">` + keys.map((k) => {
+    const opts = keys.map((k) => {
       const r = it.readings[k] || {}, note = r.note || r.file || "";
       const ok = hasRef && !(k in contra);
       const ref = !hasRef ? "" : ok ? `<span class="ref ok">✓ matches the reference</span>` : `<span class="ref bad">✕ not what the reference does</span>`;
@@ -695,11 +579,105 @@ code, pre, .mono { font-family: var(--mono); }
       const working = pending && pending.clause === cid && pending.keep === num(k);
       const btn = KEY
         ? `<button type="button" data-decide="${esc(cid)}" data-keep="${esc(num(k))}" data-note="${esc(note)}" ${job.busy ? "disabled" : ""}>` +
-          `${working ? `<span class="spin"></span>Saving…` : `Choose ${esc(k)}`}</button>`
+          `${working ? `<span class="spin"></span>Saving` : `Choose ${esc(k)}`}</button>`
         : `<button type="button" class="copy" data-cmd="${esc(cmd)}">Copy command</button>`;
-      return `<li class="choice${ok ? " ref-ok" : ""}${working ? " working" : ""}"><div><div class="ctitle">Reading ${esc(k)}${ref}</div>` +
+      return `<li class="opt${ok ? " ok" : ""}${working ? " working" : ""}"><div><div class="t">Reading ${esc(k)}${ref}</div>` +
         `<p title="${esc(note)}">${esc(note)}</p></div>${btn}</li>`;
-    }).join("") + `</ol>`;
+    }).join("");
+    $("ask").innerHTML = `<p class="ask-clause"><b>${esc(cid)}</b>${open.length > 1 ? ` · 1 of ${open.length}` : ""}</p>` +
+      `<p class="ask-quote">“${esc(it.clause)}”</p>` +
+      `<p class="ask-q">The code picked a meaning without asking. <b>Which one did you mean?</b></p><ol class="options">${opts}</ol>` +
+      (KEY ? `<p class="viewonly">Your answer becomes a permanent check and a line in spec.clarifications.md; then the code is checked again.</p>`
+           : `<p class="viewonly">View-only link: open the link <code>kaizentic andon</code> printed to choose here, or paste the copied command in a terminal.</p>`);
+  }
+
+  const cardEls = new Map(), cardPrev = new Map();
+  function renderCards(rep, vs, decisions, sel) {
+    const grid = $("grid");
+    const counts = { holds: 0, violated: 0, andon: 0, untested: 0 };
+    vs.forEach((v) => counts[stateOf(v)]++);
+    const names = { holds: "pass", violated: "fail", andon: "decide", untested: "untested" };
+    const sum = Object.keys(counts).filter((k) => counts[k] || k !== "untested")
+      .map((k) => `<span class="c-${k}"><b>${counts[k]}</b> ${names[k]}</span>`).join(" · ");
+    if (changed("summary", sum)) $("summary").innerHTML = sum;
+    if (!rep || !vs.length) {
+      if (changed("grid-empty", !!rep)) {
+        grid.innerHTML = rep ? `<div class="empty"><b>The report has no clauses yet</b></div>`
+          : `<div class="empty"><b>Clauses appear here</b><span>Run <code>kaizentic check</code> next to your spec and each clause gets a card.</span></div>`;
+        cardEls.clear();
+      }
+      return;
+    }
+    sigs["grid-empty"] = null;
+    const empty = grid.querySelector(".empty"); if (empty) empty.remove();
+    const n = vs.length - 1;
+    const cols = n <= 2 ? 2 : n <= 6 ? 3 : 4;
+    grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    const inboxBy = Object.fromEntries(((rep.inbox) || []).map((it) => [it.clause_id, it]));
+    const targets = (rep.targets || []).join(", ") || "the code";
+    const seen = new Set();
+    vs.forEach((v, i) => {
+      const id = v.clause_id; seen.add(id);
+      let el = cardEls.get(id);
+      if (!el) {
+        el = document.createElement("article");
+        el.className = "cc"; el.tabIndex = 0; el.dataset.pick = id;
+        el.addEventListener("animationend", (e) => { if (e.animationName === "ring") el.classList.remove("flip"); });
+        cardEls.set(id, el);
+      }
+      if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
+      const st = stateOf(v), open = id === sel;
+      const fix = open ? lastFix(id) : null;
+      const html = cardHTML(v, st, open, decisions[id], inboxBy[id], fix, targets);
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }
+      el.dataset.state = st;
+      el.setAttribute("aria-current", open ? "true" : "false");
+      el.setAttribute("aria-label", `${id} ${LABEL[st]}`);
+      const prev = cardPrev.get(id);
+      if (prev && prev !== st) reRestart(el, "flip");
+      cardPrev.set(id, st);
+    });
+    for (const [id, el] of cardEls) if (!seen.has(id)) { el.remove(); cardEls.delete(id); cardPrev.delete(id); }
+  }
+  function cardHTML(v, st, open, d, inbox, fix, targets) {
+    const decisions = data["decisions.json"] || {};
+    const top = `<div class="cc-top"><span class="cid">${esc(v.clause_id)}</span><span class="pill">${LABEL[st]}</span>` +
+      `<span class="meta">${metaOf(v, st, decisions)}</span></div>`;
+    if (!open) return top + `<p class="cc-text">${esc(v.text)}</p>`;
+    const cs = checksOf(v);
+    const ran = cs.filter((c) => c.status !== "skipped" && c.status !== "ignored");
+    const failed = ran.filter((c) => c.status === "failed");
+    let say = "", boxes = "";
+    if (st === "andon" && !d && inbox && v.overall !== "broken") {
+      say = `Kaizentic wrote <b>${cs.length} independent checks</b> for this sentence, and they <b>disagree about what it means</b>. It does not guess.`;
+      boxes += `<div class="box asking"><span class="lbl">Your call</span>Pick the meaning on the left. The answer becomes a permanent check.</div>`;
+    } else if (st === "andon" && d) {
+      say = `<span class="spin"></span>You answered. Kaizentic is checking the code against your answer.`;
+    } else if (st === "andon") {
+      say = `One check for this clause fails even on the reference implementation, so it is not trusted. Regenerate the checks with <code>kaizentic formalize</code>.`;
+    } else if (st === "violated") {
+      const ces = v.counterexamples || {};
+      const t = Object.keys(ces).find((k) => (ces[k] || []).length);
+      const ce = t ? shortCE(ces[t][0], v.clause_id) : null;
+      say = `<b>The code breaks this clause:</b> ${ran.length === 1 ? "its check fails" : `${failed.length} of ${ran.length} independent checks fail`} on <b>${esc(targets)}</b>.`;
+      if (ce) boxes += `<div class="box example"><span class="lbl">Failing example${ce.variant ? " · check " + esc(ce.variant) : ""}</span>` +
+        `${esc(clip(ce.text, 300))}<small>The agent receives this example and cannot finish until the clause holds.</small></div>`;
+    } else if (st === "holds") {
+      say = `<b>The code does what this clause says:</b> ${ran.length === 1 ? "the check passes" : `all ${ran.length} independent checks pass`} on <b>${esc(targets)}</b>.`;
+    } else {
+      say = "No valid check ran for this clause.";
+    }
+    if (d) boxes += `<div class="box decided"><span class="lbl">You decided · reading ${esc(d.keep_variant)}</span>${esc(d.note)}` +
+      `<small>Kept as a permanent check and written into spec.clarifications.md.</small></div>`;
+    const reading = (k) => inbox && inbox.readings && inbox.readings[k] ? inbox.readings[k].note : "";
+    const checks = `<div><p class="sub">The checks</p><ul class="checks">` + cs.map((c) => {
+      const what = { passed: "passes", failed: "fails", error: "errored", skipped: "did not run", ignored: "not counted: disagrees with the reference" }[c.status] || c.status;
+      return `<li><i class="dot ${esc(c.status)}"></i><b>Check ${esc(c.k)}</b><span>${esc(what)}${reading(c.k) ? " · " + esc(clip(reading(c.k), 90)) : ""}</span></li>`;
+    }).join("") + `</ul></div>`;
+    const fixHTML = fix && st !== "violated"
+      ? `<div><p class="sub">Fixed${fix.ts ? " at " + esc(fmtTime(new Date(fix.ts))) : ""}${fix.target ? " in " + esc(fix.target) : ""}: the change</p>${diffHTML(fix.diff)}</div>` : "";
+    const lower = fixHTML ? `<div class="row2">${fixHTML}${checks}</div>` : checks;
+    return top + `<div class="cc-body"><p class="quote">${esc(v.text)}</p><p class="say">${say}</p>${boxes}${lower}</div>`;
   }
 
   function renderBars(rep) {
@@ -710,15 +688,14 @@ code, pre, .mono { font-family: var(--mono); }
       $("bars").innerHTML = "";
       return;
     }
-    const live = cov.mutants_live;
+    const live = cov.mutants_live, suites = cov.suites;
     $("cov-say").innerHTML = `Kaizentic made <b>${esc(live)}</b> deliberately wrong versions of the spec's rules. How many does each test suite notice?`;
-    const suites = cov.suites;
     const rows = Object.keys(suites).filter((k) => k !== "intent").map((k) => ({
       name: /agent/i.test(k) ? "The agent's own tests" : "Existing tests", code: k, d: suites[k] }));
     rows.push({ name: "Kaizentic's checks", code: "from the spec", d: suites.intent });
     $("bars").innerHTML = rows.map((r) => {
       const pct = r.d && typeof r.d.coverage_pct === "number" ? r.d.coverage_pct : null;
-      const gc = pct == null ? "var(--grey)" : pct >= 90 ? "var(--green)" : pct >= 60 ? "var(--amber)" : "var(--red)";
+      const gc = pct == null ? "var(--none)" : pct >= 90 ? "var(--pass)" : pct >= 60 ? "var(--ask)" : "var(--fail)";
       return `<div class="bar-row" style="--gc:${gc}"><div class="name">${esc(r.name)}<small>${esc(r.code)}</small></div>` +
         `<div class="val">${pct == null ? "—" : esc(Math.round(pct * 10) / 10) + "%"}<small>${r.d ? `${esc(r.d.killed)} of ${esc(live)}` : ""}</small></div>` +
         `<div class="track"><i data-w="${pct == null ? 0 : Math.max(1, Math.min(100, pct))}"></i></div></div>`;
@@ -726,18 +703,17 @@ code, pre, .mono { font-family: var(--mono); }
     requestAnimationFrame(() => document.querySelectorAll("#bars .track i").forEach((i) => { i.style.width = i.dataset.w + "%"; }));
   }
 
-  const KIND = { fix: "FIXED", decision: "DECIDED", line_stopped: "FAILING", line_running: "PASSING" };
+  const KIND = { fix: "Fixed", decision: "Decided", line_stopped: "Failing", line_running: "Passing" };
   function renderLog() {
     const log = data["kaizen.jsonl"] || [];
     if (!changed("log", log)) return;
     const evs = log.map((e) => ({ ...e, _t: e.ts ? new Date(e.ts) : null })).reverse();
     if (!evs.length) { $("log").innerHTML = `<li class="calm">No decisions or fixes yet.</li>`; return; }
     $("log").innerHTML = evs.slice(0, 60).map((e) => {
-      let sum = String(e.summary || "");
-      sum = sum.replace(/^Human decided:\s*/, "").replace(/\s*\(variant \d+ kept as regression property\)$/, "");
+      const sum = String(e.summary || "").replace(/^Human decided:\s*/, "").replace(/\s*\(variant \d+ kept as regression property\)$/, "");
       const cid = e.clause_id || "";
       return `<li class="ev" data-kind="${esc(e.kind)}"${cid ? ` data-pick="${esc(cid)}"` : ""} title="${esc(e.summary)}">` +
-        `<time>${esc(fmtTime(e._t))}</time><span class="kind">${esc(KIND[e.kind] || String(e.kind || "note").toUpperCase())}</span>` +
+        `<time>${esc(fmtTime(e._t))}</time><span class="kind">${esc(KIND[e.kind] || String(e.kind || "note"))}</span>` +
         `<span class="sum">${cid ? `<b>${esc(cid)}</b>` : ""}${esc(sum)}</span></li>`;
     }).join("");
   }
@@ -755,7 +731,7 @@ code, pre, .mono { font-family: var(--mono); }
   async function decide(cid, keep, note) {
     pending = { clause: cid, keep };
     render();
-    try { await post("/api/decide", { clause: cid, keep, note }); toast(`Saved: ${cid} means reading ${keep}. Re-checking the code…`); }
+    try { await post("/api/decide", { clause: cid, keep, note }); toast(`Saved: ${cid} means reading ${keep}. Checking the code again…`); }
     catch (e) { pending = null; toast(`Could not save the decision: ${e.message}`, true); }
     render();
   }
@@ -772,7 +748,7 @@ code, pre, .mono { font-family: var(--mono); }
     ta.remove(); return ok;
   }
   document.addEventListener("click", async (ev) => {
-    const t = ev.target.closest ? ev.target : null;
+    const t = ev.target && ev.target.closest ? ev.target : null;
     if (!t) return;
     const dec = t.closest("[data-decide]");
     if (dec) return decide(dec.dataset.decide, num(dec.dataset.keep), dec.dataset.note);
@@ -788,16 +764,21 @@ code, pre, .mono { font-family: var(--mono); }
       return;
     }
     if (t.closest("#check-now")) return checkNow();
+    if (t.closest(".cc-body")) return;            // reading the open card: do not re-pick
     const p = t.closest("[data-pick]");
     if (p) pick(p.dataset.pick);
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
     const rep = data["report.json"]; if (!rep) return;
+    if (ev.key === "Enter" && document.activeElement && document.activeElement.classList.contains("cc")) {
+      pick(document.activeElement.dataset.pick); return;
+    }
+    if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(ev.key)) return;
     const vs = rep.verdicts || [], ids = vs.map((v) => v.clause_id);
     const cur = selectedId(vs, data["decisions.json"] || {});
-    const i = ids.indexOf(cur), j = Math.max(0, Math.min(ids.length - 1, i + (ev.key === "ArrowDown" ? 1 : -1)));
-    if (ids[j]) { ev.preventDefault(); pick(ids[j]); const el = rowEls.get(ids[j]); if (el) el.firstChild.focus({ preventScroll: false }); }
+    const step = ev.key === "ArrowDown" || ev.key === "ArrowRight" ? 1 : -1;
+    const j = Math.max(0, Math.min(ids.length - 1, ids.indexOf(cur) + step));
+    if (ids[j]) { ev.preventDefault(); pick(ids[j]); }
   });
   setInterval(() => { const rep = data["report.json"]; const gen = rep && rep.generated_at ? new Date(rep.generated_at) : null;
     if (gen) $("updated").innerHTML = `Last check<b>${esc(fmtTime(gen))}</b>${esc(ago(gen))}`; }, 5000);
