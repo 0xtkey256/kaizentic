@@ -132,6 +132,10 @@ def main(argv: list[str] | None = None) -> int:
     p_evo.add_argument("--no-daytona", action="store_true", help="Force local isolated sandbox instead of Daytona cloud VM")
     p_evo.add_argument("--daytona-key-file", default=None, help="Optional file containing DAYTONA_API_KEY")
     p_evo.add_argument("--timeout", type=int, default=75)
+    p_evo.add_argument("--apply", action="store_true", help="Write the evolved rules to AGENTS.md and proxied servers to .mcp.json")
+
+    p_apply = sub.add_parser("apply", help="Write .intent-ci/ eval results into AGENTS.md (rules block) and .mcp.json (proxied servers)")
+    p_apply.add_argument("repo", nargs="?", default=".")
 
     args = parser.parse_args(argv)
 
@@ -208,7 +212,17 @@ def main(argv: list[str] | None = None) -> int:
             daytona_key_file=args.daytona_key_file,
             timeout_s=args.timeout,
         )
+        if args.apply:
+            from .factory_apply import apply_factory_config
+
+            report["applied"] = apply_factory_config(args.repo)
         print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.cmd == "apply":
+        from .factory_apply import apply_factory_config
+
+        print(json.dumps(apply_factory_config(args.repo), indent=2))
         return 0
 
     return 2

@@ -748,7 +748,8 @@ def run_factory_evolution(
     selected_models = models or ["opus", "neon", "local-qwen14b", "local-deepseek8b"]
 
     humaneval_tasks = load_humaneval_slice(root)
-    mcp_scores = _load_mcp_safety_scores(root)
+    # Only models in this run get MCP results (and MCP harness rules).
+    mcp_scores = {k: v for k, v in _load_mcp_safety_scores(root).items() if k in selected_models}
     brain = FactoryBrain(root)
     brain_init = brain.ensure_init()
 
