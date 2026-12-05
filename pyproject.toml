@@ -1,5 +1,5 @@
 [project]
-name = "intent-ci"
+name = "kaizentic"
 version = "0.1.0"
 description = "CI for intent: verify that code does what its spec says, and that the agent factory itself is safe."
 requires-python = ">=3.11"
@@ -12,11 +12,11 @@ openai = ["openai"]
 semver-example = ["semver", "semantic_version"]
 
 [project.scripts]
-intentci = "intentci.cli:main"
+kaizentic = "kaizentic.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["intentci"]
+packages = ["kaizentic"]

@@ -1,4 +1,4 @@
-# Intent CI property for S-6.1 (variant 2) — fixture (hand-written seed)
+# Kaizentic property for S-6.1 (variant 2) — fixture (hand-written seed)
 # Edge-case angle: "incremented" read literally, including pre-release versions.
 import impl, pytest
 from hypothesis import given

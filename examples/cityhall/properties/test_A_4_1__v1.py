@@ -1,4 +1,4 @@
-# Intent CI property for A-4.1 (variant 1) — fixture (hand-written seed)
+# Kaizentic property for A-4.1 (variant 1) — fixture (hand-written seed)
 import impl
 from hypothesis import given, strategies as st
 from harness import safe_apps, with_, violations_of

@@ -1,4 +1,4 @@
-# Intent CI property for A-3.1 (variant 2) — fixture (hand-written seed)
+# Kaizentic property for A-3.1 (variant 2) — fixture (hand-written seed)
 # Reading: "increased by 10%" = 10% of the limit itself (R1 50% -> 55%).
 import impl
 from hypothesis import given, strategies as st

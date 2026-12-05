@@ -1,4 +1,4 @@
-# Intent CI property for S-6.1 (variant 3) — fixture (hand-written seed)
+# Kaizentic property for S-6.1 (variant 3) — fixture (hand-written seed)
 # Relational angle: a patch bump always yields a higher version with the same major/minor.
 import impl, pytest
 from hypothesis import given

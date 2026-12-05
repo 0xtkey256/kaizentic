@@ -1,4 +1,4 @@
-# Model Zoning Ordinance (fictional, for the Intent CI demo)
+# Model Zoning Ordinance (fictional, for the Kaizentic demo)
 
 A simplified, fictional ordinance modelled on common zoning rules. It is not the law of any city.
 Zones: R1 (low-rise residential), R2 (mid-rise residential), C (commercial).

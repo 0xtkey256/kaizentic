@@ -1,4 +1,4 @@
-"""Data contract shared by every Intent CI component.
+"""Data contract shared by every Kaizentic component.
 
 All artifacts are plain JSON so the spec engine (Python), the sandbox runner
 (Docker, Johnny) and the dashboard can be built and swapped independently.

@@ -1,4 +1,4 @@
-# Intent CI property for A-8.1 (variant 1) — fixture (hand-written seed)
+# Kaizentic property for A-8.1 (variant 1) — fixture (hand-written seed)
 import math
 import impl
 from hypothesis import given, strategies as st

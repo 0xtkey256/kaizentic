@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-from intentci import ambiguity, formalize, mutate, split
-from intentci.runner import LocalRunner, run_many
-from intentci.schema import Clause, parse_test_name
+from kaizentic import ambiguity, formalize, mutate, split
+from kaizentic.runner import LocalRunner, run_many
+from kaizentic.schema import Clause, parse_test_name
 
 EX = Path(__file__).resolve().parent.parent / "examples" / "semver"
 
@@ -142,7 +142,7 @@ def review(app):
 
 
 def test_repair_accepts_fix_and_rejects_regression(tmp_path):
-    from intentci import repair
+    from kaizentic import repair
     import shutil
     impl = tmp_path / "checker.py"
     shutil.copy(CITY / "checker.py", impl)

@@ -1,6 +1,6 @@
-# Intent CI config for the SemVer demo. Run from this folder: `intentci all`
+# Kaizentic config for the SemVer demo. Run from this folder: `kaizentic all`
 spec = "spec_paraphrase.md"          # swap for the official SemVer text for the real demo
-clauses = ".intentci/clauses.json"
+clauses = ".kaizentic/clauses.json"
 harness = "."                        # folder with api.md + harness.py
 properties = "properties"
 mutants = "mutants"
@@ -10,5 +10,5 @@ max_examples = 200
 semver_py = "adapters/semver_py.py"
 semantic_version_py = "adapters/semantic_version_py.py"
 
-[suites]                              # existing tests to score against Intent CI
+[suites]                              # existing tests to score against Kaizentic
 unit_tests = "baseline_tests/test_*.py"

@@ -4,7 +4,7 @@ Contract (any runner, e.g. Johnny's Docker runner, must honour it):
     run(test_files, adapter, harness_dir, target) -> RunResult  (== results.json)
 
 The local runner below is the reference implementation: a pytest subprocess
-with the Intent CI plugin. A Docker runner should run the exact same command
+with the Kaizentic plugin. A Docker runner should run the exact same command
 inside the container and return the same JSON.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ class Runner(Protocol):
 
 
 def pytest_command(test_files: list[str]) -> list[str]:
-    return [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "intentci.pytest_plugin",
+    return [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "kaizentic.pytest_plugin",
             "--no-header", "-rN", *test_files]
 
 
@@ -46,9 +46,9 @@ class LocalRunner:
             out = tmp.name
         env = dict(os.environ)
         env.update({
-            "INTENTCI_ADAPTER": str(Path(adapter).resolve()),
-            "INTENTCI_RESULTS": out,
-            "INTENTCI_MAX_EXAMPLES": str(self.max_examples),
+            "KAIZENTIC_ADAPTER": str(Path(adapter).resolve()),
+            "KAIZENTIC_RESULTS": out,
+            "KAIZENTIC_MAX_EXAMPLES": str(self.max_examples),
             "PYTHONPATH": os.pathsep.join([str(Path(harness_dir).resolve()), str(PKG_ROOT),
                                            env.get("PYTHONPATH", "")]),
             "PYTHONDONTWRITEBYTECODE": "1",

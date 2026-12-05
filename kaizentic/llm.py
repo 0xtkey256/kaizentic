@@ -1,10 +1,12 @@
-"""Tiny LLM layer: Anthropic / OpenAI / Ollama, with a record/replay cache.
+"""Tiny LLM layer: Anthropic / Claude Code / OpenAI / Ollama, with a record/replay cache.
 
 Env vars:
-  INTENTCI_PROVIDER  anthropic | openai | ollama | replay   (default: anthropic)
-  INTENTCI_MODEL     model name (defaults below)
-  INTENTCI_CACHE     cache dir (default: .intentci/cache)
-  OLLAMA_HOST        default http://localhost:11434
+  KAIZENTIC_PROVIDER  anthropic | claude-code | openai | ollama | replay
+                      (default: anthropic if ANTHROPIC_API_KEY is set, else claude-code if the
+                      `claude` CLI is installed: Kaizentic then needs no API key of its own)
+  KAIZENTIC_MODEL     model name (defaults below)
+  KAIZENTIC_CACHE     cache dir (default: .kaizentic/cache)
+  OLLAMA_HOST         default http://localhost:11434
 
 Every response is cached by (provider, model, system, prompt, temperature, tag).
 `replay` serves only from the cache, so a recorded demo runs offline and
@@ -16,12 +18,16 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_MODELS = {
     "anthropic": "claude-sonnet-5-5",
+    "claude-code": "claude-sonnet-5-5",
     "openai": "gpt-5",
     "ollama": "qwen2.5-coder:14b",
 }
@@ -31,12 +37,22 @@ class LLMError(RuntimeError):
     pass
 
 
+def default_provider() -> str:
+    if os.environ.get("KAIZENTIC_PROVIDER"):
+        return os.environ["KAIZENTIC_PROVIDER"]
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "anthropic"
+    if shutil.which("claude"):
+        return "claude-code"
+    return "anthropic"
+
+
 @dataclass
 class LLM:
-    provider: str = os.environ.get("INTENTCI_PROVIDER", "anthropic")
-    model: str = os.environ.get("INTENTCI_MODEL", "")
-    cache_dir: Path = Path(os.environ.get("INTENTCI_CACHE", ".intentci/cache"))
-    max_tokens: int = 4096
+    provider: str = field(default_factory=default_provider)
+    model: str = field(default_factory=lambda: os.environ.get("KAIZENTIC_MODEL", ""))
+    cache_dir: Path = field(default_factory=lambda: Path(os.environ.get("KAIZENTIC_CACHE", ".kaizentic/cache")))
+    max_tokens: int = 8192
 
     def __post_init__(self) -> None:
         if not self.model:
@@ -68,7 +84,7 @@ class LLM:
                         and d.get("temperature") == temperature:
                     return d["text"]
             raise LLMError("replay mode: no recorded response for this request")
-        text = getattr(self, f"_call_{self.provider}")(prompt, system, temperature)
+        text = getattr(self, f"_call_{self.provider.replace('-', '_')}")(prompt, system, temperature)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"provider": self.provider, "model": self.model, "system": system,
                                     "prompt": prompt, "temperature": temperature, "tag": tag,
@@ -86,6 +102,22 @@ class LLM:
             messages=[{"role": "user", "content": prompt}],
         )
         return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+
+    def _call_claude_code(self, prompt: str, system: str, temperature: float) -> str:
+        """Use the developer's own Claude Code login (`claude -p`), no tools, no project context.
+        Claude Code has no temperature setting; variants differ by prompt angle and tag instead."""
+        cmd = ["claude", "-p", "--model", self.model, "--output-format", "json", "--tools", "",
+               "--no-session-persistence", "--setting-sources", "",
+               "--system-prompt", system or "You are a careful software engineer."]
+        with tempfile.TemporaryDirectory() as cwd:  # empty cwd: no CLAUDE.md, no project hooks
+            r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd, timeout=900)
+        try:
+            out = json.loads(r.stdout)
+        except json.JSONDecodeError:
+            raise LLMError(f"claude -p failed ({r.returncode}): {(r.stderr or r.stdout)[:300]}")
+        if out.get("is_error"):
+            raise LLMError(f"claude -p error: {str(out.get('result'))[:300]}")
+        return out.get("result", "")
 
     def _call_openai(self, prompt: str, system: str, temperature: float) -> str:
         from openai import OpenAI  # pip install openai; needs OPENAI_API_KEY

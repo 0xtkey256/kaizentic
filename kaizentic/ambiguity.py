@@ -9,6 +9,13 @@ Per (clause, target):
 
 Across targets: if implementations get different verdicts on the same clause,
 that is a differential finding worth showing.
+
+Who checks the checker? When a reference implementation is configured, every
+property first runs against it. A variant that fails on the reference is a
+*suspect*: it is either wrong or reads the clause another way, so the clause goes
+to Andon (a human decides) and the suspect never counts as evidence. A variant
+the reference validated that fails on a target is a counterexample: violated,
+even if a weaker variant missed it.
 """
 from __future__ import annotations
 
@@ -28,9 +35,13 @@ class ClauseVerdict:
     variants: dict[str, dict[int, str]] = field(default_factory=dict)  # target -> {variant: status}
     counterexamples: dict[str, list[str]] = field(default_factory=dict)
     implementations_disagree: bool = False
+    suspects: dict[int, str] = field(default_factory=dict)   # variant -> why it contradicts the reference
+    decided: bool = False                                     # a human answered this clause in Andon
 
     @property
     def overall(self) -> str:
+        if self.suspects and not self.decided:
+            return "disputed"
         vs = set(self.per_target.values())
         for v in ("broken", "disputed", "violated"):
             if v in vs:
@@ -40,7 +51,7 @@ class ClauseVerdict:
         return "untested" if not vs or vs == {"untested"} else "holds"
 
 
-def _verdict(statuses: dict[int, str]) -> str:
+def _verdict(statuses: dict[int, str], validated: bool = False) -> str:
     ran = {v: s for v, s in statuses.items() if s != "skipped"}
     if not ran:
         return "untested"
@@ -49,13 +60,34 @@ def _verdict(statuses: dict[int, str]) -> str:
     vals = set(ran.values())
     if vals == {"passed"}:
         return "holds"
-    if vals == {"failed"}:
+    if vals == {"failed"} or validated:
         return "violated"
     return "disputed"
 
 
-def analyze(clauses: list[Clause], runs: dict[str, RunResult]) -> list[ClauseVerdict]:
+def suspects_from_reference(ref: RunResult) -> dict[str, dict[int, str]]:
+    """{clause slug: {variant: counterexample}} for every property that fails on the reference."""
+    out: dict[str, dict[int, str]] = defaultdict(dict)
+    for r in ref.results:
+        if r.clause_id and r.status in ("failed", "error"):
+            msg = (r.message or "").replace("AssertionError: ", "")
+            out[r.clause_id].setdefault(r.variant or 1, (r.counterexample or r.test_id) + (f" — {msg}" if msg else ""))
+    return dict(out)
+
+
+def decided_slugs(decisions_path: str | Path) -> set[str]:
+    p = Path(decisions_path)
+    return {clause_slug(c) for c in json.loads(p.read_text())} if p.exists() else set()
+
+
+def analyze(clauses: list[Clause], runs: dict[str, RunResult],
+            suspects: dict[str, dict[int, str]] | None = None,
+            decided: set[str] | None = None) -> list[ClauseVerdict]:
+    """`suspects` comes from running the properties on a reference implementation (None: no reference)."""
     by_slug = {c.slug: c for c in clauses}
+    validated = suspects is not None
+    suspects = suspects or {}
+    decided = decided or set()
     out: dict[str, ClauseVerdict] = {}
     for target, run in runs.items():
         grouped: dict[str, dict[int, list[str]]] = defaultdict(lambda: defaultdict(list))
@@ -71,6 +103,7 @@ def analyze(clauses: list[Clause], runs: dict[str, RunResult]) -> list[ClauseVer
             clause = by_slug.get(slug)
             cid = clause.id if clause else slug
             cv = out.setdefault(cid, ClauseVerdict(cid, clause.text if clause else ""))
+            ces[slug] = [c for c in ces[slug] if not any(c.startswith(f"v{v}:") for v in suspects.get(slug, {}))]
             # a variant with several test functions passes only if all of them pass
             vstat = {}
             for v, sts in variants.items():
@@ -83,7 +116,10 @@ def analyze(clauses: list[Clause], runs: dict[str, RunResult]) -> list[ClauseVer
                 else:
                     vstat[v] = "passed"
             cv.variants[target] = vstat
-            cv.per_target[target] = _verdict(vstat)
+            cv.suspects = suspects.get(slug, {})
+            cv.decided = slug in decided
+            trusted = {v: st for v, st in vstat.items() if v not in cv.suspects}
+            cv.per_target[target] = _verdict(trusted, validated) if trusted else "untested"
             if ces[slug]:
                 cv.counterexamples[target] = ces[slug]
     for c in clauses:  # testable clauses with no property yet
@@ -104,16 +140,27 @@ def inbox(verdicts: list[ClauseVerdict], prop_dir: str | Path) -> list[dict]:
         readings = {}
         for f in sorted(Path(prop_dir).glob(f"test_{clause_slug(cv.clause_id)}__v*.py")):
             v = int(f.stem.rsplit("__v", 1)[1])
-            comment = [l[1:].strip() for l in f.read_text().splitlines()[1:4]
-                       if l.startswith("#") and not l.startswith("# Clause:")]
+            head = f.read_text().splitlines()[:6]
+            reading = [l.split(":", 1)[1].strip() for l in head if l.startswith("# Reading:")]
+            comment = reading or [l[1:].strip() for l in head[1:4]
+                                  if l.startswith("#") and not l.startswith("# Clause:")]
             readings[v] = {"file": str(f), "note": " ".join(comment)}
+        if cv.suspects:
+            agree = sorted(set(readings) - set(cv.suspects))
+            question = (f"{cv.clause_id} can be read more than one way: variant(s) "
+                        f"{', '.join(map(str, sorted(cv.suspects)))} contradict the reference"
+                        + (f", variant(s) {', '.join(map(str, agree))} agree with it" if agree else "")
+                        + ". Which reading is the intent?")
+        elif cv.overall == "disputed":
+            question = f"{cv.clause_id} can be read more than one way. Which variant matches the intent?"
+        else:
+            question = f"A property for {cv.clause_id} is invalid. Regenerate or fix it?"
         items.append({
             "clause_id": cv.clause_id,
             "clause": cv.text,
             "kind": cv.overall,
-            "question": (f"{cv.clause_id} can be read more than one way. "
-                         f"Which variant matches the intent?") if cv.overall == "disputed" else
-                        f"A property for {cv.clause_id} is invalid. Regenerate or fix it?",
+            "question": question,
+            "reference_contradicts": cv.suspects,
             "variants_by_target": cv.variants,
             "counterexamples": cv.counterexamples,
             "readings": readings,
@@ -132,7 +179,7 @@ def record_decision(decisions_path: str | Path, clause_id: str, keep_variant: in
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     if clarifications_md:
         c = Path(clarifications_md)
-        prev = c.read_text() if c.exists() else "# Clarifications (decided by humans via Intent CI)\n\n"
+        prev = c.read_text() if c.exists() else "# Clarifications (decided by humans via Kaizentic)\n\n"
         c.write_text(prev + f"- **{clause_id}**: {note}\n")
     return data[clause_id]
 

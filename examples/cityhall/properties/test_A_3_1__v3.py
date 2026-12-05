@@ -1,4 +1,4 @@
-# Intent CI property for A-3.1 (variant 3) — fixture (hand-written seed)
+# Kaizentic property for A-3.1 (variant 3) — fixture (hand-written seed)
 # Relational: a corner lot is never treated more strictly than the same lot without a corner.
 import impl
 from hypothesis import given, strategies as st

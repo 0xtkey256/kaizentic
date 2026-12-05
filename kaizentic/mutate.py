@@ -130,8 +130,8 @@ import importlib.util as _u, sys as _sys
 _sys.path.insert(0, {mutdir!r})
 def _load(p, n):
     s = _u.spec_from_file_location(n, p); m = _u.module_from_spec(s); s.loader.exec_module(m); return m
-_base = _load({base!r}, "intentci_base_impl")
-_mut = _load({mutant!r}, "intentci_mutant")
+_base = _load({base!r}, "kaizentic_base_impl")
+_mut = _load({mutant!r}, "kaizentic_mutant")
 for _k in dir(_base):
     if not _k.startswith("_"):
         globals()[_k] = getattr(_base, _k)
@@ -154,7 +154,7 @@ def _outcome(mod, fn: str, args: tuple):
 
 
 def is_equivalent(base_adapter: str, shim: str, harness_dir: str | Path) -> bool:
-    harness = _load(Path(harness_dir) / "harness.py", "intentci_harness_probe")
+    harness = _load(Path(harness_dir) / "harness.py", "kaizentic_harness_probe")
     probe = getattr(harness, "probe_inputs", None)
     if probe is None:
         return False

@@ -24,7 +24,7 @@ def build_report(spec: str, clauses, verdicts: list[dict], inbox: list[dict], co
 
 
 def to_markdown(rep: dict) -> str:
-    L = [f"## Intent CI — {rep['spec']}", ""]
+    L = [f"## Kaizentic — {rep['spec']}", ""]
     cov = rep.get("coverage")
     if cov:
         parts = [f"**{name}**: {d['coverage_pct']}% ({d['killed']}/{cov['mutants_live']})"
@@ -53,7 +53,7 @@ def to_markdown(rep: dict) -> str:
             L.append(f"- **{item['clause_id']}** — {item['question']}")
             for vnum, r in sorted(item["readings"].items()):
                 L.append(f"  - variant {vnum}: {r['note'] or r['file']}")
-            L.append(f"  - decide with: `intentci decide {item['clause_id']} --keep <variant> --note \"...\"`")
+            L.append(f"  - decide with: `kaizentic decide {item['clause_id']} --keep <variant> --note \"...\"`")
     if cov:
         surv = {n: d["survivors"] for n, d in cov["suites"].items() if d["survivors"]}
         if surv:

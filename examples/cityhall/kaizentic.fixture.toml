@@ -1,7 +1,7 @@
-# Intent CI config for the City Hall showcase. Run from this folder: `intentci all`
+# Hand-written seed properties and mutants (fixtures). Use: kaizentic -c kaizentic.fixture.toml all
 spec = "ordinance.md"
 clause_prefix = "A"
-clauses = ".intentci/clauses.json"
+clauses = ".kaizentic/clauses.json"
 harness = "."
 properties = "properties"
 mutants = "mutants"

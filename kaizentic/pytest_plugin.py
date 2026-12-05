@@ -1,10 +1,10 @@
 """pytest plugin used by every runner (local or Docker).
 
-  * loads the adapter at $INTENTCI_ADAPTER and exposes it as the module `impl`
+  * loads the adapter at $KAIZENTIC_ADAPTER and exposes it as the module `impl`
   * sets a deterministic Hypothesis profile
-  * writes one JSON line per test to $INTENTCI_RESULTS
+  * writes one JSON line per test to $KAIZENTIC_RESULTS
 
-Load with:  pytest -p intentci.pytest_plugin ...
+Load with:  pytest -p kaizentic.pytest_plugin ...
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from .schema import parse_test_name
 
 
 def _load_adapter() -> None:
-    path = os.environ.get("INTENTCI_ADAPTER")
+    path = os.environ.get("KAIZENTIC_ADAPTER")
     if not path:
         return
     spec = importlib.util.spec_from_file_location("impl", path)
@@ -33,15 +33,15 @@ def pytest_configure(config):
         from hypothesis import HealthCheck, Phase, settings
 
         settings.register_profile(
-            "intentci",
-            max_examples=int(os.environ.get("INTENTCI_MAX_EXAMPLES", "200")),
+            "kaizentic",
+            max_examples=int(os.environ.get("KAIZENTIC_MAX_EXAMPLES", "200")),
             deadline=None,
             derandomize=True,
             suppress_health_check=list(HealthCheck),
             print_blob=False,
             phases=[Phase.explicit, Phase.reuse, Phase.generate, Phase.target, Phase.shrink],
         )
-        settings.load_profile("intentci")
+        settings.load_profile("kaizentic")
     except ImportError:
         pass
 
@@ -83,7 +83,7 @@ def _message(text: str) -> str | None:
 
 
 def pytest_runtest_logreport(report):
-    out = os.environ.get("INTENTCI_RESULTS")
+    out = os.environ.get("KAIZENTIC_RESULTS")
     if not out:
         return
     if report.when == "call" or (report.when == "setup" and report.outcome != "passed"):

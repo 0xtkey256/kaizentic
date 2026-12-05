@@ -1,0 +1,15 @@
+# Kaizentic config for the City Hall showcase. Run from this folder: `kaizentic all`
+spec = "ordinance.md"
+clause_prefix = "A"
+clauses = ".kaizentic/clauses.json"
+harness = "."
+properties = "properties_llm"     # model-generated (kaizentic formalize)
+mutants = "mutants_llm"           # model-generated (kaizentic mutate --generate)
+reference = "reference_checker.py"  # validates properties: one that fails here goes to Andon
+max_examples = 300
+
+[adapters]
+checker = "checker.py"               # the agent-built permit checker
+
+[suites]
+unit_tests = "baseline_tests/test_*.py"

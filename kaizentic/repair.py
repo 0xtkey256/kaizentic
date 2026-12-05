@@ -72,7 +72,7 @@ def _clause_tests(run: RunResult, slug: str) -> list:
 
 def repair_clause(clause: Clause, impl_path: str, prop_files: list[str], harness_dir: str,
                   runner: Runner, llm: LLM, target: str, clarifications: str = "",
-                  max_rounds: int = 3, out_dir: str | Path = ".intentci") -> RepairResult:
+                  max_rounds: int = 3, out_dir: str | Path = ".kaizentic") -> RepairResult:
     impl = Path(impl_path)
     original = impl.read_text()
     slug = clause_slug(clause.id)

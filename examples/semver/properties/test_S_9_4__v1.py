@@ -1,4 +1,4 @@
-# Intent CI property for S-9.4 (variant 1) — fixture (hand-written seed)
+# Kaizentic property for S-9.4 (variant 1) — fixture (hand-written seed)
 import impl
 from hypothesis import given, strategies as st
 from harness import release_versions, is_error

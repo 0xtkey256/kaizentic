@@ -1,14 +1,14 @@
-"""Intent CI command line.
+"""Kaizentic command line.
 
-  intentci split SPEC [--llm] [-o clauses.json]
-  intentci formalize [--variants 3]          (needs an LLM)
-  intentci check                             run properties on every adapter -> verdicts + inbox
-  intentci mutate [--generate]               spec mutation -> intent coverage
-  intentci decide CLAUSE --keep N --note ""  answer an inbox item
-  intentci repair [--target T] [--clause C]  fix violated clauses with the coding model, no regressions
-  intentci all                               check + mutate + report
+  kaizentic split SPEC [--llm] [-o clauses.json]
+  kaizentic formalize [--variants 3]          (needs an LLM)
+  kaizentic check                             run properties on every adapter -> verdicts + inbox
+  kaizentic mutate [--generate]               spec mutation -> intent coverage
+  kaizentic decide CLAUSE --keep N --note ""  answer an inbox item
+  kaizentic repair [--target T] [--clause C]  fix violated clauses with the coding model, no regressions
+  kaizentic all                               check + mutate + report
 
-Settings come from intentci.toml in the working directory (see examples/semver).
+Settings come from kaizentic.toml in the working directory (see examples/semver).
 """
 from __future__ import annotations
 
@@ -24,14 +24,14 @@ from .llm import LLM
 from .runner import LocalRunner, run_many
 from .schema import load_clauses, save_clauses, save_json
 
-OUT = Path(".intentci")
+OUT = Path(".kaizentic")
 
 
-def load_config(path: str = "intentci.toml") -> dict:
+def load_config(path: str = "kaizentic.toml") -> dict:
     p = Path(path)
     cfg = tomllib.loads(p.read_text()) if p.exists() else {}
     cfg.setdefault("spec", "spec.md")
-    cfg.setdefault("clauses", ".intentci/clauses.json")
+    cfg.setdefault("clauses", ".kaizentic/clauses.json")
     cfg.setdefault("harness", ".")
     cfg.setdefault("properties", "properties")
     cfg.setdefault("mutants", "mutants")
@@ -50,6 +50,11 @@ def _props(cfg) -> list[str]:
     return ambiguity.apply_decisions(files, OUT / "decisions.json")
 
 
+def _clarifications(cfg) -> str:
+    p = Path(cfg["harness"]) / "spec.clarifications.md"
+    return p.read_text() if p.exists() else ""
+
+
 def cmd_split(a, cfg):
     text = Path(a.spec or cfg["spec"]).read_text()
     prefix = cfg.get("clause_prefix", "S")
@@ -61,28 +66,86 @@ def cmd_split(a, cfg):
 
 
 def cmd_formalize(a, cfg):
-    clauses = load_clauses(cfg["clauses"])
+    clauses = _clauses(cfg)
     if a.only:
         clauses = [c for c in clauses if c.id in a.only.split(",")]
-    files = formalize.formalize_all(clauses, LLM(), cfg["harness"], cfg["properties"], a.variants)
+    llm = LLM()
+    out_dir = a.out or cfg["properties"]
+    print(f"Kata: formalizing {sum(c.testable for c in clauses)} clauses x {a.variants} independent variants "
+          f"with {llm.name} ...")
+    files = formalize.formalize_all(clauses, llm, cfg["harness"], out_dir, a.variants,
+                                    spec=Path(cfg["spec"]).read_text(), clarifications=_clarifications(cfg))
     save_json(OUT / "properties.json", files)
-    print(f"{len(files)} property files -> {cfg['properties']}")
+    print(f"{len(files)} property files -> {out_dir}")
 
 
-def cmd_check(a, cfg):
-    clauses = load_clauses(cfg["clauses"])
-    runs = run_many(_runner(cfg), _props(cfg), cfg["adapters"], cfg["harness"])
+def _clauses(cfg):
+    if not Path(cfg["clauses"]).exists():  # first run: split the spec with the offline rules
+        text = Path(cfg["spec"]).read_text()
+        save_clauses(cfg["clauses"], split.split_rules(text, Path(cfg["spec"]).name,
+                                                       prefix=cfg.get("clause_prefix", "S")), spec=cfg["spec"])
+    return load_clauses(cfg["clauses"])
+
+
+LABEL = {"holds": "holds", "violated": "VIOLATED", "disputed": "ANDON", "broken": "BROKEN", "untested": "untested"}
+
+
+def _votes(v, target: str) -> str:
+    st = {k: s for k, s in v.variants.get(target, {}).items() if int(k) not in v.suspects}
+    ran = [s for s in st.values() if s != "skipped"]
+    if not ran:
+        return f"{target}: no trusted property"
+    if all(s == "passed" for s in ran):
+        return f"{target}: {len(ran)}/{len(ran)} variants hold"
+    return f"{target}: {sum(s == 'failed' for s in ran)}/{len(ran)} variants found a counterexample"
+
+
+def cmd_check(a, cfg, quiet: bool = False):
+    clauses = _clauses(cfg)
+    props = _props(cfg)
+    runner = _runner(cfg)
+    suspects = None
+    if cfg.get("reference"):
+        ref = runner.run(props, cfg["reference"], cfg["harness"], "reference")
+        save_json(OUT / "runs" / "reference.json", ref)
+        suspects = ambiguity.suspects_from_reference(ref)
+    runs = run_many(runner, props, cfg["adapters"], cfg["harness"])
     for t, r in runs.items():
         save_json(OUT / "runs" / f"{t}.json", r)
-    verdicts = ambiguity.analyze(clauses, runs)
+    verdicts = ambiguity.analyze(clauses, runs, suspects, ambiguity.decided_slugs(OUT / "decisions.json"))
     vj = ambiguity.verdicts_json(verdicts)
     box = ambiguity.inbox(verdicts, cfg["properties"])
     save_json(OUT / "verdicts.json", vj)
     save_json(OUT / "inbox.json", box)
+    if quiet:
+        return clauses, vj, box
+    n_testable = sum(c.testable for c in clauses)
+    print(f"Kata    {cfg['spec']}: {n_testable} testable clauses, {len(props)} properties "
+          f"(independent variants per clause, {cfg['properties']}/)")
+    if suspects is not None:
+        bad = sum(len(x) for x in suspects.values())
+        print(f"Oracle  {cfg['reference']}: {len(props) - bad}/{len(props)} properties agree with the reference"
+              + (f", {bad} contradict it -> Andon" if bad else ""))
     for v in verdicts:
-        print(f"{report.ICON[v.overall]} {v.clause_id:8} " +
-              "  ".join(f"{t}={s}" for t, s in v.per_target.items()))
-    print(f"inbox: {len(box)} item(s) -> {OUT / 'inbox.json'}")
+        if v.overall == "disputed" and v.suspects:
+            agree = sorted(int(k) for k in next(iter(v.variants.values()), {}) if int(k) not in v.suspects)
+            detail = (f"variants read it differently: v{', v'.join(map(str, sorted(v.suspects)))} contradict the "
+                      f"reference" + (f", v{', v'.join(map(str, agree))} agree" if agree else ""))
+        else:
+            detail = "   ".join(_votes(v, t) for t in v.per_target)
+        print(f"  {report.ICON[v.overall]} {v.clause_id:7} {LABEL[v.overall]:9} {detail}")
+    bad = [v for v in verdicts if v.overall == "violated"]
+    if bad:
+        print(f"Jidoka  line stopped: {', '.join(v.clause_id for v in bad)} violated")
+        first = bad[0]
+        t, ces = next(iter(first.counterexamples.items()), (None, []))
+        if ces:
+            print(f"        e.g. {first.clause_id} in {t}: {ces[0][:220]}")
+    else:
+        print("Jidoka  line running: no clause violated")
+    if box:
+        print(f"Andon   {len(box)} clause{'s' if len(box) != 1 else ''} need{'s' if len(box) == 1 else ''} you: "
+              + "; ".join(f"kaizentic decide {i['clause_id']} --keep <variant> --note \"...\"" for i in box))
     return clauses, vj, box
 
 
@@ -108,7 +171,10 @@ def cmd_mutate(a, cfg):
 def cmd_decide(a, cfg):
     d = ambiguity.record_decision(OUT / "decisions.json", a.clause, a.keep, a.note,
                                   Path(cfg["harness"]) / "spec.clarifications.md")
-    print(f"{a.clause}: keep variant {d['keep_variant']} — recorded; clarification added to the spec")
+    slug = a.clause.replace("-", "_").replace(".", "_")
+    print(f"Kaizen  {a.clause}: variant {d['keep_variant']} is now the permanent regression property "
+          f"({cfg['properties']}/test_{slug}__v{d['keep_variant']}.py); the answer is written into "
+          f"spec.clarifications.md, so every future run starts from it")
 
 
 def cmd_repair(a, cfg):
@@ -144,12 +210,13 @@ def cmd_all(a, cfg):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="intentci", description="CI for intent: test code against its spec.")
-    ap.add_argument("-c", "--config", default="intentci.toml")
+    ap = argparse.ArgumentParser(prog="kaizentic", description="CI for intent: test code against its spec.")
+    ap.add_argument("-c", "--config", default="kaizentic.toml")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("split"); s.add_argument("spec", nargs="?"); s.add_argument("--llm", action="store_true")
     s.add_argument("-o", "--output")
     f = sub.add_parser("formalize"); f.add_argument("--variants", type=int, default=3); f.add_argument("--only")
+    f.add_argument("--out", help="write property files here instead of the configured folder")
     sub.add_parser("check")
     m = sub.add_parser("mutate"); m.add_argument("--generate", action="store_true")
     d = sub.add_parser("decide"); d.add_argument("clause"); d.add_argument("--keep", type=int, required=True)

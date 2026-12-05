@@ -1,8 +1,8 @@
-# Intent CI contract (spec engine ⇄ runner ⇄ dashboard)
+# Kaizentic contract (spec engine ⇄ runner ⇄ dashboard)
 
 Everything is plain JSON so each part can be swapped. Johnny: the Docker runner only has to honour **section 2**.
 
-## 1. clauses.json (written by `intentci split`)
+## 1. clauses.json (written by `kaizentic split`)
 
 ```json
 {"schema": "0.1", "spec": "spec.md",
@@ -26,11 +26,11 @@ Inputs:
 The command to run (inside the container, same as `LocalRunner`):
 
 ```bash
-INTENTCI_ADAPTER=/abs/adapter.py \
-INTENTCI_RESULTS=/abs/out.jsonl \
-INTENTCI_MAX_EXAMPLES=200 \
-PYTHONPATH=/abs/harness_dir:/abs/intent-ci \
-python -m pytest -q -p no:cacheprovider -p intentci.pytest_plugin <test files…>
+KAIZENTIC_ADAPTER=/abs/adapter.py \
+KAIZENTIC_RESULTS=/abs/out.jsonl \
+KAIZENTIC_MAX_EXAMPLES=200 \
+PYTHONPATH=/abs/harness_dir:/abs/kaizentic \
+python -m pytest -q -p no:cacheprovider -p kaizentic.pytest_plugin <test files…>
 ```
 
 The plugin appends one JSON line per test to `out.jsonl`. The runner returns:
@@ -45,13 +45,13 @@ The plugin appends one JSON line per test to `out.jsonl`. The runner returns:
 
 `status`: passed | failed (the property found a counterexample) | error (the property itself is broken) | skipped.
 
-To plug in a Docker runner, implement a class with `name` and `run(...)` returning `RunResult` (see `intentci/runner.py`), then pass it instead of `LocalRunner` in `cli.py::_runner`. Mutation testing calls the runner once per (implementation × mutant × suite), so parallel containers matter most there.
+To plug in a Docker runner, implement a class with `name` and `run(...)` returning `RunResult` (see `kaizentic/runner.py`), then pass it instead of `LocalRunner` in `cli.py::_runner`. Mutation testing calls the runner once per (implementation × mutant × suite), so parallel containers matter most there.
 
 ## 3. Test naming
 
 `test_<clause slug>__v<variant>__<free text>`, where the slug is the clause id with non-alphanumerics replaced by `_` (S-11.4 → S_11_4). The runner and the analysis rely on this.
 
-## 4. Outputs in `.intentci/` (read by the dashboard)
+## 4. Outputs in `.kaizentic/` (read by the dashboard)
 
 | File | Content |
 | --- | --- |
@@ -60,4 +60,4 @@ To plug in a Docker runner, implement a class with `name` and `run(...)` returni
 | `inbox.json` | clauses that need a human decision, with each variant's reading |
 | `coverage.json` | intent coverage per suite: overall %, per clause, surviving mutants |
 | `report.json` / `report.md` | everything above; `report.md` is the PR comment |
-| `decisions.json` | human answers (`intentci decide`) |
+| `decisions.json` | human answers (`kaizentic decide`) |
