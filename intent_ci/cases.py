@@ -269,10 +269,51 @@ def tests(ic: Path) -> list[dict[str, Any]]:
     ]
 
 
+def economics(ic: Path) -> dict[str, Any] | None:
+    """How the factory's choices changed time and cost per task.
+
+    Time per task is from the recorded run (factory_eval.json, avg seconds per model call). Cost per
+    task is from scripts/measure_task_cost.py (task_cost.json): the same 6 coding tasks, called the way
+    the factory calls each model. Neon has no price: Antigravity reports tokens only.
+    """
+    fe = _read_json(ic / "factory_eval.json") or {}
+    tc = (_read_json(ic / "task_cost.json") or {}).get("summary") or {}
+    router = _read_json(ic / "router.json") or fe.get("router") or {}
+    rounds = fe.get("rounds") or []
+    if len(rounds) < 2:
+        return None
+    r0, r1 = rounds[0].get("models") or {}, rounds[-1].get("models") or {}
+    roles = router.get("roles") or {}
+    name = lambda k: MODELS.get(k, (k,))[0]  # noqa: E731
+    out: dict[str, Any] = {}
+
+    pick = (roles.get("coding_agent") or {}).get("model")
+    if pick in r1:
+        tied = [k for k, v in r1.items() if k != pick and v.get("humaneval_passed") == r1[pick].get("humaneval_passed")]
+        alt = max(tied, key=lambda k: r1[k].get("avg_latency_s") or 0) if tied else None
+        out["coding"] = {
+            "pick": name(pick), "alt": name(alt) if alt else None, "passed": r1[pick].get("humaneval_passed"),
+            "seconds": [r1[alt].get("avg_latency_s") if alt else None, r1[pick].get("avg_latency_s")],
+        }
+    off = (roles.get("airgapped_local_agent") or {}).get("model")
+    if off in tc and "opus" in tc:
+        out["offline"] = {
+            "pick": name(off), "passed": tc[off].get("passed"), "total": tc[off].get("total"),
+            "cost": [tc["opus"].get("cost_usd_per_task"), tc[off].get("cost_usd_per_task")],
+            "seconds": (r1.get(off) or {}).get("avg_latency_s"),
+        }
+    out["retest"] = {
+        "checks": [(rounds[0].get("vm") or {}).get("tasks_verified"), (rounds[-1].get("vm") or {}).get("tasks_verified")],
+        "seconds": [(rounds[0].get("vm") or {}).get("elapsed_s"), (rounds[-1].get("vm") or {}).get("elapsed_s")],
+    }
+    out["round_time"] = {name(k): [(r0.get(k) or {}).get("avg_latency_s"), v.get("avg_latency_s")] for k, v in r1.items()}
+    return out
+
+
 def build_cases(repo: str | Path, ic_dir: str | Path) -> dict[str, Any]:
     ic = Path(ic_dir)
     found = [case_opus_rules(ic), case_opus_memory(ic), case_local_leak(ic)]
     return {
-        "flow": flow(ic), "tests": tests(ic), "results": results(ic),
+        "flow": flow(ic), "tests": tests(ic), "results": results(ic), "economics": economics(ic),
         "cases": [c for c in found if c] + TEAM_NOTES,
     }

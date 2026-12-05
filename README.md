@@ -180,9 +180,9 @@ kaizentic formalize && kaizentic check
 
 ## Also in this repo: the software factory that built it (Layer 2)
 
-This is the software factory we built Kaizentic with (Johnny). Its idea: an agent setup (`AGENTS.md`, skills,
-MCP tools) gets tuned to one model, so switching models means redoing it by hand; the factory tests each model and
-rewrites its setup to fit. Today that is the `AGENTS.md` rules and each model's MCP guard; skills files are next. `kaizentic evolve` benchmarks each model on 6
+This is the software factory we built Kaizentic with (Johnny). Its idea: instead of one model tuned for every job,
+each job goes to the model that does it best, with that model's setup rewritten to fit (today: the `AGENTS.md` rules
+and each model's MCP guard; skills files are next). Time and cost per task: `scripts/measure_task_cost.py`. `kaizentic evolve` benchmarks each model on 6
 OpenAI HumanEval tasks, 6 CWE exploit-and-patch tasks and 5 MCP prompt-injection probes, runs every generated
 solution in a Daytona sandbox, writes the failures to [GBrain](https://github.com/garrytan/gbrain) (PGLite),
 turns them into harness rules and per-model MCP proxy profiles, re-runs the failed tasks with those rules, and

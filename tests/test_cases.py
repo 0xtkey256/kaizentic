@@ -39,3 +39,11 @@ def test_results_flow_and_setups_match_the_eval():
     assert "18" in s["results"]["removed"] and s["results"]["avg"] == [72.5, 79.2]
     assert (s["flow"]["computers"], s["flow"]["checks"], s["flow"]["facts"]) == (2, 77, 13)
     assert [t["count"] for t in s["tests"]] == [6, 6, 5]
+
+
+def test_economics_come_from_the_recorded_run_and_the_cost_measurement():
+    e = _story()["economics"]
+    assert e["coding"]["pick"] == "Claude Opus 5.5" and e["coding"]["alt"] == "Gemini 4 Neon"
+    assert e["coding"]["seconds"] == [23.29, 9.43]
+    assert e["offline"]["pick"] == "Qwen 14B" and e["offline"]["cost"][1] == 0.0 and e["offline"]["cost"][0] > 0
+    assert e["retest"]["checks"] == [54, 23]

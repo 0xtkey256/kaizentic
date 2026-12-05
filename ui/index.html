@@ -48,14 +48,16 @@ a{color:inherit}
 .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .hero h1{margin:12px 0 0;font:600 40px/1.1 var(--sans);letter-spacing:-.025em;max-width:820px}
 .hero .lead{margin:14px 0 0;font:17px/1.5 var(--sans);color:var(--text-2);max-width:780px}
-.proof{margin-top:24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
-.proof .k{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
-.proof .ms{display:flex;gap:10px;flex-wrap:wrap}
-.proof .m{font:13px/1 var(--mono);border:1px solid var(--border-strong);border-radius:7px;padding:7px 10px;color:var(--text-2)}
-.proof .m.up b{color:var(--ok)} .proof .m.down b{color:var(--bad)}
-.proof .say{color:var(--text-2);font-size:14px;flex:1;min-width:240px}
-.proof .say b{color:var(--text);font-weight:600}
-.today{margin-top:10px;color:var(--text-3);font-size:13px}
+.econ{margin-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ec{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 17px}
+.ec .k{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.ec .pick{font:600 15px/1.25 var(--sans);margin-top:8px}
+.ec .big{font:600 26px/1.1 var(--sans);letter-spacing:-.02em;margin-top:12px}
+.ec .big .from{color:var(--text-4);font-weight:500}
+.ec .big .to{color:var(--ok)}
+.ec .unit{font-size:14px;color:var(--text-3);font-weight:500;letter-spacing:0}
+.ec .why{color:var(--text-2);font-size:13px;margin-top:8px}
+.today{margin-top:12px;color:var(--text-3);font-size:12.5px}
 .today b{color:var(--text-2);font-weight:500}
 
 section{margin-top:34px}
@@ -155,7 +157,7 @@ section{margin-top:34px}
 @media (max-width:1100px){
   .flow{grid-template-columns:1fr 1fr;row-gap:14px}
   .fs::after{display:none}
-  .bench,.mods,.cases{grid-template-columns:1fr}
+  .bench,.mods,.cases,.econ{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .shell{padding:16px}
@@ -175,10 +177,10 @@ section{margin-top:34px}
 
   <div class="hero">
     <div class="eyebrow">Our core idea</div>
-    <h1>A software factory that refits itself to any model.</h1>
-    <p class="lead">Agent setups (AGENTS.md, skills, MCP tools) are tuned to one model, so switching, say from Opus 5.5 to Neon 4, means redoing them by hand. Our factory tests each model and rewrites its setup to fit. We used it to build Kaizentic.</p>
-    <div class="proof" id="proof"></div>
-    <div class="today"><b>What it rewrites today:</b> the rules in AGENTS.md and each model's MCP guard in .mcp.json. Skills files are next.</div>
+    <h1>Every job gets the model tuned for it.</h1>
+    <p class="lead">Most teams pick one model and tune their AGENTS.md, skills and MCP tools to it for every job. Our factory tests models job by job, gives each job to the model that does it best, and rewrites that model's setup to fit. We used it to build Kaizentic.</p>
+    <div class="econ" id="econ"></div>
+    <div class="today" id="today"></div>
   </div>
 
   <section>
@@ -226,19 +228,38 @@ function pair(a, b, total, higherIsBetter = true){
   return `<span class="v"><span class="old">${esc(a)}→</span><span class="${better ? "up" : "down"}">${esc(b)}</span><span class="old">/${total}</span></span>`;
 }
 
-function renderTop(r){
+function renderTop(r, e){
   const avg = r.avg || [];
   $("score").innerHTML = `average score ${pct(avg[0])} → <b>${pct(avg[1])}</b>`;
-  const rows = r.rows || [];
-  const hurt = rows.find((m) => (m.fixed[1] ?? 0) < (m.fixed[0] ?? 0));
+  if(!e){ $("econ").innerHTML = ""; return; }
+  const sec = (n) => (typeof n === "number" ? `${n.toFixed(1)} s` : "—");
+  const usd = (n) => (typeof n === "number" ? (n === 0 ? "$0" : `$${n.toFixed(2)}`) : "—");
   const short = (n) => ({"Claude Opus 5.5": "Opus 5.5", "Gemini 4 Neon": "Neon 4"}[n] || n);
-  $("proof").innerHTML = `
-    <span class="k">Why it matters</span>
-    <div class="ms">${rows.map((m) => {
-      const up = (m.score[1] ?? 0) >= (m.score[0] ?? 0);
-      return `<span class="m ${up ? "up" : "down"}">${esc(short(m.model))} <b>${up ? "▲" : "▼"} ${pct(m.score[1])}</b></span>`;
-    }).join("")}</div>
-    <div class="say">Same new rules, different results${hurt ? `: ${esc(short(hurt.model))}'s fixes fell from ${esc(hurt.fixed[0])} to ${esc(hurt.fixed[1])}` : ""}. <b>One setup doesn't fit every model</b>, so the factory writes one per model.</div>`;
+  const cards = [];
+  if(e.coding && e.coding.alt){
+    const c = e.coding, x = c.seconds[0] / c.seconds[1];
+    cards.push(`<div class="ec"><div class="k">Writing code</div><div class="pick">→ ${esc(c.pick)}</div>
+      <div class="big"><span class="from">${sec(c.seconds[0])} → </span><span class="to">${sec(c.seconds[1])}</span> <span class="unit">per task</span></div>
+      <div class="why">${esc(short(c.alt))} scored the same (${esc(c.passed)}/6), so speed decided it: ${x.toFixed(1)}× faster.</div></div>`);
+  }
+  if(e.offline){
+    const o = e.offline;
+    cards.push(`<div class="ec"><div class="k">Offline work</div><div class="pick">→ ${esc(o.pick)}</div>
+      <div class="big"><span class="from">${usd(o.cost[0])} → </span><span class="to">${usd(o.cost[1])}</span> <span class="unit">per task</span></div>
+      <div class="why">Runs on our laptop. ${esc(o.passed)}/${esc(o.total)} on the coding tasks, ${sec(o.seconds)} each; Opus costs ${usd(o.cost[0])} a task.</div></div>`);
+  }
+  if(e.retest){
+    const t = e.retest;
+    cards.push(`<div class="ec"><div class="k">Retesting</div><div class="pick">→ only what failed</div>
+      <div class="big"><span class="from">${esc(t.checks[0])} → </span><span class="to">${esc(t.checks[1])}</span> <span class="unit">checks</span></div>
+      <div class="why">Round 2 skips what already passed: Daytona time ${sec(t.seconds[0])} → ${sec(t.seconds[1])}.</div></div>`);
+  }
+  $("econ").innerHTML = cards.join("");
+  const rt = e.round_time || {};
+  const neon = rt["Gemini 4 Neon"], opus = rt["Claude Opus 5.5"];
+  $("today").innerHTML = `Time per task is from the recorded run; cost per task was measured on the same 6 coding tasks, called the way the factory calls them (Neon runs on our subscription, which reports no price).`
+    + (opus && neon ? ` The new rules didn't make anything faster: Opus stayed at ${sec(opus[1])}, Neon slowed from ${sec(neon[0])} to ${sec(neon[1])}.` : "")
+    + ` <b>Rewritten today:</b> AGENTS.md rules and MCP guards; skills files are next.`;
 }
 
 function renderFlow(f){
@@ -381,7 +402,7 @@ function renderCases(cases){
 
 function renderAll(){
   const s = state.story || {};
-  renderTop(s.results || {});
+  renderTop(s.results || {}, s.economics);
   renderFlow(s.flow || {});
   renderOrch(s);
   renderBench(s.tests);

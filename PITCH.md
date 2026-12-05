@@ -10,9 +10,9 @@
 ## Timed 90-Second Script (Part 1 + Part 2 Handoff)
 
 ### 0:00–0:30 · PART 1: OUR SOFTWARE FACTORY (Johnny, on the dashboard)
-> "Agent setups, your AGENTS.md, skills and MCP tools, are tuned to one model. Switch from Opus to Neon and you redo them by hand. So we built a software factory that refits itself to any model. An orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on Daytona computers, and saves every mistake in GBrain. Then it rewrites each model's setup. A ticket got Opus to rewrite its own rules; the factory locked them, and the next try was blocked. We built Kaizentic with it."
+> "Most teams pick one model and tune their whole setup to it, for every job. Our factory tunes per job instead. An orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on Daytona, saves every mistake in GBrain, and gives each job to the model that does it best, with its setup rewritten to fit. Coding went to Opus: same score as Neon, two and a half times faster per task. Offline work went to our local Qwen: zero dollars per task. We built Kaizentic with it."
 
-*About 85 words, 30 seconds at a steady pace. If there's time, add the proof: "The same new rules made Neon worse, so every model gets its own setup."*
+*About 85 words, 30 seconds. Every number is on the dashboard: Opus 9.4 s vs Neon 23.3 s per coding task (both 6/6, recorded run); Qwen $0 vs Opus $0.47 per coding task (measured on the same 6 tasks, `.intent-ci/task_cost.json`). Spare seconds: "and it only retests what failed: 54 checks down to 23."*
 
 ### 0:30–1:20 · PART 2: KAIZENTIC, WHAT WE BUILT WITH IT (Taiki)
 > "With that factory we built **Kaizentic**, CI for intent. It checks agent-written code against the spec it was written from and stops the line when a clause is violated. Bare agents got 7 of 12 zoning checkers right; through Kaizentic, 12 of 12."
