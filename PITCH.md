@@ -7,19 +7,21 @@ on the board). One example, numbers last. Target: under 90 s with a few seconds 
 
 ### Johnny, 0:00–0:25, on https://kaizentic.vercel.app/
 
+> "Most teams tune their whole setup to one model. Our factory tunes it per job. Four AI subagents run coding,
+> hacking and trick-ticket tests on VMs. GBrain keeps the general rule from every mistake. Each job goes to the best
+> model, its setup rewritten to fit. Coding: Opus, same score as Neon, two and a half times faster. Offline: our
+> local Qwen, zero dollars. We built Kaizentic with it."
+
+69 words, 25–28 s. With Taiki's 46–53 s the video runs about 71–81 s.
+
+The team chose this cut over Johnny's first draft (99 words, 35–40 s, which put the video at 85–90 s). The cut keeps
+every claim. The first draft, for reference:
+
 > "Most teams pick one model and tune their whole setup to it, for every job. Our factory tunes per job instead. An
 > orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on VM, saves every mistake with
 > general rules and not the specific case in GBrain, and gives each job to the model that does it best, with its
 > setup rewritten to fit. Coding went to Opus: same score as Neon, but two and a half times faster in our run.
 > Offline work went to our local Qwen: zero dollars per task. We built Kaizentic with it."
-
-**Length:** 99 words, which is 35–40 s at a normal pace, not 25. Read as-is, the video lands at about 85–90 s. If it
-must be 25 s, this cut keeps every claim (69 words, 25–28 s):
-
-> "Most teams tune their whole setup to one model. Our factory tunes it per job. Four AI subagents run coding,
-> hacking and trick-ticket tests on VMs. GBrain keeps the general rule from every mistake. Each job goes to the best
-> model, its setup rewritten to fit. Coding: Opus, same score as Neon, two and a half times faster. Offline: our
-> local Qwen, zero dollars. We built Kaizentic with it."
 
 **Numbers checked** against `.intent-ci/factory_eval.json`: Opus and Gemini 4 Neon both pass 6/6 HumanEval tasks;
 average time per task in Round 1 is 9.43 s vs 23.29 s (2.47×, "two and a half times"); Qwen runs on our own machine.

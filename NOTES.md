@@ -156,7 +156,7 @@ and are unchanged.
 - **Final video: Johnny 25 s + Taiki 55 s** (team's split): Johnny opens on his page (kaizentic.vercel.app) with
   how we built it; Taiki shows Kaizentic on the board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes,
   12 / 12). Taiki's part was cut to 108 words (46–53 s with the clicks). Johnny's text is 99 words, about 35–40 s
-  read normally, so PITCH.md offers a 69-word cut that keeps every claim; his numbers check out against
+  read normally, so the team chose a 69-word cut that keeps every claim (25–28 s; video about 71–81 s); his numbers check out against
   `.intent-ci/factory_eval.json` (6/6 each; 9.43 s vs 23.29 s per task = 2.47×). The one-story version moved to
   "not used".
 - **More models on the coding-agent menu** (founder: "add other AI models on the drop down"): only the Claude CLI
