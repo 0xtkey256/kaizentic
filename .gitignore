@@ -14,3 +14,4 @@ bench/results.json
 !**/.kaizentic/cache/
 !**/.kaizentic/decisions.json
 .claude/worktrees/
+site/

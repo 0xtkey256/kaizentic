@@ -325,11 +325,21 @@ function renderAll(){
   renderCases(s.cases);
 }
 
+async function loadState(){
+  // Live: `kaizentic serve`. Static (GitHub Pages): state.json written by scripts/build_pages.py.
+  try {
+    const r = await fetch("/api/state");
+    if(r.ok) return {data: await r.json(), live: true};
+  } catch {}
+  const r = await fetch("state.json");
+  return {data: await r.json(), live: false};
+}
+
 async function boot(){
-  const r = await fetch("/api/state");
-  state = await r.json();
+  const {data, live} = await loadState();
+  state = data;
   renderAll();
-  if(!new URLSearchParams(location.search).has("nosse")){
+  if(live && !new URLSearchParams(location.search).has("nosse")){
     const es = new EventSource("/api/events");
     es.addEventListener("state", (ev) => {
       try { state = JSON.parse(ev.data); renderAll(); } catch {}
