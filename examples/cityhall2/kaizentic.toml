@@ -1,0 +1,13 @@
+# Kaizentic config for Ordinance II (exceptions, cross-references, precedence, rounding).
+# Run from this folder: `kaizentic all`
+spec = "ordinance.md"
+clause_prefix = "A"
+clauses = ".kaizentic/clauses.json"
+harness = "."
+properties = "properties_llm"       # model-generated (kaizentic formalize)
+mutants = "mutants_llm"             # model-generated (kaizentic mutate --generate)
+reference = "reference_checker.py"  # validates properties: one that fails here goes to Andon
+max_examples = 300
+
+[adapters]
+reference = "reference_checker.py"  # agent-written checkers are scored by scripts/green_but_wrong.py

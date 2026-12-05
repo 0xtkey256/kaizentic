@@ -65,11 +65,21 @@ def _verdict(statuses: dict[int, str], validated: bool = False) -> str:
     return "disputed"
 
 
+def broken_on_reference(ref: RunResult) -> dict[str, str]:
+    """{property file name: error} for properties that crash on the reference (invalid test code, not
+    a reading of the clause): they are excluded and reported for regeneration, never sent to Andon."""
+    out: dict[str, str] = {}
+    for r in ref.results:
+        if r.status == "error":
+            out.setdefault(Path(r.test_id.split("::")[0]).name, (r.message or r.test_id)[:200])
+    return out
+
+
 def suspects_from_reference(ref: RunResult) -> dict[str, dict[int, str]]:
-    """{clause slug: {variant: counterexample}} for every property that fails on the reference."""
+    """{clause slug: {variant: counterexample}} for every property that fails (asserts) on the reference."""
     out: dict[str, dict[int, str]] = defaultdict(dict)
     for r in ref.results:
-        if r.clause_id and r.status in ("failed", "error"):
+        if r.clause_id and r.status == "failed":
             msg = (r.message or "").replace("AssertionError: ", "")
             out[r.clause_id].setdefault(r.variant or 1, (r.counterexample or r.test_id) + (f" — {msg}" if msg else ""))
     return dict(out)

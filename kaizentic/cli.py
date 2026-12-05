@@ -125,11 +125,14 @@ def cmd_check(a, cfg, quiet: bool = False):
     clauses = _clauses(cfg)
     props = _props(cfg)
     runner = _runner(cfg)
-    suspects = None
+    suspects, broken = None, {}
     if cfg.get("reference"):
         ref = runner.run(props, cfg["reference"], cfg["harness"], "reference")
         save_json(OUT / "runs" / "reference.json", ref)
+        broken = ambiguity.broken_on_reference(ref)
+        props = [f for f in props if Path(f).name not in broken]
         suspects = ambiguity.suspects_from_reference(ref)
+        save_json(OUT / "broken_properties.json", broken)
     runs = run_many(runner, props, cfg["adapters"], cfg["harness"])
     for t, r in runs.items():
         save_json(OUT / "runs" / f"{t}.json", r)
@@ -146,8 +149,11 @@ def cmd_check(a, cfg, quiet: bool = False):
           f"(independent variants per clause, {cfg['properties']}/)")
     if suspects is not None:
         bad = sum(len(x) for x in suspects.values())
-        print(f"Oracle  {cfg['reference']}: {len(props) - bad}/{len(props)} properties agree with the reference"
-              + (f", {bad} contradict it -> Andon" if bad else ""))
+        total = len(props) + len(broken)
+        print(f"Oracle  {cfg['reference']}: {len(props) - bad}/{total} properties agree with the reference"
+              + (f", {bad} contradict it -> Andon" if bad else "")
+              + (f", {len(broken)} broken (excluded; regenerate with kaizentic formalize --only <clause>): "
+                 + ", ".join(sorted(broken)) if broken else ""))
     for v in verdicts:
         if v.overall == "disputed" and v.suspects:
             agree = sorted(int(k) for k in next(iter(v.variants.values()), {}) if int(k) not in v.suspects)
