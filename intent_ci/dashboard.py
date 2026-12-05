@@ -17,6 +17,8 @@ import argparse
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -57,7 +59,12 @@ class DashboardServer(ThreadingHTTPServer):
         return self.repo_path / ".intent-ci"
 
     def _intentci_dir(self) -> Path | None:
-        for cand in (self.repo_path / ".kaizentic", self.repo_path / "examples" / "cityhall" / ".kaizentic"):
+        for cand in (
+            self.repo_path / ".kaizentic",
+            self.repo_path / "examples" / "cityhall" / ".kaizentic",
+            self.repo_path / ".intentci",
+            self.repo_path / "examples" / "cityhall" / ".intentci",
+        ):
             if (cand / "report.json").is_file():
                 return cand
         return None
@@ -70,7 +77,7 @@ class DashboardServer(ThreadingHTTPServer):
             files.extend(sorted(prof.glob("*.json")))
         ic = self._intentci_dir()
         if ic is not None:
-            files.extend([ic / "report.json", ic / "decisions.json", ic / "repairs.json"])
+            files.extend([ic / "report.json", ic / "decisions.json", ic / "repairs.json", ic / "kaizen.jsonl"])
         return files
 
     def signature(self) -> dict[str, tuple[int, int]]:
@@ -229,7 +236,15 @@ class DashboardServer(ThreadingHTTPServer):
                 entry["status"] = "RESOLVED"
                 entry["decision"] = str(dec.get("note") or f"Variant {dec.get('keep_variant')}")
             elif first_ce and status == "VIOLATED":
-                entry["counterexample"] = first_ce
+                clean_ce = first_ce
+                if " — " in clean_ce:
+                    clean_ce = clean_ce.split(" — ", 1)[1].strip()
+                    clean_ce = re.sub(r"^[A-Z]+-\d+(?:\.\d+)?:\s*", "", clean_ce)
+                clean_ce = re.sub(r":\s*\{.*$", "", clean_ce).strip()
+                if len(clean_ce) > 115:
+                    clean_ce = clean_ce[:112].rsplit(" ", 1)[0] + "…"
+                entry["counterexample"] = clean_ce
+                entry["counterexample_raw"] = first_ce
             clauses.append(entry)
 
         for item in rep.get("inbox") or []:
@@ -253,7 +268,7 @@ class DashboardServer(ThreadingHTTPServer):
                 }
             )
 
-        cov = rep.get("coverage") or {}
+        cov = rep.get("coverage") or self._read_json(ic / "coverage.json") or {}
         suites = cov.get("suites") or {}
         unit_cov = (suites.get("unit_tests") or {}).get("coverage_pct")
         intent_cov = (suites.get("intent") or {}).get("coverage_pct")
@@ -338,6 +353,71 @@ class DashboardServer(ThreadingHTTPServer):
             updated = self.read_layer1()
             assert updated is not None
             return updated, str(clar)
+
+    def recheck_spec(self, mutate: bool = False) -> dict[str, Any]:
+        """Re-run Kaizentic spec split + check/all in examples/cityhall (or root)."""
+        ic = self._intentci_dir()
+        if ic is None:
+            cand = self.repo_path / "examples" / "cityhall"
+            if not (cand / "kaizentic.toml").is_file():
+                raise LookupError("no kaizentic project found")
+            proj_dir = cand
+        else:
+            proj_dir = ic.parent
+        env = os.environ.copy()
+        env["PYTHONPATH"] = f"{self.repo_path}{os.pathsep}{env.get('PYTHONPATH', '')}".rstrip(os.pathsep)
+        with self._lock:
+            subprocess.run(
+                [sys.executable, "-m", "kaizentic.cli", "split"],
+                cwd=str(proj_dir),
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            cmd = [sys.executable, "-m", "kaizentic.cli", "all"]
+            if not mutate:
+                cmd.append("--no-mutate")
+            proc = subprocess.run(
+                cmd,
+                cwd=str(proj_dir),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            # Jidoka exit code 1 means violations were found (expected); anything else is an error.
+            if proc.returncode not in (0, 1):
+                raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or f"kaizentic exited {proc.returncode}")
+            updated = self.read_layer1()
+            assert updated is not None
+            return updated
+
+    def add_rule(self, rule_text: str) -> tuple[dict[str, Any], str]:
+        """Append a new user requirement/article to ordinance.md (or spec.md) and re-split/check."""
+        ic = self._intentci_dir()
+        proj_dir = ic.parent if ic is not None else (self.repo_path / "examples" / "cityhall")
+        ordinance = proj_dir / "ordinance.md"
+        if not ordinance.is_file():
+            spec = self.spec_path()
+            if spec is None:
+                raise LookupError("no ordinance.md or spec.md found")
+            _write_clarification(spec, f"- [User Rule] {rule_text}")
+            l1 = self.read_layer1() or {}
+            return l1, str(spec)
+        with self._lock:
+            text = ordinance.read_text(encoding="utf-8")
+            nums = [int(m.group(1)) for m in re.finditer(r"(?m)^(\d+)\.\s+", text)]
+            next_num = (max(nums) + 1) if nums else 1
+            body = rule_text.strip()
+            if body and body[-1] not in ".!?。":
+                body += "."
+            if not text.endswith("\n"):
+                text += "\n"
+            _atomic_write(ordinance, f"{text}\n{next_num}. {body}\n")
+        updated = self.recheck_spec(mutate=False)
+        return updated, str(ordinance)
 
     def build_state(self, scan: dict[str, Any] | None = None) -> dict[str, Any]:
         d = self.state_dir
@@ -457,7 +537,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/scan", "/api/decide"):
+        if path not in ("/api/scan", "/api/decide", "/api/recheck", "/api/add-rule"):
             return self._error(HTTPStatus.NOT_FOUND, "not found")
         length = int(self.headers.get("Content-Length") or 0)
         if length > MAX_BODY:
@@ -473,6 +553,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._error(HTTPStatus.BAD_REQUEST, "body must be a JSON object")
         if path == "/api/decide":
             return self._decide(payload)
+        if path == "/api/recheck":
+            return self._recheck(payload)
+        if path == "/api/add-rule":
+            return self._add_rule(payload)
         repo = payload.get("repo") or None
         if repo is not None:
             if not isinstance(repo, str):
@@ -502,6 +586,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._error(HTTPStatus.NOT_FOUND, str(exc).strip("'\""))
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"decide failed: {exc}")
+        self._send_json(HTTPStatus.OK, {"layer1": layer1, "spec": spec})
+
+    def _recheck(self, payload: dict[str, Any]) -> None:
+        mutate = bool(payload.get("mutate", False))
+        try:
+            layer1 = self.server.recheck_spec(mutate=mutate)
+        except LookupError as exc:
+            return self._error(HTTPStatus.NOT_FOUND, str(exc))
+        except Exception as exc:
+            return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"recheck failed: {exc}")
+        self._send_json(HTTPStatus.OK, {"layer1": layer1})
+
+    def _add_rule(self, payload: dict[str, Any]) -> None:
+        rule = payload.get("rule")
+        if not isinstance(rule, str) or not rule.strip():
+            return self._error(HTTPStatus.BAD_REQUEST, "rule is required")
+        clean_rule = " ".join(rule.split())
+        try:
+            layer1, spec = self.server.add_rule(clean_rule)
+        except LookupError as exc:
+            return self._error(HTTPStatus.NOT_FOUND, str(exc))
+        except Exception as exc:
+            return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"add-rule failed: {exc}")
         self._send_json(HTTPStatus.OK, {"layer1": layer1, "spec": spec})
 
     def _sse(self, event: str, data: Any) -> None:
