@@ -11,7 +11,7 @@ export KAIZENTIC_PROVIDER=replay
 cd "$REPO/examples/cityhall"
 
 shot() {  # shot <name> <seconds to hold>
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1920,1080 \
+  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-prefers-reduced-motion --window-size=1920,1080 \
     --virtual-time-budget=5000 --screenshot="$FRAMES/$1.png" "$URL" >/dev/null 2>&1
   echo "file '$FRAMES/$1.png'" >> "$FRAMES/list.txt"
   echo "duration $2" >> "$FRAMES/list.txt"

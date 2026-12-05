@@ -61,4 +61,8 @@ kaizentic install-hook
 # the board's two gauges: intent coverage of the agent's own tests vs Kaizentic's properties (offline)
 kaizentic mutate | sed -n '/intent coverage/p'
 kaizentic check > /dev/null || true
+# the board's "Coding agent" menu: the 12 recorded runs (built by scripts/build_site.py) next to this live folder
+if [[ -z "${KAIZENTIC_NO_RUNS:-}" && -f "$REPO/site/data/agents/index.json" ]]; then
+  rm -rf .kaizentic/agents && cp -R "$REPO/site/data/agents" .kaizentic/agents
+fi
 echo "ready: $DEST"

@@ -1,0 +1,90 @@
+{
+  "mutants_total": 16,
+  "mutants_equivalent": 2,
+  "mutants_live": 14,
+  "suites": {
+    "intent": {
+      "killed": 13,
+      "coverage_pct": 92.9,
+      "per_clause": {
+        "A-2.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-3.1": {
+          "killed": 1,
+          "live": 1
+        },
+        "A-4.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-5.1": {
+          "killed": 1,
+          "live": 1
+        },
+        "A-6.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-7.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-8.1": {
+          "killed": 1,
+          "live": 2
+        },
+        "A-9.1": {
+          "killed": 2,
+          "live": 2
+        }
+      },
+      "survivors": [
+        "A-8.1/m2@reference"
+      ]
+    },
+    "agent_tests": {
+      "killed": 12,
+      "coverage_pct": 85.7,
+      "per_clause": {
+        "A-2.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-3.1": {
+          "killed": 1,
+          "live": 1
+        },
+        "A-4.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-5.1": {
+          "killed": 0,
+          "live": 1
+        },
+        "A-6.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-7.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-8.1": {
+          "killed": 2,
+          "live": 2
+        },
+        "A-9.1": {
+          "killed": 1,
+          "live": 2
+        }
+      },
+      "survivors": [
+        "A-5.1/m2@reference",
+        "A-9.1/m2@reference"
+      ]
+    }
+  }
+}

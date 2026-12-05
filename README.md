@@ -12,6 +12,10 @@ spec itself can be read two ways.
 a product for YC's RFS **AI for Local Governments**: a zoning-permit checker that follows the city's ordinance
 clause by clause ([bare agents 7 / 12 correct, through Kaizentic 12 / 12](#before--after-the-bare-agent-vs-the-factory)).
 
+**Live demo: [0xtkey256.github.io/kaizentic](https://0xtkey256.github.io/kaizentic/)**: pick any of the 12 recorded coding
+agents on the board, answer the open question, and replay what Kaizentic did with its code (every step was checked
+for real when the site was built: `scripts/build_site.py`).
+
 ![Andon board: the line stops on violated clauses, a human answers the ambiguous one, each fix flips a lamp green](docs/andon.gif)
 
 <sub>`kaizentic andon`: click a clause to see its checks, the failing example and the fix; pick the meaning of an ambiguous sentence with one click (the link it prints carries a key, so only the human who started the board can decide). Recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): `scripts/make_readme_gif.sh`.</sub>
@@ -22,6 +26,23 @@ cd examples/cityhall && KAIZENTIC_PROVIDER=replay ./demo.sh    # offline: replay
 ```
 
 <sub>Python 3.11+ (the macOS system `python3` is 3.9). No API key needed: replay serves the recorded model output.</sub>
+
+## What it is, and how it is different
+
+Kaizentic is **CI for intent**: a CLI, a Claude Code Stop hook, a GitHub Action and a live board that sit between a
+coding agent and "done". The spec is the judge, not the agent's own tests.
+
+| Approach | The code is checked against | Who writes the check | When the spec is ambiguous | Stops a coding agent? |
+| --- | --- | --- | --- | --- |
+| The agent's own unit tests | the agent's own reading of the spec | the same agent | picks a meaning silently; the tests encode the same guess | no: green means done |
+| AI code review | the diff and general good practice | a model reading the code | rarely sees the spec | comments; a human decides |
+| Spec-to-code generators | the spec is the input; the output is left to tests | usually the generating agent | resolved by the model while generating | no independent gate |
+| Coverage / mutation testing | lines run, or small changes to the code | tools, from the code | not in scope | fails CI on a threshold |
+| **Kaizentic** | **every clause of the spec, one verdict each** | **3 independent checks per clause, validated on a reference** | **asks a human once; the answer becomes a permanent test** | **yes: Stop hook and CI gate, with the failing example** |
+
+It complements those tools. What only Kaizentic measures is **intent coverage**: it mutates the spec's rules (not the
+code) and counts how many deliberately wrong readings each test suite notices. It runs locally (CI never calls a
+model; a local model is supported), so it fits sites that cannot send code out.
 
 ## Where it sits in the factory
 

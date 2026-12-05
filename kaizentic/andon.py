@@ -15,6 +15,8 @@ cannot decide for the human; the Stop hook also flags an agent that calls /api/d
 
 Routes:  GET  /             -> andon.html
          GET  /data/<name>  -> <data_dir>/<name>, only for the names in DATA_FILES (204 while absent)
+         GET  /data/agents/index.json, /data/agents/<run>/<stage>/<name>
+                            -> recorded agent runs the board can replay (read-only; names checked)
          GET  /api/status   -> {"busy": bool, "last": {...}} for the board's own actions
          POST /api/decide   -> {"clause", "keep", "note"} + X-Kaizentic-Key header, 202
          POST /api/check    -> X-Kaizentic-Key header, 202
@@ -46,6 +48,7 @@ DATA_FILES = {
     "repairs.json": "application/json",
     "coverage.json": "application/json",
 }
+RUN_PART = re.compile(r"^[a-z0-9][a-z0-9.\-]{0,40}$")   # recorded run and stage names
 # Only answer requests addressed to this machine by name (blocks DNS-rebinding reads).
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", ""}
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
@@ -173,13 +176,22 @@ class AndonHandler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html", "/andon.html"):
             return self._send(HTTPStatus.OK, HTML.read_bytes(), "text/html; charset=utf-8", body, csp=True)
         name = path[len("/data/"):] if path.startswith("/data/") else None
+        parts = name.split("/") if name else []
+        f = None
         if name in DATA_FILES:  # exact names only: no path ever reaches the filesystem
             f = self.server.data_dir / name
+        elif parts == ["agents", "index.json"]:
+            f = self.server.data_dir / "agents" / "index.json"
+        elif (len(parts) == 4 and parts[0] == "agents" and RUN_PART.match(parts[1]) and RUN_PART.match(parts[2])
+              and parts[3] in DATA_FILES):
+            f = self.server.data_dir / "agents" / parts[1] / parts[2] / parts[3]
+        if f is not None:
+            ctype = DATA_FILES.get(parts[-1], "application/json")
             try:
                 data, mtime = f.read_bytes(), f.stat().st_mtime
             except OSError:  # not written yet: 204 keeps the once-a-second poll out of the console
-                return self._send(HTTPStatus.NO_CONTENT, b"", DATA_FILES[name], body)
-            return self._send(HTTPStatus.OK, data, DATA_FILES[name], body, mtime=mtime)
+                return self._send(HTTPStatus.NO_CONTENT, b"", ctype, body)
+            return self._send(HTTPStatus.OK, data, ctype, body, mtime=mtime)
         self._send(HTTPStatus.NOT_FOUND, b"not found\n", "text/plain; charset=utf-8", body)
 
     def _send(self, status: HTTPStatus, data: bytes, ctype: str, body: bool,

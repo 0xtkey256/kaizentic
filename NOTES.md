@@ -153,6 +153,26 @@ and are unchanged.
   in the left panel with indigo "Choose" buttons. Same data, endpoints and key as before. System fonts only
   (Inter / JetBrains Mono if installed), because the board runs offline under a strict CSP. README GIF and
   screenshots re-rendered from real runs with the keyed link, so they show the Choose buttons.
+- **Website on GitHub Pages, not Vercel** (founder: "could you deploy on gitpages or vercel? which one is better"):
+  the site is static (landing page + the board in replay mode), the repo is already public on GitHub, Pages deploys
+  from the same push with a workflow and needs no new account or third-party access to the repo. Vercel's strengths
+  (server functions, per-PR previews) are not needed. URL: https://0xtkey256.github.io/kaizentic/.
+- **The website board replays real runs; it never runs code**: `scripts/build_site.py` sets up each of the 12
+  recorded agent checkers (findings/green-but-unasked) with `agent_demo.sh` and checks every step for real (no
+  answer, each of the 3 readings, the recorded repair). The page shows those snapshots in order when a visitor
+  clicks. Paths are scrubbed and the build fails if a home or temp path would be published.
+- **"Coding agent" menu on the board** (founder: "drop down menu to choose models/agents"): lists the 12 recorded
+  runs by model (Claude Haiku / Sonnet / Opus 5.5) with their own-test score and whether they are wrong on A-3.1.
+  On the live board it sits next to "Live: the code in this folder" (`agent_demo.sh` copies the recorded runs into
+  `.kaizentic/agents/`; served read-only, names checked). Replays never call the decide / check endpoints.
+- **Motion** (founder pointed to a micro-interaction prompt site): our own CSS/JS in that spirit, nothing copied:
+  cards rise in, glide to their new places when the open card changes, the status word rolls, a check or cross
+  draws itself, the status shakes when the line stops, progress steps, count-up numbers, press-down buttons, a
+  shimmer on the open card while checking. All of it is off under `prefers-reduced-motion`; headless recordings
+  use `--force-prefers-reduced-motion` so frames are not caught mid-animation.
+- **Product statement and differentiation** (founder: "state what your product is, how you differentiate"): in the
+  README and on the landing page, compared by category (own tests, AI review, spec-to-code, coverage / mutation),
+  not by naming other companies' products, so every claim stays checkable.
 - **README names the hackathon frame** (checked against the c0mpiled-15 rules): the Software Factory theme, the RFS
   (AI for Local Governments; AI for Air-Gapped Environments as supported, not measured) and the 6 of 8 lifecycle
   stages Kaizentic covers, with the 2 it does not.

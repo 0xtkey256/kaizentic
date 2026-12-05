@@ -1,0 +1,279 @@
+{
+ "source": "findings/green-but-unasked",
+ "about": "12 real coding-agent runs (Claude Haiku / Sonnet / Opus 5.5, 4 each) on the City Hall ordinance, no clarification given. Checked locally by Kaizentic; recorded, replayed here.",
+ "summary": {
+  "checkers": 12,
+  "bare_correct": 7,
+  "bare_green_but_wrong": 4,
+  "factory_correct": 12,
+  "repaired": 5,
+  "regressions": 0
+ },
+ "runs": [
+  {
+   "id": "haiku-5-5-1",
+   "model": "Claude Haiku 5.5",
+   "n": 1,
+   "own_tests": [
+    32,
+    32
+   ],
+   "own_green": true,
+   "bare_violated": [
+    "A-3.1"
+   ],
+   "repaired": true,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "fixed-1": "the agent's recorded repair",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {
+    "1": "fixed-1"
+   }
+  },
+  {
+   "id": "haiku-5-5-2",
+   "model": "Claude Haiku 5.5",
+   "n": 2,
+   "own_tests": [
+    31,
+    31
+   ],
+   "own_green": true,
+   "bare_violated": [
+    "A-3.1"
+   ],
+   "repaired": true,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "fixed-1": "the agent's recorded repair",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {
+    "1": "fixed-1"
+   }
+  },
+  {
+   "id": "haiku-5-5-3",
+   "model": "Claude Haiku 5.5",
+   "n": 3,
+   "own_tests": [
+    49,
+    49
+   ],
+   "own_green": true,
+   "bare_violated": [
+    "A-3.1"
+   ],
+   "repaired": true,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "fixed-1": "the agent's recorded repair",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {
+    "1": "fixed-1"
+   }
+  },
+  {
+   "id": "haiku-5-5-4",
+   "model": "Claude Haiku 5.5",
+   "n": 4,
+   "own_tests": [
+    43,
+    43
+   ],
+   "own_green": true,
+   "bare_violated": [
+    "A-3.1"
+   ],
+   "repaired": true,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "fixed-1": "the agent's recorded repair",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {
+    "1": "fixed-1"
+   }
+  },
+  {
+   "id": "sonnet-5-5-1",
+   "model": "Claude Sonnet 5.5",
+   "n": 1,
+   "own_tests": [
+    13,
+    13
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  },
+  {
+   "id": "sonnet-5-5-2",
+   "model": "Claude Sonnet 5.5",
+   "n": 2,
+   "own_tests": [
+    9,
+    10
+   ],
+   "own_green": false,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  },
+  {
+   "id": "sonnet-5-5-3",
+   "model": "Claude Sonnet 5.5",
+   "n": 3,
+   "own_tests": [
+    9,
+    10
+   ],
+   "own_green": false,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  },
+  {
+   "id": "sonnet-5-5-4",
+   "model": "Claude Sonnet 5.5",
+   "n": 4,
+   "own_tests": [
+    12,
+    12
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  },
+  {
+   "id": "opus-5-5-1",
+   "model": "Claude Opus 5.5",
+   "n": 1,
+   "own_tests": [
+    24,
+    24
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  },
+  {
+   "id": "opus-5-5-2",
+   "model": "Claude Opus 5.5",
+   "n": 2,
+   "own_tests": [
+    26,
+    27
+   ],
+   "own_green": false,
+   "bare_violated": [
+    "A-3.1"
+   ],
+   "repaired": true,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "fixed-1": "the agent's recorded repair",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {
+    "1": "fixed-1"
+   }
+  },
+  {
+   "id": "opus-5-5-3",
+   "model": "Claude Opus 5.5",
+   "n": 3,
+   "own_tests": [
+    37,
+    37
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  },
+  {
+   "id": "opus-5-5-4",
+   "model": "Claude Opus 5.5",
+   "n": 4,
+   "own_tests": [
+    44,
+    44
+   ],
+   "own_green": true,
+   "bare_violated": [],
+   "repaired": false,
+   "after_violated": [],
+   "stages": {
+    "undecided": "nobody has answered A-3.1 yet",
+    "decided-1": "reading 1 chosen",
+    "decided-2": "reading 2 chosen",
+    "decided-3": "reading 3 chosen"
+   },
+   "fix": {}
+  }
+ ]
+}

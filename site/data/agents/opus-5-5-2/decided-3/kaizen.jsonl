@@ -1,0 +1,1 @@
+{"ts": "2026-12-05T08:36:48+00:00", "kind": "decision", "clause_id": "A-3.1", "target": null, "summary": "Human decided: \"increased by 10%\" means the Article 2 limit is multiplied by 1.1 on a corner lot (R1 50%->55%, R2 60%->66%, C 80%->88%), not raised by 10 percentage points. (variant 3 kept as regression property)", "diff": null}

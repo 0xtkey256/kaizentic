@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizentic: CI for intent</title>
+<meta name="description" content="Kaizentic checks agent-written code against the spec it was written from, stops the agent while a clause is violated, and asks a human only when the spec can be read two ways.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181D'/%3E%3Cpath d='M6 8h8M6 12h12M6 16h5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #F4F5F7; --card: #FFFFFF; --line: #E3E5EA; --line-2: #D5D8DF; --soft: #EEF0F3; --field: #FBFBFC;
+  --ink: #16181D; --ink-2: #3A3F4B; --mute: #5B6170; --faint: #8A90A0;
+  --indigo: #4F46E5; --indigo-d: #3730A3; --indigo-soft: #EEF2FF;
+  --pass: #12A150; --pass-bg: #E8F7EF; --pass-fg: #05603A;
+  --fail: #DC2626; --fail-bg: #FDECEC; --fail-fg: #B42318;
+  --ask: #F59E0B; --ask-bg: #FFF4E5; --ask-fg: #8A4B00;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55;
+       -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+a { color: var(--indigo-d); }
+code, pre { font-family: var(--mono); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.85); backdrop-filter: saturate(1.4) blur(10px);
+      -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ink); text-decoration: none; }
+.logo { width: 30px; height: 30px; border-radius: 8px; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.logo svg { width: 18px; height: 18px; }
+nav .links { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: 14px; }
+nav .links a { color: var(--ink-2); text-decoration: none; }
+nav .links a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 11px 18px; font-weight: 600; font-size: 15px;
+       text-decoration: none; border: 1px solid transparent; transition: transform .12s, background-color .2s, box-shadow .2s, border-color .2s; }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--indigo); color: #fff; }
+.btn.primary:hover { background: var(--indigo-d); box-shadow: 0 8px 22px rgba(79,70,229,.3); }
+.btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--line-2); box-shadow: 0 6px 16px rgba(22,24,29,.06); }
+.btn.sm { padding: 7px 13px; font-size: 14px; }
+.btn .arr { transition: transform .2s var(--ease); }
+.btn:hover .arr { transform: translateX(3px); }
+
+.hero { padding: 72px 0 40px; }
+.eyebrow { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.chip { font-size: 12.5px; color: var(--mute); padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.chip b { color: var(--ink-2); font-weight: 600; }
+h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.06; letter-spacing: -.025em; margin: 0 0 20px; max-width: 900px; }
+h1 .g { color: var(--pass-fg); }
+h1 .q { color: var(--indigo); }
+.lead { font-size: 19px; color: var(--ink-2); max-width: 760px; margin: 0 0 30px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.shot { margin-top: 48px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--card);
+        box-shadow: 0 30px 80px -20px rgba(22,24,29,.25); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: 13px; color: var(--mute); padding: 10px 16px; border-top: 1px solid var(--line); }
+
+section { padding: 64px 0; }
+h2 { font-size: clamp(26px, 3.2vw, 36px); letter-spacing: -.02em; line-height: 1.15; margin: 0 0 12px; }
+.sub { font-size: 17px; color: var(--mute); margin: 0 0 32px; max-width: 760px; }
+.kicker { font-size: 12.5px; font-weight: 600; color: var(--indigo); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; border-top: 3px solid var(--edge, var(--line)); }
+.stat .n { font-size: 38px; font-weight: 750; letter-spacing: -.02em; line-height: 1; }
+.stat .t { margin-top: 8px; font-size: 14.5px; color: var(--ink-2); }
+.stat.fail { --edge: var(--fail); } .stat.fail .n { color: var(--fail-fg); }
+.stat.ask { --edge: var(--ask); } .stat.ask .n { color: var(--ask-fg); }
+.stat.pass { --edge: var(--pass); } .stat.pass .n { color: var(--pass-fg); }
+.src { font-size: 13px; color: var(--mute); margin-top: 14px; }
+
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: s; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; position: relative;
+        transition: transform .25s var(--ease), box-shadow .25s; }
+.step:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -12px rgba(22,24,29,.18); }
+.step .num { width: 28px; height: 28px; border-radius: 50%; background: var(--indigo-soft); color: var(--indigo-d); font-weight: 700;
+             font-size: 13px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.step h3 { margin: 0 0 6px; font-size: 16.5px; }
+.step p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.step .tag { display: inline-block; margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--mute); background: var(--soft);
+             padding: 2px 8px; border-radius: 6px; }
+.step .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+.pill.p { background: var(--pass-bg); color: var(--pass-fg); } .pill.f { background: var(--fail-bg); color: var(--fail-fg); }
+.pill.d { background: var(--ask-bg); color: var(--ask-fg); }
+
+.cmp { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+       overflow: hidden; font-size: 14.5px; }
+.cmp th, .cmp td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.cmp thead th { font-size: 12.5px; color: var(--mute); font-weight: 600; background: var(--field); }
+.cmp tbody th { font-weight: 600; width: 19%; }
+.cmp tbody th small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; margin-top: 2px; }
+.cmp tr:last-child th, .cmp tr:last-child td { border-bottom: 0; }
+.cmp tr.us { background: linear-gradient(90deg, var(--indigo-soft), #fff 70%); }
+.cmp tr.us th { color: var(--indigo-d); }
+.cmp td.no { color: var(--mute); }
+.cmp td b { color: var(--ink); }
+.diffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.diff { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.diff h3 { margin: 0 0 6px; font-size: 16px; }
+.diff p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stage { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.stage.off { background: transparent; border-style: dashed; color: var(--mute); }
+.stage b { display: block; font-size: 12px; color: var(--mute); font-weight: 600; }
+.stage span { font-size: 14.5px; font-weight: 600; }
+.stage small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.stage.off small { color: var(--mute); }
+
+pre.code { background: #0F1117; color: #E6E8EE; border-radius: 12px; padding: 18px 20px; font-size: 13.5px; line-height: 1.6; overflow: auto; margin: 0; }
+pre.code .c { color: #8A90A0; }
+.demo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; }
+.demo ul { padding-left: 18px; margin: 0 0 22px; color: var(--ink-2); }
+.demo li { margin: 6px 0; }
+
+footer { padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
+footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+footer a { color: var(--ink-2); }
+
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: var(--d, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+@media (max-width: 900px) {
+  .stats, .steps, .stages { grid-template-columns: 1fr 1fr; }
+  .diffs, .demo { grid-template-columns: 1fr; }
+  .cmp thead { display: none; } .cmp tr, .cmp th, .cmp td { display: block; width: auto !important; }
+  nav .links a.hide-s { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="./"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h16M4 17h7"/></svg></span>Kaizentic</a>
+    <div class="links">
+      <a class="hide-s" href="#what">What it is</a>
+      <a class="hide-s" href="#different">How it's different</a>
+      <a class="hide-s" href="#results">Results</a>
+      <a href="https://github.com/0xtkey256/kaizentic">GitHub</a>
+      <a class="btn primary sm" href="board/">Live demo <span class="arr">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow reveal">
+      <span class="chip"><b>c0mpiled-15</b> · Software Factory</span>
+      <span class="chip">YC RFS · <b>AI for Local Governments</b></span>
+      <span class="chip">Open source · MIT</span>
+    </div>
+    <h1 class="reveal" style="--d:.05s">Your agent's tests are <span class="g">green</span>.<br>Does the code do <span class="q">what the spec says</span>?</h1>
+    <p class="lead reveal" style="--d:.1s"><b>Kaizentic is CI for intent.</b> It turns every clause of a spec into independent checks, keeps a coding
+      agent from finishing while any clause is violated, and asks a human only when the spec itself can be read two ways.
+      Codecov measures lines. Kaizentic measures intent.</p>
+    <div class="cta reveal" style="--d:.15s">
+      <a class="btn primary" href="board/">Try the live demo <span class="arr">→</span></a>
+      <a class="btn ghost" href="https://github.com/0xtkey256/kaizentic">View on GitHub</a>
+    </div>
+    <figure class="shot reveal" style="--d:.2s">
+      <img src="assets/andon.gif" alt="The Andon board: the line stops on violated clauses, a human answers the ambiguous one, each fix turns a clause green" width="1280" height="720">
+      <figcaption>The Andon board, recorded from real replayed runs on the City Hall demo checker (a labelled fixture with planted bugs): the line stops, a human answers the ambiguous clause, each fix turns a clause green.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section id="results">
+  <div class="wrap">
+    <div class="kicker reveal">The problem, measured</div>
+    <h2 class="reveal">Green tests are not the same as the right code.</h2>
+    <p class="sub reveal">We gave 12 coding agents (Claude Haiku, Sonnet and Opus 5.5, 4 runs each) a city zoning ordinance and asked for a
+      permit checker with unit tests. One sentence says the corner-lot limit "MUST be increased by 10%": +10 points, or ×1.1? Nobody told them.</p>
+    <div class="stats">
+      <div class="stat reveal"><div class="n" data-count="12">12</div><div class="t">model-written permit checkers, each with its own unit tests</div></div>
+      <div class="stat fail reveal" style="--d:.05s"><div class="n"><span data-count="5">5</span></div><div class="t">were wrong about what the city meant, and 4 of those were green on their own tests</div></div>
+      <div class="stat ask reveal" style="--d:.1s"><div class="n" data-count="1">1</div><div class="t">human answer needed: Kaizentic's checks disagreed on that sentence before any code ran</div></div>
+      <div class="stat pass reveal" style="--d:.15s"><div class="n"><span data-count="12">12</span>/12</div><div class="t">correct through Kaizentic (was 7/12), with 0 regressions</div></div>
+    </div>
+    <p class="src reveal">After the correct fix, the agents' own tests failed in 5 of 5 repaired checkers: they encoded the reading the city rejected,
+      so the agent's own CI would have blocked the right code. Source and offline reproduction:
+      <a href="https://github.com/0xtkey256/kaizentic/blob/main/findings/green-but-unasked-factory.md">findings/green-but-unasked-factory.md</a>.</p>
+  </div>
+</section>
+
+<section id="what">
+  <div class="wrap">
+    <div class="kicker reveal">What it is</div>
+    <h2 class="reveal">The spec is the judge, not the agent's own tests.</h2>
+    <p class="sub reveal">Kaizentic sits between the coding agent and "done". It is a CLI, a Claude Code Stop hook, a GitHub Action and a live board.</p>
+    <div class="steps">
+      <div class="step reveal"><div class="num">1</div><h3>Spec → clauses</h3><p>Splits the spec into numbered, testable clauses (A-3.1 "On a corner lot, the coverage limit MUST be increased by 10%").</p><span class="tag">kaizentic split</span></div>
+      <div class="step reveal" style="--d:.05s"><div class="num">2</div><h3>3 independent checks per clause</h3><p>Writes three property tests for each clause, separately, and validates them on a reference implementation. A check that fails on the reference is not trusted.</p><span class="tag">kaizentic formalize · check</span></div>
+      <div class="step reveal" style="--d:.1s"><div class="num">3</div><h3>Andon: ask, don't guess<span class="pill d">DECIDE</span></h3><p>When the checks disagree about what a sentence means, Kaizentic asks a human once. The answer becomes a permanent test and a line in <code>spec.clarifications.md</code>.</p><span class="tag">the board · kaizentic decide</span></div>
+      <div class="step reveal" style="--d:.15s"><div class="num">4</div><h3>Jidoka: stop the line<span class="pill f">FAIL</span></h3><p>While a clause is violated the agent cannot say "done": it gets the failing example and fixes the code. A repair is kept only if nothing regresses.<span class="pill p">PASS</span></p><span class="tag">kaizentic install-hook</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="different">
+  <div class="wrap">
+    <div class="kicker reveal">How it's different</div>
+    <h2 class="reveal">Other tools check the code. Kaizentic checks the code against the intent.</h2>
+    <p class="sub reveal">Kaizentic does not replace these tools; it covers the gap between them: whether the code does what the spec means.</p>
+    <div class="reveal">
+    <table class="cmp">
+      <thead><tr><th>Approach</th><th>What the code is checked against</th><th>Who writes the check</th><th>When the spec is ambiguous</th><th>Stops a coding agent?</th></tr></thead>
+      <tbody>
+        <tr><th>The agent's own unit tests<small>what "green" usually means</small></th>
+          <td>The agent's own reading of the spec</td><td>The same agent that wrote the code</td><td>Picks a meaning silently; the tests encode the same guess</td><td class="no">No: green means done</td></tr>
+        <tr><th>AI code review<small>review bots on the pull request</small></th>
+          <td>The diff and general good practice</td><td>A model reading the code</td><td>Rarely sees the spec, cannot know which meaning was intended</td><td class="no">Comments; a human decides</td></tr>
+        <tr><th>Spec-to-code generators<small>spec-driven agents and templates</small></th>
+          <td>The spec is the input; checking the output is left to tests</td><td>Usually the generating agent</td><td>Resolved by the model while generating</td><td class="no">No independent gate</td></tr>
+        <tr><th>Coverage and mutation testing<small>line coverage, code mutants</small></th>
+          <td>Lines executed, or small changes to the code</td><td>Tools, from the code</td><td>Not in scope</td><td class="no">Fails CI on a threshold</td></tr>
+        <tr class="us"><th>Kaizentic</th>
+          <td><b>Every clause of the spec</b>, one verdict each</td><td><b>3 independent checks per clause</b>, validated on a reference</td><td><b>Asks a human once</b>; the answer becomes a permanent test</td><td><b>Yes</b>: Stop hook and CI gate, with the failing example</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="diffs">
+      <div class="diff reveal"><h3>Intent coverage</h3><p>Kaizentic mutates the spec's rules, not the code, and measures how many deliberately wrong readings each test suite notices.</p></div>
+      <div class="diff reveal" style="--d:.05s"><h3>Local and air-gapped capable</h3><p>Checks run on your machine; CI never calls a model; a local model is supported. Built for city halls and other sites that cannot send code out.</p></div>
+      <div class="diff reveal" style="--d:.1s"><h3>Works with the agent you use</h3><p>A Stop hook for Claude Code, a GitHub Action for any pull request, and a board that shows every clause, decision and fix.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker reveal">Where it sits in the factory</div>
+    <h2 class="reveal">6 of the 8 lifecycle stages.</h2>
+    <p class="sub reveal">An agent software factory needs a stage that knows what the code is for. That is Kaizentic.</p>
+    <div class="stages">
+      <div class="stage reveal"><b>01</b><span>Specification</span><small>Clauses, ambiguity found, one human answer</small></div>
+      <div class="stage off reveal"><b>02</b><span>Architecture</span><small>Not covered</small></div>
+      <div class="stage reveal"><b>03</b><span>Code generation</span><small>Stop hook: no "done" while a clause fails</small></div>
+      <div class="stage reveal"><b>04</b><span>Testing &amp; QA</span><small>3 checks per clause, intent coverage</small></div>
+      <div class="stage reveal"><b>05</b><span>Review &amp; security</span><small>PR verdict per clause; factory shield</small></div>
+      <div class="stage off reveal"><b>06</b><span>Deployment</span><small>Not covered</small></div>
+      <div class="stage reveal"><b>07</b><span>Operations</span><small>Live Andon board, Kaizen log</small></div>
+      <div class="stage reveal"><b>08</b><span>Maintenance</span><small>Answers become regression tests</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap demo">
+    <div class="reveal">
+      <div class="kicker">Try it</div>
+      <h2>Replay all 12 agents on the board.</h2>
+      <ul>
+        <li>Pick a coding agent from the menu on the left.</li>
+        <li>Answer the open question: click <b>Choose 1</b> (the city's answer).</li>
+        <li>Watch the line stop on the agent's code, then replay the agent's fix.</li>
+      </ul>
+      <a class="btn primary" href="board/">Open the board <span class="arr">→</span></a>
+      <p class="src">Every step was checked for real when this site was built; the website replays it. Run it live on your own code with <code>kaizentic andon</code>.</p>
+    </div>
+    <pre class="code reveal" style="--d:.08s"><span class="c"># Python 3.11+, no API key needed (replays recorded model output)</span>
+git clone https://github.com/0xtkey256/kaizentic
+cd kaizentic &amp;&amp; python3.12 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -U pip -e .
+cd examples/cityhall &amp;&amp; KAIZENTIC_PROVIDER=replay ./demo.sh
+
+<span class="c"># on your own project</span>
+kaizentic init &amp;&amp; kaizentic formalize &amp;&amp; kaizentic check
+kaizentic install-hook   <span class="c"># Claude Code cannot stop while a clause fails</span>
+kaizentic andon          <span class="c"># the board</span></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>Kaizentic</b> · agentic code, kaizen discipline</span>
+    <a href="https://github.com/0xtkey256/kaizentic">GitHub</a>
+    <a href="board/">Live demo</a>
+    <a href="https://github.com/0xtkey256/kaizentic/blob/main/LICENSE">MIT license</a>
+    <span>Built at c0mpiled-15, Tokyo</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const count = (el) => {
+    const to = parseInt(el.dataset.count, 10); if (reduce || !to) return;
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = "0"; requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    e.target.querySelectorAll("[data-count]").forEach(count);
+    io.unobserve(e.target);
+  }), { threshold: .15 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+})();
+</script>
+</body>
+</html>

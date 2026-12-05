@@ -33,6 +33,20 @@ def test_andon_server(tmp_path):
         assert get("/data/other.json")[0] == 404
         assert get("/data/kaizen.jsonl")[0] == 204          # whitelisted, not written yet
         assert get("/data/report.json", host="evil.test")[0] == 403
+        # recorded runs for the board's agent menu: read-only, names checked, nothing outside runs/
+        run = tmp_path / "agents" / "haiku-5-5-1" / "decided-1"
+        run.mkdir(parents=True)
+        (run / "report.json").write_text(json.dumps(report))
+        (run / "secret.txt").write_text("no")
+        (tmp_path / "agents" / "index.json").write_text('{"runs": []}')
+        assert get("/data/agents/index.json")[:2] == (200, b'{"runs": []}')
+        assert json.loads(get("/data/agents/haiku-5-5-1/decided-1/report.json")[1]) == report
+        assert get("/data/agents/haiku-5-5-1/decided-1/kaizen.jsonl")[0] == 204
+        assert get("/data/agents/haiku-5-5-1/decided-1/secret.txt")[0] == 404
+        assert get("/data/agents/../report.json")[0] == 404
+        assert get("/data/agents/..%2f..%2fx/decided-1/report.json")[0] == 404
+        assert get("/data/agents/Haiku/decided-1/report.json")[0] == 404
+        assert get("/data/agents/haiku-5-5-1/decided-1/report.json", host="evil.test")[0] == 403
     finally:
         srv.shutdown()
         srv.server_close()
