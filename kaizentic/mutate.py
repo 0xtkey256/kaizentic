@@ -19,7 +19,7 @@ import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .llm import LLM, extract_block
+from .llm import LLM, LLMError, extract_block, extract_json
 from .runner import Runner
 from .schema import Clause, RunResult
 
@@ -50,6 +50,37 @@ def text_mutants(clause: Clause, limit: int = 3) -> list[tuple[str, str]]:
         if len(out) >= limit:
             break
     return out
+
+
+SPEC_MUTATION_SYSTEM = "You design spec mutations for mutation testing of requirements. Output JSON only."
+
+SPEC_MUTATION_PROMPT = """Clause {id}: \"\"\"{text}\"\"\"
+
+The whole specification, for context only:
+<spec>
+{spec}
+</spec>
+
+Propose {k} mutated versions of clause {id}. Each one is a small, plausible MISREADING that a
+developer could implement by mistake: an off-by-one boundary ("exceed" vs "reach"), rounding up vs
+down, a wrong number or unit, a dropped or added condition, the wrong scope (zone, use, threshold).
+Each mutation must change observable behaviour and must differ from the others.
+
+Return a JSON array: [{{"operator": "<short-kebab-label>", "mutated": "<the full mutated clause>"}}]"""
+
+
+def spec_mutations(clause: Clause, llm: LLM, spec: str = "", k: int = 2) -> list[tuple[str, str]]:
+    """Model-proposed misreadings of a clause; falls back to the rule operators."""
+    try:
+        data = extract_json(llm.complete(SPEC_MUTATION_PROMPT.format(id=clause.id, text=clause.text,
+                                                                     spec=spec or clause.text, k=k),
+                                         system=SPEC_MUTATION_SYSTEM, tag="specmut"))
+        out = [(str(d["operator"]), str(d["mutated"])) for d in data if d.get("mutated") and d["mutated"] != clause.text]
+        if out:
+            return out[:k]
+    except (LLMError, KeyError, TypeError, ValueError):
+        pass
+    return text_mutants(clause, k)
 
 
 # ------------------------------------------------------------------ behavioural mutants
@@ -84,22 +115,30 @@ class Mutant:
 
 
 def generate_mutants(clauses: list[Clause], llm: LLM, api_md: str, out_dir: str | Path,
-                     per_clause: int = 2) -> list[Mutant]:
+                     per_clause: int = 2, spec: str = "", workers: int = 8) -> list[Mutant]:
+    """Spec mutation (model-proposed misreadings, or rule operators) -> behavioural mutant modules."""
+    from concurrent.futures import ThreadPoolExecutor
+
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    mutants = []
-    for c in clauses:
-        if not c.testable:
-            continue
-        for k, (op, mtext) in enumerate(text_mutants(c, per_clause), start=1):
-            code = extract_block(llm.complete(
-                MUTANT_PROMPT.format(id=c.id, original=c.text, mutated=mtext, api=api_md),
-                system=MUTANT_SYSTEM, tag=f"m{k}"), "python")
-            path = out / f"{c.slug}__m{k}.py"
-            path.write_text(f'MUTANT = {{"clause_id": "{c.id}", "operator": "{op}", '
-                            f'"mutated_text": {mtext!r}}}\n\n{code}\n')
-            mutants.append(Mutant(f"{c.id}/m{k}", c.id, op, mtext, str(path), llm.name))
-    return mutants
+    todo = [c for c in clauses if c.testable]
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        texts = list(ex.map(lambda c: spec_mutations(c, llm, spec, per_clause) if spec
+                            else text_mutants(c, per_clause), todo))
+    jobs = [(c, k, op, mtext) for c, ms in zip(todo, texts) for k, (op, mtext) in enumerate(ms, start=1)]
+
+    def make(job):
+        c, k, op, mtext = job
+        code = extract_block(llm.complete(
+            MUTANT_PROMPT.format(id=c.id, original=c.text, mutated=mtext, api=api_md),
+            system=MUTANT_SYSTEM, tag=f"m{k}"), "python")
+        path = out / f"{c.slug}__m{k}.py"
+        path.write_text(f'MUTANT = {{"clause_id": "{c.id}", "operator": {op!r}, '
+                        f'"mutated_text": {mtext!r}, "provider": {llm.name!r}}}\n\n{code}\n')
+        return Mutant(f"{c.id}/m{k}", c.id, op, mtext, str(path), llm.name)
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        return list(ex.map(make, jobs))
 
 
 def load_mutants(mut_dir: str | Path) -> list[Mutant]:

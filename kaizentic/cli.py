@@ -50,6 +50,17 @@ def _props(cfg) -> list[str]:
     return ambiguity.apply_decisions(files, OUT / "decisions.json")
 
 
+def kaizen_log(kind: str, clause_id: str | None = None, target: str | None = None, summary: str = "",
+               diff: str | None = None) -> None:
+    """Append one event to .kaizentic/kaizen.jsonl (read by the Andon board's Kaizen log)."""
+    from datetime import datetime, timezone
+    OUT.mkdir(parents=True, exist_ok=True)
+    rec = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "kind": kind, "clause_id": clause_id,
+           "target": target, "summary": summary, "diff": diff}
+    with open(OUT / "kaizen.jsonl", "a") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
 def _clarifications(cfg) -> str:
     p = Path(cfg["harness"]) / "spec.clarifications.md"
     return p.read_text() if p.exists() else ""
@@ -154,16 +165,21 @@ def cmd_mutate(a, cfg):
     if getattr(a, "generate", False):
         clauses = [c for c in load_clauses(cfg["clauses"]) if c.testable]
         api_md = (Path(cfg["harness"]) / "api.md").read_text()
-        mutate.generate_mutants(clauses, LLM(), api_md, cfg["mutants"])
+        llm = LLM()
+        print(f"Kaizen  generating spec mutants (plausible misreadings) with {llm.name} ...")
+        mutate.generate_mutants(clauses, llm, api_md, cfg["mutants"], spec=Path(cfg["spec"]).read_text())
     mutants = mutate.load_mutants(cfg["mutants"])
     suites = {"intent": _props(cfg)}
     for name, pattern in cfg["suites"].items():
         suites[name] = sorted(glob.glob(pattern))
-    res = mutate.run_mutation(_runner(cfg), mutants, cfg["adapters"], suites, cfg["harness"])
+    # intent coverage measures the test suites, so mutate a correct implementation when there is one
+    bases = {"reference": cfg["reference"]} if cfg.get("reference") else cfg["adapters"]
+    res = mutate.run_mutation(_runner(cfg), mutants, bases, suites, cfg["harness"])
     cov = mutate.coverage(res, list(suites))
     save_json(OUT / "mutants.json", mutate.results_json(res))
     save_json(OUT / "coverage.json", cov)
-    print(f"mutants: {cov['mutants_live']} live, {cov['mutants_equivalent']} equivalent")
+    print(f"Mutants {cov['mutants_live']} live, {cov['mutants_equivalent']} equivalent (dropped), "
+          f"applied to {', '.join(bases.values())}")
     for name, d in cov["suites"].items():
         print(f"  {name:12} intent coverage {d['coverage_pct']}%  ({d['killed']}/{cov['mutants_live']})")
     return cov
@@ -173,6 +189,7 @@ def cmd_decide(a, cfg):
     d = ambiguity.record_decision(OUT / "decisions.json", a.clause, a.keep, a.note,
                                   Path(cfg["harness"]) / "spec.clarifications.md")
     slug = a.clause.replace("-", "_").replace(".", "_")
+    kaizen_log("decision", a.clause, None, f"Human decided: {a.note} (variant {a.keep} kept as regression property)")
     print(f"Kaizen  {a.clause}: variant {d['keep_variant']} is now the permanent regression property "
           f"({cfg['properties']}/test_{slug}__v{d['keep_variant']}.py); the answer is written into "
           f"spec.clarifications.md, so every future run starts from it")
@@ -194,6 +211,9 @@ def cmd_repair(a, cfg):
             r = repair.repair_clause(clauses[v["clause_id"]], cfg["adapters"][t], _props(cfg), cfg["harness"],
                                      _runner(cfg), LLM(), t, clar, a.max_rounds, OUT)
             results.append(r)
+            if r.fixed and r.diff:
+                kaizen_log("fix", r.clause_id, t, f"{r.clause_id} fixed in {t} after {len(r.attempts)} round(s), "
+                           f"no regressions", r.diff)
             last = r.attempts[-1] if r.attempts else None
             print(f"  {'fixed' if r.fixed else 'NOT fixed'} after {len(r.attempts)} round(s)"
                   + (f"; regressions: {last.regressions}" if last and last.regressions else ""))
