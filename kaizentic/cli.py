@@ -353,7 +353,7 @@ def cmd_andon(a, cfg):
 
 
 # Layer 2 (factory shield, intent_ci/) owns these subcommands; forward them unchanged.
-SHIELD_COMMANDS = {"scan", "test", "proxy", "probe", "mcp", "pin", "serve"}
+SHIELD_COMMANDS = {"scan", "test", "proxy", "probe", "evolve", "mcp", "pin", "serve"}
 
 
 def main(argv=None):

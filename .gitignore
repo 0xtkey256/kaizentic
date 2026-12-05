@@ -6,6 +6,8 @@ __pycache__/
 .hypothesis/
 .pytest_cache/
 .intent-ci/trace*.jsonl
+.intent-ci/gbrain/
+.intent-ci/benchmarks/
 bench/results.json
 # run outputs are regenerated; the model cache (replay) and human decisions are kept
 **/.kaizentic/*

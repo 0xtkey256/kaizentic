@@ -73,7 +73,15 @@ class DashboardServer(ThreadingHTTPServer):
 
     def watched_files(self) -> list[Path]:
         d = self.state_dir
-        files = [d / "trace.jsonl", d / "layer1.json", d / "layer2.json", d / "mcp.lock.json"]
+        files = [
+            d / "trace.jsonl",
+            d / "layer1.json",
+            d / "layer2.json",
+            d / "mcp.lock.json",
+            d / "factory_eval.json",
+            d / "router.json",
+            d / "brain_snapshot.json",
+        ]
         prof = d / "profiles"
         if prof.is_dir():
             files.extend(sorted(prof.glob("*.json")))
@@ -528,6 +536,9 @@ class DashboardServer(ThreadingHTTPServer):
             "scan": scan if scan is not None else self.cached_scan(),
             "layer1": self.read_layer1(),
             "layer2": self._read_json(d / "layer2.json"),
+            "factory_eval": self._read_json(d / "factory_eval.json"),
+            "router": self._read_json(d / "router.json"),
+            "gbrain": self._read_json(d / "brain_snapshot.json"),
             "profiles": self.read_profiles(),
             "trace": self.read_trace(),
             "mcp_lock": self.read_mcp_lock(),
@@ -646,6 +657,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             "/api/permit-check",
             "/api/repair",
             "/api/reset-demo",
+            "/api/brain-recall",
         ):
             return self._error(HTTPStatus.NOT_FOUND, "not found")
         length = int(self.headers.get("Content-Length") or 0)
@@ -672,6 +684,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._repair()
         if path == "/api/reset-demo":
             return self._reset_demo()
+        if path == "/api/brain-recall":
+            return self._brain_recall(payload)
         repo = payload.get("repo") or None
         if repo is not None:
             if not isinstance(repo, str):
@@ -769,6 +783,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"reset failed: {exc}")
         self._send_json(HTTPStatus.OK, {"layer1": layer1})
+
+    def _brain_recall(self, payload: dict[str, Any]) -> None:
+        from .brain import FactoryBrain
+
+        entity = payload.get("entity")
+        query = payload.get("query")
+        try:
+            facts = FactoryBrain(self.server.repo_path).recall(
+                entity=str(entity).strip() if isinstance(entity, str) and entity.strip() else None,
+                query=str(query).strip() if isinstance(query, str) and query.strip() else None,
+            )
+        except Exception as exc:
+            return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"gbrain recall failed: {exc}")
+        self._send_json(HTTPStatus.OK, {"facts": facts})
 
     def _sse(self, event: str, data: Any) -> None:
         body = json.dumps(data, ensure_ascii=False)
