@@ -59,7 +59,12 @@ class DashboardServer(ThreadingHTTPServer):
         return self.repo_path / ".intent-ci"
 
     def _intentci_dir(self) -> Path | None:
-        for cand in (self.repo_path / ".kaizentic", self.repo_path / "examples" / "cityhall" / ".kaizentic"):
+        for cand in (
+            self.repo_path / ".kaizentic",
+            self.repo_path / "examples" / "cityhall" / ".kaizentic",
+            self.repo_path / ".intentci",
+            self.repo_path / "examples" / "cityhall" / ".intentci",
+        ):
             if (cand / "report.json").is_file():
                 return cand
         return None
@@ -72,7 +77,7 @@ class DashboardServer(ThreadingHTTPServer):
             files.extend(sorted(prof.glob("*.json")))
         ic = self._intentci_dir()
         if ic is not None:
-            files.extend([ic / "report.json", ic / "decisions.json", ic / "repairs.json"])
+            files.extend([ic / "report.json", ic / "decisions.json", ic / "repairs.json", ic / "kaizen.jsonl"])
         return files
 
     def signature(self) -> dict[str, tuple[int, int]]:
@@ -347,12 +352,12 @@ class DashboardServer(ThreadingHTTPServer):
             return updated, str(clar)
 
     def recheck_spec(self, mutate: bool = False) -> dict[str, Any]:
-        """Re-run Taiki's real intentci split + all in examples/cityhall (or root)."""
+        """Re-run Kaizentic spec split + check/all in examples/cityhall (or root)."""
         ic = self._intentci_dir()
         if ic is None:
             cand = self.repo_path / "examples" / "cityhall"
-            if not (cand / "intentci.toml").is_file():
-                raise LookupError("no intentci project found")
+            if not (cand / "kaizentic.toml").is_file():
+                raise LookupError("no kaizentic project found")
             proj_dir = cand
         else:
             proj_dir = ic.parent
@@ -360,7 +365,7 @@ class DashboardServer(ThreadingHTTPServer):
         env["PYTHONPATH"] = f"{self.repo_path}{os.pathsep}{env.get('PYTHONPATH', '')}".rstrip(os.pathsep)
         with self._lock:
             subprocess.run(
-                [sys.executable, "-m", "intentci.cli", "split"],
+                [sys.executable, "-m", "kaizentic.cli", "split"],
                 cwd=str(proj_dir),
                 env=env,
                 check=True,
@@ -368,18 +373,20 @@ class DashboardServer(ThreadingHTTPServer):
                 text=True,
                 timeout=30,
             )
-            cmd = [sys.executable, "-m", "intentci.cli", "all"]
+            cmd = [sys.executable, "-m", "kaizentic.cli", "all"]
             if not mutate:
                 cmd.append("--no-mutate")
-            subprocess.run(
+            proc = subprocess.run(
                 cmd,
                 cwd=str(proj_dir),
                 env=env,
-                check=True,
                 capture_output=True,
                 text=True,
                 timeout=60,
             )
+            # Jidoka exit code 1 means violations were found (expected); anything else is an error.
+            if proc.returncode not in (0, 1):
+                raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or f"kaizentic exited {proc.returncode}")
             updated = self.read_layer1()
             assert updated is not None
             return updated
