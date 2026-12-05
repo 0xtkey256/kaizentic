@@ -13,7 +13,7 @@
 > "Everyone builds a Software Factory by picking one frontier model and hoping its prompts hold up. The problem: **every model fails differently**—some refuse security tests, some leak `.env` secrets, and none of them learn across sessions. So we built **Kaizentic**: a Software Factory that **benchmarks, hardens, and recursively improves itself**—and used it to build a **CI/CD Penetration Testing App**."
 
 ### 0:14–0:48 · PART 1: THE SELF-IMPROVING SOFTWARE FACTORY (Johnny — Dashboard)
-> "Four AI models, two online and two offline on our laptop, take three tests: OpenAI's HumanEval for coding, six insecure programs they have to break and then fix, and five trick tickets. All their code runs on throwaway **Daytona** computers. Every mistake goes into **GBrain**, a shared memory. The factory writes new rules and a guard for each model, retests, and gives each job to the best scorer: **72.5% → 79.2%**.
+> "Your AGENTS.md, skills and MCP tools are tuned to one model. Switch from Opus 5.5 to Neon 4 and you redo them by hand. Our factory tests the new model and rewrites the setup to fit it. Here is how. Four AI models, two online and two offline on our laptop, take three tests: OpenAI's HumanEval for coding, six insecure programs they have to break and then fix, and five trick tickets. All their code runs on throwaway **Daytona** computers. Every mistake goes into **GBrain**, a shared memory. The factory writes new rules and a guard for each model, retests, and gives each job to the best scorer: **72.5% → 79.2%**.
 >
 > Why did Opus go from 90.8% to 100%? Its failed database attack was already a note in GBrain, and in round two that note went back into its prompt. The attack worked.
 >

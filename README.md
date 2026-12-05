@@ -180,7 +180,9 @@ kaizentic formalize && kaizentic check
 
 ## Also in this repo: the self-improving factory (Layer 2)
 
-Johnny's layer tests and hardens the factory that writes the code. `kaizentic evolve` benchmarks each model on 6
+Johnny's layer is about switching models. An agent setup (`AGENTS.md`, skills, MCP tools) gets tuned to one
+model, so moving to another means redoing it by hand. This layer tests the new model and rewrites the setup to fit
+it; today that is the `AGENTS.md` rules and each model's MCP guard, and skills files are next. `kaizentic evolve` benchmarks each model on 6
 OpenAI HumanEval tasks, 6 CWE exploit-and-patch tasks and 5 MCP prompt-injection probes, runs every generated
 solution in a Daytona sandbox, writes the failures to [GBrain](https://github.com/garrytan/gbrain) (PGLite),
 turns them into harness rules and per-model MCP proxy profiles, re-runs the failed tasks with those rules, and
