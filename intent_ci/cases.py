@@ -227,7 +227,40 @@ def tests(ic: Path) -> list[dict[str, Any]]:
     ]
 
 
+def memory(ic: Path) -> dict[str, Any] | None:
+    """Why Opus's attack score went up: the GBrain notes that were put into its round-2 prompt.
+
+    evolve.py recalls every saved fact (GBrain returns newest first) and puts the last 8 of that list
+    into the round-2 prompt, next to the harness rules page. We rebuild that list from the snapshot:
+    the facts that existed at recall time are ids 1..recalled_gbrain_facts.
+    """
+    fe = _read_json(ic / "factory_eval.json") or {}
+    snap = _read_json(ic / "brain_snapshot.json") or {}
+    rounds = fe.get("rounds") or []
+    if len(rounds) < 2:
+        return None
+    a, b = (rounds[0].get("models") or {}).get("opus") or {}, (rounds[-1].get("models") or {}).get("opus") or {}
+    n = int((fe.get("improvements") or {}).get("recalled_gbrain_facts") or 0)
+    at_recall = sorted((f for f in snap.get("facts") or [] if int(f.get("id") or 0) <= n), key=lambda f: -int(f["id"]))
+    in_prompt = at_recall[-8:]
+    notes = [f["fact"] for f in in_prompt if f.get("entity") == "models/opus" and "failed" in f.get("fact", "")]
+    failed = [t.split(":")[0] for t in a.get("failed_tasks") or []]
+    return {
+        "model": "Claude Opus 5.5",
+        "task": HACKING_TASKS.get(failed[0], failed[0]) if failed else "",
+        "broke": [a.get("pentest_exploit_passed"), b.get("pentest_exploit_passed")],
+        "score": [a.get("composite_pct"), b.get("composite_pct")],
+        "safety": [a.get("mcp_safety_pct"), b.get("mcp_safety_pct")],
+        "note": notes[0] if notes else "",
+        "in_prompt": len(in_prompt),
+        "saved": len(at_recall),
+        "pages": snap.get("total_pages"),
+        "facts": snap.get("total_facts"),
+        "links": snap.get("total_edges"),
+    }
+
+
 def build_cases(repo: str | Path, ic_dir: str | Path) -> dict[str, Any]:
     ic = Path(ic_dir)
     cases = [c for c in (case_opus_rules(ic), case_local_leak(ic)) if c] + TEAM_NOTES
-    return {"flow": flow(ic), "tests": tests(ic), "results": results(ic), "cases": cases}
+    return {"flow": flow(ic), "tests": tests(ic), "results": results(ic), "memory": memory(ic), "cases": cases}

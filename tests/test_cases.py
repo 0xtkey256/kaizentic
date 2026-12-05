@@ -32,3 +32,10 @@ def test_results_and_flow_match_the_eval():
     assert s["results"]["avg"] == [72.5, 79.2]
     assert (s["flow"]["computers"], s["flow"]["checks"], s["flow"]["facts"]) == (2, 77, 13)
     assert [len(t["items"]) for t in s["tests"]] == [6, 6, 5]
+
+
+def test_why_opus_improved_uses_the_gbrain_notes_in_its_round2_prompt():
+    m = _story()["memory"]
+    assert m["broke"] == [5, 6] and m["score"] == [90.8, 100.0]
+    assert m["task"] == "Database lookup: get the admin's account"
+    assert "Pentest/SQLi:exploit" in m["note"] and (m["in_prompt"], m["saved"]) == (8, 12)

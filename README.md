@@ -205,7 +205,7 @@ is a small sample.
 ```bash
 kaizentic evolve . --models opus,neon,local-qwen14b --apply   # claude + antigravity CLIs, Ollama, DAYTONA_API_KEY (--no-daytona runs locally)
 kaizentic apply .                                       # rewrite AGENTS.md / .mcp.json from .intent-ci/
-kaizentic serve . --port 8787                           # dashboard: 3 recorded cases + eval routing (intent_ci/cases.py)
+kaizentic serve . --port 8787                           # dashboard: how it works, the tests, results, GBrain, 3 cases
 kaizentic scan .                                        # agent / MCP / CI surface
 kaizentic probe . --models opus,neon,local              # cross-model probe -> LIGHT / MEDIUM / STRICT policy
 kaizentic pin --name my-mcp -- <mcp-server-cmd>         # SHA-256 lock of the tool schemas

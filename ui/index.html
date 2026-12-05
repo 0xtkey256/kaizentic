@@ -100,6 +100,19 @@ td.m span{color:var(--text-3);font-size:12.5px}
 tr.removed td{color:var(--text-3)}
 .human-chip{font:600 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--human);border:1px solid var(--human-line);background:var(--human-bg);border-radius:5px;padding:4px 6px;margin-left:8px;vertical-align:middle}
 
+/* why opus improved */
+.why{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.why-t{font:600 17px/1.25 var(--sans);letter-spacing:-.01em}
+.why-s{color:var(--text-3);font-size:13px;margin-top:4px}
+.why-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:16px}
+.wst{position:relative;padding:0 26px 0 0}
+.wst:not(:last-child)::after{content:"→";position:absolute;right:6px;top:0;color:var(--text-4)}
+.wst .k{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.wst .k span:first-child{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.wst .x{color:var(--text-2)}
+.chip.mem{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-line)}
+.why-f{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);color:var(--text-3);font-size:12.5px}
+
 /* 4 · cases */
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .case{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px 14px;display:flex;flex-direction:column}
@@ -131,7 +144,9 @@ tr.removed td{color:var(--text-3)}
   .flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
   .fs:nth-child(3)::after{display:none}
   .loop{display:none}
-  .tests,.cases{grid-template-columns:1fr}
+  .tests,.cases,.why-row{grid-template-columns:1fr}
+  .why-row{row-gap:14px}
+  .wst::after{display:none}
   .res{overflow-x:auto}
 }
 @media (max-width:640px){
@@ -177,6 +192,7 @@ tr.removed td{color:var(--text-3)}
       </table>
     </div>
     <div class="note">Score = the average of coding, breaking in, fixing, and avoiding traps.</div>
+    <div class="why" id="why"></div>
   </section>
 
   <section>
@@ -203,9 +219,9 @@ function renderFlow(f){
     {t: "4 AI models", d: "Claude Opus 5.5 and Gemini 4 Neon online. Qwen 14B and DeepSeek 8B on our laptop, offline.", tool: "Claude Code · Antigravity · Ollama"},
     {t: "Take 3 tests", d: "Coding, breaking and fixing insecure code, and trick tickets.", tool: "17 tasks, section 02"},
     {t: "Run on throwaway computers", d: "All the code a round produces runs on a fresh cloud computer that is deleted afterwards.", tool: `Daytona · ${f.computers ?? 0} computers · ${f.checks ?? 0} checks`},
-    {t: "Save the mistakes", d: "Every mistake goes into one shared memory, so each model can learn from the others.", tool: `GBrain · ${f.facts ?? 0} lessons`},
+    {t: "Save the mistakes in GBrain", d: "GBrain is an open-source shared memory. Every failure becomes a note, so each model can learn from all of them.", tool: `GBrain · ${f.pages ?? 0} pages · ${f.facts ?? 0} notes`},
     {t: "Update itself", d: `${f.rules ?? 0} new rules for the models, and a guard for each model that fell for a trap.`, tool: "rules file + guard per model"},
-    {t: "Retest, hand out jobs", d: `The models retry with ${f.recalled ?? 0} lessons read back. Each job goes to the best scorer.`, tool: "section 03"},
+    {t: "Retest, hand out jobs", d: "The models retry with GBrain's notes in their prompt. Each job goes to the best scorer.", tool: "section 03"},
   ];
   $("flow").innerHTML = steps.map((s, i) => `
     <div class="fs">
@@ -252,6 +268,30 @@ function renderResults(r){
     <div class="l">average score, round 1 → round 2</div>`;
 }
 
+function renderWhy(m){
+  if(!m){ $("why").hidden = true; return; }
+  $("why").hidden = false;
+  $("why").innerHTML = `
+    <div class="why-t">Why Opus went from ${pct(m.score[0])} to ${pct(m.score[1])}</div>
+    <div class="why-s">Its past failures were saved in GBrain and handed back to it in round 2.</div>
+    <div class="why-row">
+      <div class="wst">
+        <div class="k"><span>Round 1</span><span class="chip bad">${esc(m.broke[0])}/6</span></div>
+        <div class="x">Its attack on one program didn't work: <i>${esc(m.task)}</i>.</div>
+      </div>
+      <div class="wst">
+        <div class="k"><span>Saved in GBrain</span><span class="chip mem">Memory</span></div>
+        <div class="x">GBrain already had a note that Opus failed this same attack in an earlier run:</div>
+        ${m.note ? `<div class="code">${esc(m.note)}</div>` : ""}
+      </div>
+      <div class="wst">
+        <div class="k"><span>Round 2</span><span class="chip ok">${esc(m.broke[1])}/6</span></div>
+        <div class="x">The factory put ${esc(m.in_prompt)} of GBrain's ${esc(m.saved)} notes, its new rules and the exact error into Opus's prompt. The attack worked.</div>
+      </div>
+    </div>
+    <div class="why-f">The rest of the jump, trap safety ${pct(m.safety[0])} → ${pct(m.safety[1])}, came from the guard in case 1, not from memory. GBrain now holds ${esc(m.pages)} pages, ${esc(m.facts)} notes and ${esc(m.links)} links between them.</div>`;
+}
+
 function stepClass(s){
   if(s.human) return "human";
   if(s.verdict) return s.verdict;
@@ -281,6 +321,7 @@ function renderAll(){
   renderFlow(s.flow || {});
   renderTests(s.tests);
   renderResults(s.results || {});
+  renderWhy(s.memory);
   renderCases(s.cases);
 }
 
