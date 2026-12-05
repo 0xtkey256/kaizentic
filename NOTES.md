@@ -157,17 +157,15 @@ and are unchanged.
   our product). Three things looked like the product: the factory, Kaizentic, and the zoning checker the README
   called "a product". Now one sentence is used everywhere: "Kaizentic checks that code written by AI agents does what
   your spec says." The landing page and README open with it plus who it's for / where it runs / what's new; the
-  zoning ordinance is labelled "the demo spec"; the factory link reads "How we built it". In the video Johnny ends
-  on "our product, Kaizentic" and Taiki's first words are the sentence (113 words, 48–55 s).
+  zoning ordinance is labelled "the demo spec"; the factory link reads "How we built it". In the video Taiki's first
+  words are the sentence (113 words, 48–55 s).
 - **Next feature, from Sean** (factory side): a CEO view of cost and time per task across model generations, to see
   whether things get better or worse, the trade-offs, and the bottleneck to buy for. We record time per task today
   (`avg_latency_s` in `.intent-ci/factory_eval.json`); cost per task is not recorded yet. Not built today.
-- **Final video: Johnny 25 s + Taiki 55 s** (team's split): Johnny opens on his page (kaizentic.vercel.app) with
-  how we built it; Taiki shows Kaizentic on the board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes,
-  12 / 12). Taiki's part was cut to 108 words (46–53 s with the clicks). Johnny's text is 99 words, about 35–40 s
-  read normally, so the team chose a 69-word cut that keeps every claim (25–28 s; video about 71–81 s); his numbers check out against
-  `.intent-ci/factory_eval.json` (6/6 each; 9.43 s vs 23.29 s per task = 2.47×). The one-story version moved to
-  "not used".
+- **Final video: Johnny 0:00–0:25 + Taiki 0:25–1:15** (team's split): Johnny opens on his page
+  (kaizentic.vercel.app) with how we built it, in his own words, which we do not edit; Taiki shows Kaizentic on the
+  board (Haiku run 1: asks, Choose 1, fails, the agent's fix, passes, 12 / 12). Taiki's part is 113 words, 48–55 s
+  with the clicks. The one-story version moved to "not used".
 - **More models on the coding-agent menu** (founder: "add other AI models on the drop down"): only the Claude CLI
   is reachable on this machine (no Ollama, Gemini, OpenAI or other keys), so the one model added for real is
   **Claude Fable 5.2**: 4 runs with the study's exact prompt and no clarification

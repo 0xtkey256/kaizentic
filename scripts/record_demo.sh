@@ -62,8 +62,7 @@ Freeze check passed in $DEST.
 
 Shot list (under 90 s): Johnny 0:00-0:25, Taiki 0:25-1:15 (PITCH.md has the words and the checklist).
 No terminal, no model calls on camera.
-  0:00   Johnny on https://kaizentic.vercel.app/ : the factory tunes per job; Opus for coding, local Qwen offline;
-         "We built our product, Kaizentic, with it."
+  0:00   Johnny on https://kaizentic.vercel.app/ : his own words (PITCH.md), ending "That's how we built Kaizentic."
   0:25   Taiki on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1 : "Our product is Kaizentic: it checks
          that code written by AI agents does what your spec says." Haiku's own tests 32/32 green
   0:37   the open sentence ("MUST be increased by 10%"): three checks disagree, so Kaizentic asks

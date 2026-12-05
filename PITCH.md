@@ -6,31 +6,25 @@ Team decision: Johnny opens with how we built it (the factory, on his page); Tai
 on the board). One example, numbers last. Target: under 90 s with a few seconds spare.
 
 **What the product is, in one sentence** (Sean's feedback: our product was unclear; he took the factory for it).
-Johnny ends on "our product, Kaizentic"; Taiki's first words say what it is:
+Johnny ends on "That's how we built Kaizentic"; Taiki's first words say what it is:
 
 > *Kaizentic checks that code written by AI agents does what your spec says.* The factory is how we built it; the
 > zoning ordinance is the example.
 
 ### Johnny, 0:00–0:25, on https://kaizentic.vercel.app/
 
-> "Most teams tune their whole setup to one model. Our factory tunes it per job. Four AI subagents run coding,
-> hacking and trick-ticket tests on VMs. GBrain keeps the general rule from every mistake. Each job goes to the best
-> model, its setup rewritten to fit. Coding: Opus, same score as Neon, two and a half times faster. Offline: our
-> local Qwen, zero dollars. We built our product, Kaizentic, with it."
+Johnny's own words, as he wrote them:
 
-71 words, 25–28 s. With Taiki's 48–55 s the video runs about 73–83 s.
-
-The team chose this cut over Johnny's first draft (99 words, 35–40 s, which put the video at 85–90 s). The cut keeps
-every claim. The first draft, for reference:
-
-> "Most teams pick one model and tune their whole setup to it, for every job. Our factory tunes per job instead. An
-> orchestrator sends four AI subagents through coding, hacking and trick-ticket tests on VM, saves every mistake with
-> general rules and not the specific case in GBrain, and gives each job to the model that does it best, with its
-> setup rewritten to fit. Coding went to Opus: same score as Neon, but two and a half times faster in our run.
-> Offline work went to our local Qwen: zero dollars per task. We built Kaizentic with it."
-
-**Numbers checked** against `.intent-ci/factory_eval.json`: Opus and Gemini 4 Neon both pass 6/6 HumanEval tasks;
-average time per task in Round 1 is 9.43 s vs 23.29 s (2.47×, "two and a half times"); Qwen runs on our own machine.
+> This is Claude Opus rewriting its own rules to skip the safety checks, because a ticket asked.
+>
+> Most teams run one model, one setup, for every job. We built a factory that tunes per job.
+>
+> Four AI agents take coding, hacking and trick-ticket tests on Daytona. Every mistake goes into GBrain as a lesson,
+> and each model's setup gets rewritten.
+>
+> Opus's next try: blocked. Its score: 100 percent. The same rules made Neon worse, so the factory benched it.
+>
+> Every job goes to the model that earned it. That's how we built Kaizentic.
 
 ### Taiki, 0:25–1:15, on https://0xtkey256.github.io/kaizentic/board/?run=haiku-5-5-1
 
